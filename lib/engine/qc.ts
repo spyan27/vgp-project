@@ -1,0 +1,59 @@
+/**
+ * Step 4c quality check (R-QC-01): before a learner sees a scenario, confirm no
+ * unfilled {slot} remains, all text is within length limits, and the keyed
+ * answer is still the unique top score with the key unchanged from the template.
+ */
+import { answerKeyProblems, type Template } from "../content/schema";
+
+export const LENGTH_LIMITS = { title: 80, body: 400, prompt: 300, option: 300, why: 400, after: 300, item: 300, whyOrder: 500 } as const;
+
+export interface QcResult {
+  passed: boolean;
+  checks: { slotsFilled: boolean; lengthsOk: boolean; keyedAnswerUniqueTop: boolean; keyUnchanged: boolean };
+  problems: string[];
+}
+
+/** The answer-key skeleton: ids, points, best and order, with all text removed. */
+export function keySkeleton(t: Template): unknown {
+  if (t.format === "mc") return { best: t.best, options: t.options.map((o) => [o.id, o.pts]) };
+  if (t.format === "order") return { items: t.items.map((i) => i.id), correct: t.correct };
+  return { steps: t.steps.map((s) => ({ best: s.best, options: s.options.map((o) => [o.id, o.pts]) })) };
+}
+
+function texts(t: Template): [keyof typeof LENGTH_LIMITS, string][] {
+  const out: [keyof typeof LENGTH_LIMITS, string][] = [["title", t.title], ["body", t.body]];
+  if (t.format === "mc") {
+    out.push(["prompt", t.prompt]);
+    t.options.forEach((o) => out.push(["option", o.text], ["why", o.why]));
+  } else if (t.format === "order") {
+    out.push(["prompt", t.prompt], ["whyOrder", t.whyOrder]);
+    t.items.forEach((i) => out.push(["item", i.text]));
+  } else {
+    t.steps.forEach((s) => {
+      out.push(["prompt", s.prompt]);
+      s.options.forEach((o) => {
+        out.push(["option", o.text], ["why", o.why]);
+        if (o.after) out.push(["after", o.after]);
+      });
+    });
+  }
+  return out;
+}
+
+export function qualityCheck(filled: Template, original: Template): QcResult {
+  const problems: string[] = [];
+  const all = texts(filled);
+  const leftover = all.filter(([, s]) => /\{\w+\}/.test(s));
+  if (leftover.length) problems.push(`unfilled slot in ${leftover.map(([k]) => k).join(", ")}`);
+  const long = all.filter(([k, s]) => s.length > LENGTH_LIMITS[k]);
+  if (long.length) problems.push(`too long: ${long.map(([k, s]) => `${k} (${s.length}/${LENGTH_LIMITS[k]})`).join(", ")}`);
+  const keyProblems = answerKeyProblems(filled);
+  problems.push(...keyProblems);
+  const unchanged = JSON.stringify(keySkeleton(filled)) === JSON.stringify(keySkeleton(original));
+  if (!unchanged) problems.push("answer key differs from the template");
+  return {
+    passed: problems.length === 0,
+    checks: { slotsFilled: !leftover.length, lengthsOk: !long.length, keyedAnswerUniqueTop: !keyProblems.length, keyUnchanged: unchanged },
+    problems,
+  };
+}
