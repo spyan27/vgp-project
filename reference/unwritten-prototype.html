@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unwritten: workplace skills prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAEEF3; --surface:#FFFFFF; --surface-2:#F4F6F9; --ink:#172031; --ink-2:#4B566B; --line:#D3DAE4;
+  --brand:#2B45C9; --brand-ink:#FFFFFF; --brand-soft:#E3E8FB;
+  --note:#FFD84A; --note-ink:#352A00;
+  --good:#17744E; --good-soft:#DDF2E8; --warn:#A64B0C; --warn-soft:#FBE8D9; --bad:#B42318;
+  --t-rule:#22305C; --t-rule-ink:#FFFFFF; --t-model:#F6C9A9; --t-model-ink:#5A2508; --t-person:#2E7D5B; --t-person-ink:#FFFFFF; --t-io:#172031; --t-io-ink:#FFFFFF;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151D; --surface:#1A202C; --surface-2:#222939; --ink:#E7EBF2; --ink-2:#A4AEC2; --line:#2F384C;
+    --brand:#8FA2FF; --brand-ink:#0D1330; --brand-soft:#262F52;
+    --note:#F2C744; --note-ink:#2A2000;
+    --good:#5ED19C; --good-soft:#163A2B; --warn:#F2A46C; --warn-soft:#3A2617; --bad:#FF8A80;
+    --t-rule:#8FA2FF; --t-rule-ink:#0D1330; --t-model:#F6C9A9; --t-model-ink:#4A1E05; --t-person:#5ED19C; --t-person-ink:#0B2A1C; --t-io:#E7EBF2; --t-io-ink:#11151D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151D; --surface:#1A202C; --surface-2:#222939; --ink:#E7EBF2; --ink-2:#A4AEC2; --line:#2F384C;
+  --brand:#8FA2FF; --brand-ink:#0D1330; --brand-soft:#262F52;
+  --note:#F2C744; --note-ink:#2A2000;
+  --good:#5ED19C; --good-soft:#163A2B; --warn:#F2A46C; --warn-soft:#3A2617; --bad:#FF8A80;
+  --t-rule:#8FA2FF; --t-rule-ink:#0D1330; --t-model:#F6C9A9; --t-model-ink:#4A1E05; --t-person:#5ED19C; --t-person-ink:#0B2A1C; --t-io:#E7EBF2; --t-io-ink:#11151D;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:12px;padding:10px 20px;max-width:1400px;margin:0 auto}
+.brand{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer}
+.brand-mark{width:26px;height:26px;border-radius:6px;background:var(--note);display:grid;place-items:center;color:var(--note-ink);font-size:15px;transform:rotate(-4deg)}
+.chips{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
+.chip b{font-weight:700}
+.btn-ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
+.btn-ghost[aria-expanded="true"]{background:var(--brand-soft);border-color:var(--brand)}
+
+/* shell */
+.shell{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:0}
+.shell.open{grid-template-columns:minmax(0,1fr) 400px}
+main{padding:32px 20px 80px;min-width:0}
+.screen{max-width:720px;margin:0 auto}
+.setup-step{color:var(--ink-2);font-size:15px;margin:0 0 10px}
+.display{font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+.lede{font-size:19px;color:var(--ink-2);max-width:56ch;margin:0 0 28px}
+h2.q{font-size:24px;font-weight:700;letter-spacing:-.01em;margin:22px 0 14px}
+.muted{color:var(--ink-2)}
+.small{font-size:14px}
+
+/* forms */
+.field{display:block;margin-bottom:18px}
+.field > span{display:block;font-weight:700;margin-bottom:6px}
+.field small{display:block;color:var(--ink-2);font-size:14px;margin-top:4px}
+input[type=text],select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface)}
+textarea{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.err{color:var(--bad);font-weight:700;min-height:1.5em;margin:8px 0 0}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:13px 22px;font-weight:700;cursor:pointer;font-size:17px}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+.skillgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.skillpick{text-align:left;padding:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.skillpick strong{display:block;font-family:var(--display);font-size:19px;margin-bottom:2px}
+.skillpick[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.rate-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rate-row:last-child{border-bottom:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+
+/* message card: the memorable thing */
+.ctx{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--ink-2);margin-bottom:10px}
+.ctx .lvl{font-weight:700;color:var(--ink)}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 12px 28px -18px rgba(20,30,60,.35)}
+.msg-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none}
+.who{min-width:0}
+.who strong{display:block}
+.who span{font-size:14px;color:var(--ink-2)}
+.channel{margin-left:auto;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.msg-body{padding:18px;font-size:18px;margin:0}
+.msg.chat .msg-body{padding:16px 18px}
+.msg.chat .bubble{display:inline-block;background:var(--brand-soft);padding:10px 14px;border-radius:4px 14px 14px 14px;max-width:100%}
+.msg.meeting .msg-body{font-style:italic}
+.msg-foot{display:flex;justify-content:space-between;padding:0 18px 14px;font-size:14px;color:var(--ink-2)}
+.stakes-High{color:var(--bad);font-weight:700}
+.followup{margin-top:12px;border-left:4px solid var(--note);background:var(--surface);padding:12px 16px;border-radius:0 10px 10px 0}
+
+.timer{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:0 0 16px}
+.timer i{display:block;height:100%;background:var(--brand);width:100%}
+.timer.low i{background:var(--warn)}
+
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:3px}
+.opt[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.opt[aria-pressed="true"] .dot{border-color:var(--brand);background:radial-gradient(var(--brand) 45%, transparent 50%)}
+
+ol.order{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:o}
+ol.order li{counter-increment:o;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 10px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;cursor:grab}
+ol.order li::before{content:counter(o);font-family:var(--display);font-weight:800;font-size:20px;width:26px;text-align:center;color:var(--brand);flex:none}
+ol.order li.dragging{opacity:.5;border-style:dashed}
+.grip{color:var(--ink-2);letter-spacing:-3px;flex:none}
+.otext{flex:1}
+.omove{display:flex;gap:4px;flex:none}
+.omove button{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);cursor:pointer}
+.omove button:disabled{opacity:.35;cursor:default}
+
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.55);display:grid;place-items:center;z-index:30;padding:20px}
+.overlay .card{max-width:420px}
+
+/* result */
+.result-top{display:flex;gap:24px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.note{background:var(--note);color:var(--note-ink);width:132px;height:132px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:46px;letter-spacing:-.03em;transform:rotate(-3deg);box-shadow:0 14px 24px -14px rgba(60,40,0,.6);flex:none;border-radius:2px;line-height:1;animation:stick .35s ease-out}
+.note small{font-size:18px;font-weight:700;opacity:.75;display:block;text-align:center}
+@keyframes stick{from{transform:rotate(-12deg) scale(1.15);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.note{animation:none}}
+.result-top h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.explain p{margin:0 0 12px;max-width:62ch}
+.breakdown{display:grid;gap:8px;margin:18px 0}
+.bd{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:flex;gap:12px;align-items:flex-start}
+.bd .pts{font-weight:700;min-width:52px;font-family:var(--display)}
+.bd.best{border-color:var(--good);background:var(--good-soft)}
+.bd.mine:not(.best){border-color:var(--warn);background:var(--warn-soft)}
+.tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.tag.mine{background:var(--ink);color:var(--surface)}
+.tag.best{background:var(--good);color:var(--surface)}
+.xpline{padding:12px 16px;border-radius:10px;background:var(--surface-2);margin-top:8px}
+.levelup{border:2px solid var(--brand);background:var(--brand-soft);border-radius:14px;padding:20px;margin-top:18px}
+.levelup h2{font-size:24px;margin-bottom:6px}
+
+/* dashboard */
+.next{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:22px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-bottom:22px}
+.next h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.today{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
+.stat{padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.stat b{display:block;font-family:var(--display);font-size:28px;font-weight:800;line-height:1.1}
+.stat span{font-size:14px;color:var(--ink-2)}
+.skillrow{padding:18px 0;border-top:1px solid var(--line)}
+.skillrow h3{font-size:20px;font-weight:700}
+.sr-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ladder{display:flex;gap:6px;flex-wrap:wrap}
+.ladder button{font-size:13px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.ladder button.cur{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.ladder button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+.meter{position:relative;height:10px;background:var(--line);border-radius:10px;margin:6px 0 6px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--brand)}
+.meter .goal{position:absolute;left:80%;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.sr-meta{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink-2);flex-wrap:wrap}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+
+table.base{width:100%;border-collapse:collapse;margin:8px 0 6px}
+table.base th,table.base td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.base th{font-size:14px;color:var(--ink-2);font-weight:700}
+
+/* panel */
+.panel{background:var(--surface);border-left:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + 57px);height:calc(100vh - 57px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;min-width:0}
+.panel-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:18px;font-weight:700;margin-right:auto}
+.tabs{display:flex;gap:4px;padding:10px 16px 0}
+.tabs button{border:0;background:none;padding:8px 10px;border-bottom:2px solid transparent;cursor:pointer;font-weight:700;color:var(--ink-2)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--brand)}
+.panel-body{overflow:auto;padding:14px 16px 24px;flex:1}
+.panel-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ttag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ttag.RULE{background:var(--t-rule);color:var(--t-rule-ink)}
+.ttag.MODEL{background:var(--t-model);color:var(--t-model-ink)}
+.ttag.PERSON{background:var(--t-person);color:var(--t-person-ink)}
+.ttag.INPUT,.ttag.OUTPUT{background:var(--t-io);color:var(--t-io-ink)}
+.ttag.DEV{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.flow li{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;font-size:14px;border:1px solid transparent}
+.flow li .fn{flex:1}
+.flow li.ran{background:var(--surface-2)}
+.flow li.now{border-color:var(--brand);background:var(--brand-soft);font-weight:700}
+.flow .sec{font-size:13px;color:var(--ink-2);font-weight:700;margin:10px 0 2px;padding-left:2px}
+.tr{font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tr-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.tr code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.tr time{color:var(--ink-2);margin-left:auto;font-size:12px}
+.key{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.key h4{margin:0 0 4px;font-size:14px}
+.key ul{margin:6px 0 0;padding-left:18px}
+.pending{font-size:11px;font-weight:700;background:var(--warn-soft);color:var(--warn);padding:2px 6px;border-radius:5px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+textarea.dump{width:100%;min-height:160px;font-size:12px;font-family:ui-monospace,Menlo,monospace;margin-top:8px}
+
+@media (max-width:999px){
+  .shell.open{grid-template-columns:1fr}
+  .panel{position:fixed;top:env(safe-area-inset-top,0px);right:0;bottom:0;height:auto;width:min(420px,100%);z-index:20;box-shadow:-20px 0 40px -20px rgba(0,0,0,.4);padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+@media (max-width:620px){
+  .row2,.skillgrid{grid-template-columns:1fr}
+  .today{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .stat b{font-size:22px}
+  .chips .chip.hide-sm{display:none}
+  main{padding-top:22px}
+  .bar-in{padding:10px 14px}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in" id="bar"></div></header>
+<div class="shell" id="shell">
+  <main id="app" tabindex="-1"></main>
+  <aside class="panel" id="panel" hidden></aside>
+</div>
+<div id="layer"></div>
+
+<script>
+/* =========================================================
+   Unwritten — prototype. Everything runs in the browser.
+   MODEL steps (4b write scenario, 7 explain score) are
+   simulated with templates; the final app calls an LLM.
+   ========================================================= */
+var LEVELS = ['Foundations','Applied','Pro'];
+var SKILLS = {
+  comm:{name:'Communication', desc:'Channels, tone, and clear asks'},
+  prio:{name:'Prioritization', desc:'Competing requests and deadlines'},
+  meet:{name:'Meetings', desc:'Speaking up and owning action items'},
+  mist:{name:'Handling mistakes', desc:'Owning errors and fixing them fast'}
+};
+var FORMATS = {mc:'Pick a reply', order:'Put in order', branch:'Branching'};
+var TIME_LIMIT = 120;
+var MASTERY = 8;
+
+var PEOPLE = {
+  manager:[{n:'Priya Nair',r:'Your manager'},{n:'Marcus Bell',r:'Your manager'},{n:'Hannah Cho',r:'Your manager'}],
+  manager2:[{n:'Leo Grant',r:'Team lead, Analytics'},{n:'Sofia Ruiz',r:'Senior manager, Brand'}],
+  coworker:[{n:'Jordan Kim',r:'Coworker'},{n:'Ava Patel',r:'Coworker'},{n:'Sam Okafor',r:'Coworker'}],
+  director:[{n:'Elena Brooks',r:'Director'},{n:'Raj Mehta',r:'VP, Marketing'}],
+  client:[{n:'Tom Weller',r:'Client, Halcyon Foods'},{n:'Grace Lin',r:'Client, Northbeam'}]
+};
+var PROJECTS = {
+  Marketing:['Q1 campaign','social calendar','brand refresh'],
+  Finance:['Q3 forecast','expense audit','budget variance report'],
+  Operations:['vendor review','shipping schedule','inventory count'],
+  Tech:['sprint demo','release notes','bug triage'],
+  Other:['client onboarding plan','team survey','quarterly review']
+};
+var DEADLINES = ['Thursday at noon','Friday at 5','tomorrow at 10'];
+var NEWDEADLINES = ['Monday at noon','Tuesday morning'];
+
+/* ---------- Baseline: same for everyone (R-BASE-01) ---------- */
+var BASELINE = {
+  comm:{id:'B-comm',title:'Running late on a request',channel:'Teams',sender:{n:'Priya Nair',r:'Your manager'},stakes:'Medium',
+    body:'Can you send me the slides before 2?',prompt:'It’s 1:55 and you need 15 more minutes. What do you do?',best:'a',
+    options:[
+      {id:'a',text:'Reply now: “Need 15 more minutes, they’ll be with you by 2:15. Want what I have so far?”',pts:10},
+      {id:'b',text:'Send the unfinished slides at 2 without a note.',pts:4},
+      {id:'c',text:'Send the finished slides at 2:15 without a message.',pts:2},
+      {id:'d',text:'Say nothing until she asks.',pts:0}]},
+  prio:{id:'B-prio',title:'Three requests at once',channel:'Your notes',sender:{n:'You',r:'Note to self'},stakes:'Medium',
+    body:'Three requests landed in the last ten minutes.',prompt:'Which do you start first?',best:'a',
+    options:[
+      {id:'a',text:'The file a client needs for a call in an hour.',pts:10},
+      {id:'b',text:'The analysis your VP wants by tomorrow.',pts:5},
+      {id:'c',text:'The quickest one, to clear your list.',pts:3},
+      {id:'d',text:'The one you find most interesting.',pts:0}]},
+  meet:{id:'B-meet',title:'An acronym you don’t know',channel:'Meeting',sender:{n:'Marcus Bell',r:'Team lead'},stakes:'Medium',
+    body:'“…and once the SOW is signed, you can start on the timeline.”',prompt:'You don’t know what SOW means, and it affects your task. What do you do?',best:'a',
+    options:[
+      {id:'a',text:'Ask briefly: “Quick check, what’s the SOW here?”',pts:10},
+      {id:'b',text:'Message a coworker during the meeting to ask.',pts:6},
+      {id:'c',text:'Search it after the meeting and hope it means the same thing.',pts:4},
+      {id:'d',text:'Nod and figure it out later.',pts:0}]},
+  mist:{id:'B-mist',title:'Wrong attachment',channel:'Email',sender:{n:'You',r:'Sent 10 minutes ago'},stakes:'Medium',
+    body:'You emailed your team the wrong attachment ten minutes ago.',prompt:'What do you do?',best:'a',
+    options:[
+      {id:'a',text:'Reply-all with the right file and one line: “Wrong file earlier, here’s the right one.”',pts:10},
+      {id:'b',text:'Write a long apology to the team.',pts:5},
+      {id:'c',text:'Try to recall the message and hope it worked.',pts:3},
+      {id:'d',text:'Do nothing.',pts:0}]}
+};
+
+/* ---------- Challenge templates with slots + approved answer keys ---------- */
+var TEMPLATES = [
+{id:'C1',skill:'comm',level:0,format:'mc',title:'Pick the right channel',channel:'Teams',from:'coworker',stakes:'Low',
+ body:'Quick q: is the {project} deck using the new logo or the old one?',
+ prompt:'You know the answer. What do you do?',best:'a',
+ options:[
+  {id:'a',text:'Reply in the same Teams thread: “New one, it’s in the brand folder.”',pts:10,why:'A quick question in chat gets a quick answer in the same place, so {coworker} is unblocked in seconds.'},
+  {id:'b',text:'Email {coworker} formally and cc {manager} so there’s a record.',pts:4,why:'The answer is right, but email plus a cc turns a ten-second question into something bigger than it is.'},
+  {id:'c',text:'Suggest a 15-minute call to talk through the branding.',pts:2,why:'A call costs you both time for a one-line answer.'},
+  {id:'d',text:'Wait and mention it at the next team meeting.',pts:0,why:'{coworker} stays stuck until then, and the deck could go out with the wrong logo.'}]},
+{id:'C2',skill:'comm',level:0,format:'order',title:'Build a clear extension request',channel:'Email',from:'manager',stakes:'Medium',
+ body:'Reminder: the {project} draft is due {deadline}.',
+ prompt:'You need two more days. Put your reply to {manager} in the order that makes the ask clearest.',
+ items:[
+  {id:'s',text:'Subject: {project} draft, can I move it to {newDeadline}?'},
+  {id:'a',text:'Could I send the {project} draft {newDeadline} instead of {deadline}?'},
+  {id:'r',text:'The data I need from finance arrived this morning, a day later than planned.'},
+  {id:'d',text:'Sections one and two are done; I’ll send those today so you can review early.'},
+  {id:'c',text:'Happy to talk if {deadline} is firm. I can prioritize the parts you need most.'}],
+ correct:['s','a','r','d','c'],
+ whyOrder:'Lead with the ask so {manager} knows what you need before the details. Then the reason, what’s already done, and an offer that respects the original deadline.'},
+{id:'C3',skill:'comm',level:1,format:'mc',title:'Match the client’s tone',channel:'Email',from:'client',stakes:'High',
+ body:'Hi, following up on the revised proposal for the {project}. Do you have an updated timeline?',
+ prompt:'Which reply do you send?',best:'a',
+ options:[
+  {id:'a',text:'“Hi {client}, thanks for checking in. The revised proposal will be in your inbox by {deadline}. Let me know if anything would help before then.”',pts:10,why:'Polite, specific, and it gives {client} a date to plan around.'},
+  {id:'b',text:'“I’ll check with my manager and get back to you.”',pts:6,why:'Honest, but {client} still doesn’t know when they’ll hear back. Add when you’ll follow up.'},
+  {id:'c',text:'“So sorry for the delay!! Crazy week here, really appreciate your patience, it’s coming soon I promise.”',pts:3,why:'The apology is long and the answer is vague. Clients want a date more than an apology.'},
+  {id:'d',text:'“hey! should be soon 🙂”',pts:0,why:'Too casual for a client, with no timeline. This is the kind of email that weakens a relationship.'}]},
+{id:'C4',skill:'comm',level:2,format:'branch',title:'Reply-all under pressure',channel:'Email',from:'director',stakes:'High',
+ body:'Team, what’s the final budget number for the {project}? I need it for a leadership slide in an hour.',
+ steps:[
+  {prompt:'The email went to 30 people. You own the budget sheet, but you’re not sure the latest number is approved. What do you do first?',best:'b',options:[
+   {id:'a',text:'Reply-all with the number in the sheet right now.',pts:1,why:'Fast, but if the number is wrong, 30 people now have it.',after:'Ten minutes later {manager} messages you: that was an old version.'},
+   {id:'b',text:'Reply to {director} only: “I own this. Confirming the approved figure and will send it within 20 minutes.”',pts:5,why:'You claim the task, set a time, and keep 29 inboxes clear.',after:'{director} replies “thanks.” {manager} tells you the approved number differs from the sheet.'},
+   {id:'c',text:'Reply-all: “Checking on this!”',pts:3,why:'People know someone’s on it, but you added noise for 30 people and gave no time.',after:'{manager} tells you the approved number differs from the sheet.'},
+   {id:'d',text:'Wait for someone more senior to answer.',pts:0,why:'You own the sheet. Waiting leaves {director} without a number.',after:'Half an hour passes. {manager} asks why no one answered, then tells you the approved number differs from the sheet.'}]},
+  {prompt:'Someone else has already replied-all with a wrong number. Now what?',best:'a',options:[
+   {id:'a',text:'Reply-all once with the approved figure and its source, without calling anyone out.',pts:5,why:'Everyone who saw the wrong number sees the right one, with a source they can trust.'},
+   {id:'b',text:'Message that person privately and let them correct it.',pts:3,why:'Kind, but the leadership slide may already use the wrong number.'},
+   {id:'c',text:'Send {director} the right number and leave the thread alone.',pts:2,why:'{director} is covered, but 29 other people still have the wrong figure.'},
+   {id:'d',text:'Do nothing; it’s not your mistake.',pts:0,why:'It’s your sheet. A wrong number in circulation comes back to you.'}]}]},
+
+{id:'P1',skill:'prio',level:0,format:'order',title:'Order your morning',channel:'Planner',from:'self',stakes:'Medium',
+ body:'It’s 9:00. Here’s what’s on your plate for the {project} today.',
+ prompt:'Drag the tasks into the order you’d tackle them.',
+ items:[
+  {id:'a',text:'Send {client} the file they need for an 11:00 call'},
+  {id:'b',text:'Finish the summary {manager} asked for by end of day'},
+  {id:'c',text:'Answer {coworker}’s question about next week’s schedule'},
+  {id:'d',text:'Reorganize your shared drive folder'}],
+ correct:['a','b','c','d'],
+ whyOrder:'A fixed outside deadline comes first, then your manager’s same-day request. A non-urgent question can wait a little, and housekeeping fills the gaps.'},
+{id:'P2',skill:'prio',level:1,format:'mc',title:'Two managers, one afternoon',channel:'Teams',from:'manager2',stakes:'High',
+ body:'Can you pull the numbers for the {project} by 5? Need them for tomorrow’s review.',
+ prompt:'{manager} already gave you a different task due at 5. You can’t finish both. What do you do?',best:'a',
+ options:[
+  {id:'a',text:'Message both: explain the conflict, say which you’d do first and why, and ask them to confirm.',pts:10,why:'{manager} and {manager2} learn about the conflict while there’s still time to plan, and the call isn’t made in secret.'},
+  {id:'b',text:'Do {manager2}’s task first since it sounds more urgent.',pts:4,why:'You may have guessed right, but {manager} finds out at 5 that their work isn’t done.'},
+  {id:'c',text:'Work late to finish both without telling anyone.',pts:3,why:'It might work once, but nobody learns you’re overbooked, and quality usually slips.'},
+  {id:'d',text:'Start whichever one is easier.',pts:0,why:'Easy isn’t the same as important. One of them will be late without warning.'}]},
+{id:'P3',skill:'prio',level:2,format:'branch',title:'An urgent ask mid-task',channel:'Teams',from:'director',stakes:'High',
+ body:'Need a one-page summary of the {project} for a board prep call at 3. Can you take it?',
+ steps:[
+  {prompt:'You’re halfway through a task {manager} needs by {deadline}. What do you do?',best:'b',options:[
+   {id:'a',text:'Say yes and switch right away.',pts:2,why:'Saying yes to a director feels right, but {manager} doesn’t know their task is slipping.',after:'An hour later {manager} asks how their task is going, then agrees the summary should come first.'},
+   {id:'b',text:'Tell {director} yes, then ask {manager}: “OK if your task moves to tomorrow morning?”',pts:5,why:'You respond quickly and let your manager weigh in on the trade-off.',after:'{manager} replies: “Yes, do the summary first.”'},
+   {id:'c',text:'Tell {director} you’re busy with another task.',pts:1,why:'It protects your current work, but it may not be your call to make.',after:'{director} goes to {manager}, who asks you to do the summary first.'},
+   {id:'d',text:'Ignore it until your current task is done.',pts:0,why:'No reply to a director with a 3:00 deadline is the worst option here.',after:'{director} follows up twice. {manager} asks you to do the summary first.'}]},
+  {prompt:'The summary goes first. What else do you do?',best:'a',options:[
+   {id:'a',text:'Tell {manager} the new time for their task and block it on your calendar.',pts:5,why:'Everyone knows the new plan, and the delayed task has a real time slot.'},
+   {id:'b',text:'Just start the summary; {manager} will figure it out.',pts:2,why:'They might, but a one-line update saves a follow-up.'},
+   {id:'c',text:'Rush to finish both by 3.',pts:1,why:'Rushing a board document to protect a less urgent task is a poor trade.'}]}]},
+
+{id:'M1',skill:'meet',level:0,format:'mc',title:'Before the meeting ends',channel:'Meeting',from:'manager',stakes:'Medium',
+ body:'“Great discussion. Someone should send a summary to the {project} team.” People start closing laptops.',
+ prompt:'You took notes. What do you do?',best:'a',
+ options:[
+  {id:'a',text:'“Before we go, I can send the summary by end of day. Anything it should include?”',pts:10,why:'You claim the action item out loud, with a time, before everyone leaves.'},
+  {id:'b',text:'Email {manager} afterward to ask who was supposed to send it.',pts:5,why:'It gets sorted eventually, but a ten-second question in the room was easier.'},
+  {id:'c',text:'Send the summary tomorrow without saying anything.',pts:4,why:'Helpful, but someone else may send one too, and yours arrives a day late.'},
+  {id:'d',text:'Assume someone more senior will handle it.',pts:0,why:'“Someone should” usually means no one does.'}]},
+{id:'M2',skill:'meet',level:1,format:'order',title:'Give a crisp update',channel:'Video call',from:'manager',stakes:'Medium',
+ body:'“Let’s go around. {name}, where are you on the {project}?”',
+ prompt:'You have 30 seconds. Put your update in the order that’s easiest to follow.',
+ items:[
+  {id:'h',text:'“Short version: on track for {deadline}, with one blocker.”'},
+  {id:'d',text:'“Since last week I finished the first draft and the data checks.”'},
+  {id:'b',text:'“I’m waiting on dashboard access. {coworker}, could you help with that today?”'},
+  {id:'n',text:'“Next, I’ll send the draft for review by Wednesday.”'}],
+ correct:['h','d','b','n'],
+ whyOrder:'Headline first so everyone knows the status, then progress, then the blocker with a specific ask of {coworker}, then what’s next.'},
+{id:'M3',skill:'meet',level:2,format:'branch',title:'Speak up with the right number',channel:'Video call',from:'director',stakes:'High',
+ body:'“The {project} came in 40% over target last quarter, so let’s plan around that.”',
+ steps:[
+  {prompt:'You know that figure was revised to 25% last week. You’re the most junior person on the call. What do you do?',best:'a',options:[
+   {id:'a',text:'Unmute: “Quick note, that was revised to 25% last week. I can drop the source in the chat.”',pts:5,why:'Short, respectful, and it stops a plan being built on an old number.',after:'{director} pauses: “Are you sure? That’s not what I saw.”'},
+   {id:'b',text:'Message {manager} privately during the call.',pts:3,why:'Safer, but it depends on {manager} seeing the message in time.',after:'{manager} says you have an update. {director} asks: “Are you sure?”'},
+   {id:'c',text:'Say nothing and email everyone afterward.',pts:1,why:'Decisions may already be made by the time the email lands.',after:'{director} replies to your email: “Are you sure?”'},
+   {id:'d',text:'Stay quiet; it’s not your place.',pts:0,why:'Correct information is everyone’s place when it changes the plan.',after:'Later {director} asks you directly: “Was that number wrong?”'}]},
+  {prompt:'{director} questions you. How do you respond?',best:'a',options:[
+   {id:'a',text:'Share the revised report link and offer to walk through it after the call.',pts:5,why:'You let the source make the case and keep the meeting moving.'},
+   {id:'b',text:'Back down: “I might be wrong.”',pts:2,why:'You weren’t wrong, and the plan stays built on the old number.'},
+   {id:'c',text:'Argue the point until they agree.',pts:1,why:'Being right isn’t the same as being persuasive. Pushing hard on a call costs goodwill.'}]}]},
+
+{id:'X1',skill:'mist',level:0,format:'mc',title:'You spot your own error',channel:'Your notes',from:'self',stakes:'Medium',
+ body:'Rereading the {project} report you sent {manager} yesterday, you see the total in the summary table is wrong.',
+ prompt:'What do you do?',best:'a',
+ options:[
+  {id:'a',text:'Tell {manager} now: what’s wrong, what it affects, and that the fixed version is attached.',pts:10,why:'{manager} hears it from you first, with the fix already in hand.'},
+  {id:'b',text:'Write a long apology and promise to be more careful.',pts:4,why:'Owning it is good, but {manager} needs the correction more than the apology.'},
+  {id:'c',text:'Quietly send a new version with no note.',pts:3,why:'{manager} may not notice, and anyone using the old version keeps the error.'},
+  {id:'d',text:'Wait and see if anyone notices.',pts:0,why:'Errors others find cost more trust than errors you raise yourself.'}]},
+{id:'X2',skill:'mist',level:1,format:'order',title:'Own it in one message',channel:'Teams',from:'manager',stakes:'High',
+ body:'Hey, {client} said the dates in the {project} timeline look off?',
+ prompt:'You made the error. Put your reply in the order that helps {manager} most.',
+ items:[
+  {id:'o',text:'“That’s on me. I used last month’s dates in the timeline.”'},
+  {id:'i',text:'“It affects the two milestones {client} asked about; nothing else changes.”'},
+  {id:'f',text:'“The corrected timeline is attached. Want me to send it to {client}, or would you rather?”'},
+  {id:'p',text:'“I’ve added a date check to my review list so this doesn’t happen again.”'}],
+ correct:['o','i','f','p'],
+ whyOrder:'Own it plainly, size the impact, offer the fix and let {manager} decide who sends it, then show how you’ll prevent it.'},
+{id:'X3',skill:'mist',level:2,format:'branch',title:'The error reached a client',channel:'Email',from:'client',stakes:'High',
+ body:'The invoice for the {project} shows a different amount than we agreed. Can you clarify?',
+ steps:[
+  {prompt:'You prepared that invoice and see the mistake. What’s your first move?',best:'b',options:[
+   {id:'a',text:'Reply to {client} right away with an apology and the corrected amount.',pts:3,why:'Fast, but {manager} should know before a client hears about a billing error.',after:'{manager} sees the thread, asks why they weren’t told, and asks you to draft a proper correction.'},
+   {id:'b',text:'Tell {manager} what happened and propose a correction to send today.',pts:5,why:'Your manager isn’t surprised, and the client still gets a same-day answer.',after:'{manager}: “Thanks for flagging. Draft the correction and I’ll look before it goes.”'},
+   {id:'c',text:'Tell {client} you’re looking into it, and hope it resolves.',pts:1,why:'It buys time, but nobody is fixing anything yet.',after:'Two days later {client} follows up with {manager}, who asks you to draft a correction.'},
+   {id:'d',text:'Tell {client} the billing system caused it.',pts:0,why:'Shifting blame with a client is a fast way to lose their trust.',after:'{client} forwards your email to {manager}, who asks you to draft a correction.'}]},
+  {prompt:'What goes in the correction email?',best:'a',options:[
+   {id:'a',text:'A short apology, the correct amount, the corrected invoice, and who to contact with questions.',pts:5,why:'Clear and complete, so {client} can act on it right away.'},
+   {id:'b',text:'A detailed explanation of how the mistake happened.',pts:2,why:'Clients care about the fix, not the backstory.'},
+   {id:'c',text:'Just the new invoice attached, no message.',pts:1,why:'Without a note, {client} has to guess what changed.'}]}]}
+];
+
+var FLOW = [
+  {sec:'Setup'},
+  {k:'signup',n:'Learner sign-up',t:'INPUT'},
+  {k:'s1',n:'1 · Choose skills',t:'PERSON'},
+  {k:'s2a',n:'2a · Rate yourself',t:'PERSON'},
+  {k:'s2b',n:'2b · Baseline test',t:'RULE'},
+  {sec:'Game loop'},
+  {k:'s3',n:'3 · Start challenge',t:'RULE'},
+  {k:'s4a',n:'4a · Plan scenario',t:'RULE'},
+  {k:'s4b',n:'4b · Write scenario',t:'MODEL'},
+  {k:'s4c',n:'4c · Quality check',t:'RULE'},
+  {k:'resp',n:'Learner response',t:'INPUT'},
+  {k:'s5',n:'5 · Check response',t:'RULE'},
+  {k:'s6',n:'6 · Score attempt',t:'RULE'},
+  {k:'s7',n:'7 · Explain score',t:'MODEL'},
+  {k:'s8',n:'8 · Update skills',t:'RULE'},
+  {k:'s9',n:'9 · Award XP',t:'RULE'},
+  {k:'dash',n:'Progress dashboard',t:'OUTPUT'},
+  {k:'mast',n:'Mastered? (last 3 avg ≥ 8)',t:'RULE'},
+  {k:'s10',n:'10 · Unlock levels',t:'RULE'},
+  {k:'s11',n:'11 · Choose level',t:'PERSON'}
+];
+
+var RULES = {
+  'R-BASE-01':'Baseline uses the same standard scenarios for everyone; score sets starting level; confidence gap is saved.',
+  'R-SEL-01':'Practice the weakest chosen skill first (lowest recent average, else baseline; ties go to the least recently practiced, then lowest confidence).',
+  'R-SEL-02':'If the latest attempt on a template scored below 6, retarget that template with a new setting.',
+  'R-SEL-03':'Prefer the learner’s chosen format when one exists at the current skill and level.',
+  'R-GEN-01':'The model only fills template slots (role, audience, channel, stakes). It never changes the answer key.',
+  'R-QC-01':'Before display, confirm all slots are filled and the keyed answer still scores highest.',
+  'R-RESP-01':'Blank or timed-out responses are not scored; the learner is prompted to retry.',
+  'R-SCORE-01':'Score with the approved answer key only: partial credit, 0–10.',
+  'R-EXPL-01':'Explanations reference the scenario’s people and stakes, in plain, friendly language.',
+  'R-MAST-01':'A skill-level unit is mastered when the last 3 attempts at that level average ≥ 8/10; this unlocks the next level.',
+  'R-LVL-01':'The learner chooses whether to move up or keep practicing; the system never forces a level change.',
+  'R-XP-01':'XP = score × 10; +50 once per day when the daily goal is met; streak counts consecutive active days.'
+};
+
+/* ---------- state ---------- */
+var KEY = 'unwritten-proto-v1';
+function fresh(){
+  return {screen:'signup',profile:{name:'',role:'Intern',context:'Marketing',goals:''},skills:[],conf:{},prefs:{time:10,format:'mixed'},
+    base:{idx:0,answers:{},sel:null},sk:{},xp:0,day:1,streak:0,lastDay:0,todayCount:0,goalDay:0,used:{},lastSig:{},
+    current:null,result:null,pendingLevel:null,trace:[],panel:false,tab:'flow',active:'signup',err:''};
+}
+function load(){ try{ var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+var S = load() || fresh();
+
+function trace(step, tag, rule, msg){
+  var d = new Date();
+  S.trace.push({time:d.toTimeString().slice(0,8),day:S.day,step:step,tag:tag,rule:rule,msg:msg});
+  if (S.trace.length > 500) S.trace.shift();
+  S.active = step;
+}
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
+function first(n){ return n.split(' ')[0]; }
+function initials(n){ return n.split(' ').map(function(p){return p[0];}).join('').slice(0,2).toUpperCase(); }
+function avatarColor(n){ var c=['#2B45C9','#2E7D5B','#9B3C8A','#B4500F','#22305C','#0F7C8C']; var h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))%997; return c[h%c.length]; }
+function avg(a){ return a.length ? a.reduce(function(x,y){return x+y;},0)/a.length : null; }
+function fmt(x){ return x===null||x===undefined ? '–' : (Math.round(x*10)/10).toFixed(1); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function goal(){ return S.prefs.time/5; }
+function displayStreak(){ return (S.lastDay===S.day || S.lastDay===S.day-1) ? S.streak : 0; }
+function attemptsAt(k,lv){ return S.sk[k].attempts.filter(function(a){return a.level===lv;}); }
+function recentAvg(k,lv){ var a=attemptsAt(k,lv).slice(-3); return a.length ? avg(a.map(function(x){return x.score;})) : null; }
+function last3Full(k,lv){ var a=attemptsAt(k,lv).slice(-3); return a.length===3 ? avg(a.map(function(x){return x.score;})) : null; }
+function currentScore(k){ var r=recentAvg(k,S.sk[k].level); return r===null ? S.sk[k].baseScore : r; }
+
+/* ---------- step 3: start challenge (weakest skill first) ---------- */
+function pickSkill(log){
+  var list = S.skills.slice().sort(function(a,b){
+    var d = currentScore(a)-currentScore(b); if (d!==0) return d;
+    var la = S.sk[a].attempts.length ? S.sk[a].attempts[S.sk[a].attempts.length-1].ts : 0;
+    var lb = S.sk[b].attempts.length ? S.sk[b].attempts[S.sk[b].attempts.length-1].ts : 0;
+    if (la!==lb) return la-lb;
+    return (S.conf[a]||3)-(S.conf[b]||3);
+  });
+  var k = list[0];
+  if (log) trace('s3','RULE','R-SEL-01','Weakest skill: '+SKILLS[k].name+' at '+LEVELS[S.sk[k].level]+' (current '+fmt(currentScore(k))+'/10). Others: '+list.slice(1).map(function(x){return SKILLS[x].name+' '+fmt(currentScore(x));}).join(', ')+'.');
+  return k;
+}
+/* ---------- step 4a: plan scenario ---------- */
+function planScenario(k){
+  var lv = S.sk[k].level;
+  var pool = TEMPLATES.filter(function(t){return t.skill===k && t.level===lv;});
+  var latest = {};
+  attemptsAt(k,lv).forEach(function(a){ latest[a.tid]=a; });
+  var missed = Object.keys(latest).map(function(id){return latest[id];}).filter(function(a){return a.score<6;}).sort(function(a,b){return b.ts-a.ts;});
+  if (missed.length){
+    var t = pool.filter(function(x){return x.id===missed[0].tid;})[0];
+    if (t){ trace('s4a','RULE','R-SEL-02','Retargeting '+t.id+' (“'+t.title+'”): last score '+missed[0].score+'/10. Same skill and key, new setting.'); return t; }
+  }
+  var rule = 'R-SEL-03', note;
+  var pref = S.prefs.format;
+  var cand = pool;
+  if (pref!=='mixed'){
+    var f = pool.filter(function(t){return t.format===pref;});
+    if (f.length){ cand=f; note='Preferred format “'+FORMATS[pref]+'” available.'; } else note='No “'+FORMATS[pref]+'” template at this level; using any format.';
+  } else note='Mixed formats.';
+  var minUse = Math.min.apply(null, cand.map(function(t){return S.used[t.id]||0;}));
+  var t2 = rnd(cand.filter(function(t){return (S.used[t.id]||0)===minUse;}));
+  trace('s4a','RULE',rule,'Planned '+t2.id+' (“'+t2.title+'”): '+SKILLS[k].name+', '+LEVELS[lv]+', '+FORMATS[t2.format]+'. '+note+' Least-used template chosen.');
+  return t2;
+}
+/* ---------- step 4b: write scenario (MODEL, simulated) ---------- */
+function writeScenario(t){
+  var slots, sig, tries=0;
+  do {
+    slots = {manager:rnd(PEOPLE.manager),manager2:rnd(PEOPLE.manager2),coworker:rnd(PEOPLE.coworker),director:rnd(PEOPLE.director),client:rnd(PEOPLE.client),
+      project:rnd(PROJECTS[S.profile.context]||PROJECTS.Other),deadline:rnd(DEADLINES),newDeadline:rnd(NEWDEADLINES)};
+    sig = [slots[t.from]?slots[t.from].n:'', slots.project, slots.deadline].join('|');
+    tries++;
+  } while (sig===S.lastSig[t.id] && tries<8);
+  S.lastSig[t.id]=sig;
+  var map = {name:S.profile.name||'you',project:slots.project,deadline:slots.deadline,newDeadline:slots.newDeadline};
+  ['manager','manager2','coworker','director','client'].forEach(function(r){ map[r]=first(slots[r].n); });
+  function fill(v){
+    if (typeof v==='string') return v.replace(/\{(\w+)\}/g,function(m,k){return map[k]!==undefined?map[k]:m;});
+    if (Array.isArray(v)) return v.map(fill);
+    if (v && typeof v==='object'){ var o={}; for (var key in v) o[key]=fill(v[key]); return o; }
+    return v;
+  }
+  var sc = fill(JSON.parse(JSON.stringify(t)));
+  sc.tid = t.id;
+  sc.sender = t.from==='self' ? {n:'You',r:'Note to self'} : slots[t.from];
+  trace('s4b','MODEL','R-GEN-01','Simulated AI filled slots: audience '+sc.sender.n+' ('+sc.sender.r+'), project “'+slots.project+'”, channel '+t.channel+', stakes '+t.stakes+'. Answer key untouched.');
+  return sc;
+}
+/* ---------- step 4c: quality check ---------- */
+function qualityCheck(sc,t){
+  var checks=[], ok=true;
+  var text = JSON.stringify(sc);
+  var leftover = /\{\w+\}/.test(text);
+  checks.push((leftover?'✗':'✓')+' all slots filled'); if (leftover) ok=false;
+  function bestOk(opts,best,max){
+    var m=Math.max.apply(null,opts.map(function(o){return o.pts;}));
+    var tops=opts.filter(function(o){return o.pts===m;});
+    return m===max && tops.length===1 && tops[0].id===best;
+  }
+  if (t.format==='mc'){ var b=bestOk(sc.options,t.best,10); checks.push((b?'✓':'✗')+' keyed answer “'+t.best+'” is the unique 10'); ok=ok&&b; }
+  if (t.format==='order'){ var ids=sc.items.map(function(i){return i.id;}).sort().join(); var c=sc.correct.slice().sort().join(); var b2=ids===c; checks.push((b2?'✓':'✗')+' key covers every item'); ok=ok&&b2; }
+  if (t.format==='branch'){ var b3=sc.steps.every(function(s,i){return bestOk(s.options,t.steps[i].best,5);}); checks.push((b3?'✓':'✗')+' each step’s keyed answer is the unique 5'); ok=ok&&b3; }
+  trace('s4c','RULE','R-QC-01',(ok?'Passed: ':'Failed, regenerating: ')+checks.join('; ')+'.');
+  return ok;
+}
+
+/* ---------- timer ---------- */
+var timerId=null;
+function startTimer(){
+  stopTimer();
+  S.current.endsAt = Date.now()+TIME_LIMIT*1000;
+  timerId = setInterval(tick,250);
+}
+function stopTimer(){ if (timerId) clearInterval(timerId); timerId=null; }
+function tick(){
+  if (!S.current || S.screen!=='play') return stopTimer();
+  var left = Math.max(0,(S.current.endsAt-Date.now())/1000);
+  var bar = document.getElementById('timerbar');
+  if (bar){ bar.firstChild.style.width=(left/TIME_LIMIT*100)+'%'; bar.classList.toggle('low',left<20); bar.setAttribute('aria-valuenow',Math.round(left)); }
+  var lbl = document.getElementById('timerlbl'); if (lbl) lbl.textContent = Math.ceil(left)+'s left';
+  if (left<=0){ stopTimer(); S.current.timedOut=true; trace('s5','RULE','R-RESP-01','Timed out after '+TIME_LIMIT+'s. Not scored; retry offered.'); save(); render(); }
+}
+
+/* ---------- actions ---------- */
+function startChallenge(){
+  var k = pickSkill(true);
+  var t = planScenario(k);
+  var sc = writeScenario(t);
+  if (!qualityCheck(sc,t)){ sc = writeScenario(t); qualityCheck(sc,t); }
+  var cur = {sc:sc,skill:k,level:S.sk[k].level,sel:null,step:0,branch:[],timedOut:false};
+  if (sc.format==='order'){
+    var correct=sc.correct.join(), o;
+    do { o=shuffle(sc.correct); } while (o.join()===correct);
+    cur.order=o;
+  }
+  S.current=cur; S.result=null; S.err='';
+  S.screen='play';
+  startTimer();
+}
+function scoreOrder(order,correct){
+  var pos={}; correct.forEach(function(id,i){pos[id]=i;});
+  var pairs=0, good=0;
+  for (var i=0;i<order.length;i++) for (var j=i+1;j<order.length;j++){ pairs++; if (pos[order[i]]<pos[order[j]]) good++; }
+  return Math.round(10*good/pairs);
+}
+function submit(){
+  var c=S.current, sc=c.sc, score=0, detail;
+  // step 5: check response
+  if (sc.format==='mc' && !c.sel){ S.err='Pick a reply to continue.'; trace('s5','RULE','R-RESP-01','Blank response. Prompted to choose; not scored.'); return; }
+  if (sc.format==='branch' && c.branch.length<2){ S.err='Pick an option to continue.'; trace('s5','RULE','R-RESP-01','Blank response on step '+(c.branch.length+1)+'. Prompted to choose; not scored.'); return; }
+  trace('resp','INPUT','—','Learner submitted: '+(sc.format==='mc'?'option '+c.sel:sc.format==='order'?'order ['+c.order.join(', ')+']':'path '+c.branch.join(' → '))+'.');
+  trace('s5','RULE','R-RESP-01','Response complete and in time.');
+  stopTimer();
+  // step 6: score
+  if (sc.format==='mc'){ score = sc.options.filter(function(o){return o.id===c.sel;})[0].pts; }
+  else if (sc.format==='order'){ score = scoreOrder(c.order,sc.correct); }
+  else { score = sc.steps.reduce(function(s,st,i){ return s+st.options.filter(function(o){return o.id===c.branch[i];})[0].pts; },0); }
+  trace('s6','RULE','R-SCORE-01','Scored '+score+'/10 with approved key'+(sc.format==='order'?' (share of task pairs in the right relative order)':sc.format==='branch'?' (two steps, 5 each)':'')+'.');
+  // step 7: explain (MODEL, simulated)
+  var ex = explain(sc,c,score);
+  trace('s7','MODEL','R-EXPL-01','Simulated AI wrote feedback using the key’s rationale and the scenario’s people ('+sc.sender.n+').');
+  // step 8: update skills
+  var k=c.skill, sk=S.sk[k];
+  sk.attempts.push({tid:sc.tid,score:score,level:c.level,day:S.day,ts:Date.now()});
+  S.used[sc.tid]=(S.used[sc.tid]||0)+1;
+  var r3 = recentAvg(k,c.level);
+  trace('s8','RULE','—',SKILLS[k].name+' '+LEVELS[c.level]+': last '+Math.min(3,attemptsAt(k,c.level).length)+' avg '+fmt(r3)+' vs baseline '+sk.baseScore+'.');
+  // step 9: XP
+  var earned=score*10, bonus=0;
+  if (S.lastDay!==S.day){ S.streak = (S.lastDay===S.day-1) ? S.streak+1 : 1; S.lastDay=S.day; }
+  S.todayCount++;
+  if (S.todayCount>=goal() && S.goalDay!==S.day){ bonus=50; S.goalDay=S.day; }
+  S.xp += earned+bonus;
+  trace('s9','RULE','R-XP-01','+'+earned+' XP'+(bonus?' and +50 for daily goal':'')+'. Streak '+S.streak+' day'+(S.streak===1?'':'s')+'. Today '+S.todayCount+'/'+goal()+'.');
+  // mastered?
+  var full = last3Full(k,c.level), mastery=null;
+  if (full===null){ trace('mast','RULE','R-MAST-01','Not yet: '+attemptsAt(k,c.level).length+' of 3 attempts at '+LEVELS[c.level]+'.'); }
+  else if (full>=MASTERY){
+    if (c.level<2 && sk.unlocked<=c.level){
+      sk.unlocked=c.level+1; S.pendingLevel={k:k,to:c.level+1};
+      trace('mast','RULE','R-MAST-01','Mastered '+SKILLS[k].name+' '+LEVELS[c.level]+' (last 3 avg '+fmt(full)+').');
+      trace('s10','RULE','R-MAST-01','Unlocked '+LEVELS[c.level+1]+' for '+SKILLS[k].name+'. Waiting for learner choice.');
+      mastery='unlocked';
+    } else if (c.level===2){ sk.proMastered=true; trace('mast','RULE','R-MAST-01','Pro mastered for '+SKILLS[k].name+' (avg '+fmt(full)+').'); mastery='pro'; }
+    else trace('mast','RULE','R-MAST-01','Still mastered (avg '+fmt(full)+'); next level already unlocked.');
+  } else trace('mast','RULE','R-MAST-01','Not yet: last 3 avg '+fmt(full)+' (needs '+MASTERY.toFixed(1)+'). Back to step 3.');
+  S.result={score:score,ex:ex,earned:earned,bonus:bonus,skill:k,level:c.level,mastery:mastery,full:full,r3:r3};
+  S.err=''; S.screen='result';
+}
+function explain(sc,c,score){
+  var head = score===10?'Spot on.':score>=8?'Strong call.':score>=5?'Partly there.':'Not this time.';
+  var paras=[];
+  if (sc.format==='mc'){
+    var mine=sc.options.filter(function(o){return o.id===c.sel;})[0];
+    var best=sc.options.filter(function(o){return o.id===sc.best;})[0];
+    paras.push(mine.why);
+    if (mine.id!==best.id) paras.push('The stronger move here: '+best.text.replace(/^“|”$/g,'')+' '+best.why);
+  } else if (sc.format==='order'){
+    var right=c.order.filter(function(id,i){return sc.correct[i]===id;}).length;
+    paras.push(right===sc.correct.length?'Every part is in the right place.':right+' of '+sc.correct.length+' parts were in the right spot. You get partial credit for parts in the right order relative to each other.');
+    paras.push(sc.whyOrder);
+  } else {
+    sc.steps.forEach(function(st,i){
+      var m=st.options.filter(function(o){return o.id===c.branch[i];})[0];
+      var b=st.options.filter(function(o){return o.id===st.best;})[0];
+      paras.push('Step '+(i+1)+': '+m.why+(m.id!==b.id?' A stronger choice was: '+b.text.replace(/^“|”$/g,'')+'.':''));
+    });
+  }
+  return {head:head,paras:paras};
+}
+function finishBaseline(){
+  S.skills.forEach(function(k){
+    var b=BASELINE[k], ans=S.base.answers[k];
+    var sc=b.options.filter(function(o){return o.id===ans;})[0].pts;
+    var lv = sc>=8 ? 1 : 0;
+    var gap = (S.conf[k]*2) - sc;
+    S.sk[k]={baseScore:sc,startLevel:lv,level:lv,unlocked:lv,attempts:[],gap:gap,proMastered:false};
+    trace('s2b','RULE','R-BASE-01',SKILLS[k].name+': baseline '+sc+'/10, start at '+LEVELS[lv]+'. Confidence '+S.conf[k]+'/5 (≈'+(S.conf[k]*2)+'/10), gap '+(gap>0?'+':'')+gap+'.');
+  });
+  S.screen='baseResult';
+}
+
+/* ---------- views ---------- */
+function msgCard(sc){
+  var cls = sc.channel==='Teams'?'chat':(sc.channel==='Meeting'||sc.channel==='Video call')?'meeting':'mail';
+  var body = cls==='chat' ? '<span class="bubble">'+esc(sc.body)+'</span>' : esc(sc.body);
+  return '<article class="msg '+cls+'" aria-label="Scenario message">'+
+    '<div class="msg-head"><div class="avatar" style="background:'+avatarColor(sc.sender.n)+'">'+initials(sc.sender.n)+'</div>'+
+    '<div class="who"><strong>'+esc(sc.sender.n)+'</strong><span>'+esc(sc.sender.r)+'</span></div>'+
+    '<span class="channel">'+esc(sc.channel)+'</span></div>'+
+    '<p class="msg-body">'+body+'</p>'+
+    '<div class="msg-foot"><span>'+esc(sc.title)+'</span><span class="stakes-'+sc.stakes+'">Stakes: '+sc.stakes.toLowerCase()+'</span></div></article>';
+}
+function optsHTML(options,sel,act){
+  return '<div class="opts" role="radiogroup">'+options.map(function(o){
+    return '<button class="opt" role="radio" aria-checked="'+(sel===o.id)+'" aria-pressed="'+(sel===o.id)+'" data-act="'+act+'" data-id="'+o.id+'"><span class="dot"></span><span>'+esc(o.text)+'</span></button>';
+  }).join('')+'</div>';
+}
+
+function vSignup(){
+  var p=S.profile;
+  var ctxs=Object.keys(PROJECTS);
+  return '<section class="screen"><p class="setup-step">Setup, step 1 of 4</p>'+
+  '<h1 class="display">Learn the rules nobody writes down.</h1>'+
+  '<p class="lede">Two-minute challenges built on real workplace moments: picking the right channel, juggling deadlines, speaking up in meetings, and owning mistakes.</p>'+
+  '<div class="card">'+
+  '<label class="field"><span>First name</span><input type="text" data-field="profile.name" value="'+esc(p.name)+'" autocomplete="given-name"></label>'+
+  '<div class="row2"><label class="field"><span>Role</span><select data-field="profile.role">'+['Intern','Co-op','Entry-level'].map(function(r){return '<option'+(p.role===r?' selected':'')+'>'+r+'</option>';}).join('')+'</select></label>'+
+  '<label class="field"><span>Team</span><select data-field="profile.context">'+ctxs.map(function(r){return '<option'+(p.context===r?' selected':'')+'>'+r+'</option>';}).join('')+'</select><small>Scenarios use projects from this kind of team.</small></label></div>'+
+  '<label class="field"><span>What do you want to get better at? <span class="muted">(optional)</span></span><textarea data-field="profile.goals" placeholder="For example: writing emails to senior people without overthinking them">'+esc(p.goals)+'</textarea></label>'+
+  '<p class="err" role="alert">'+esc(S.err)+'</p>'+
+  '<div class="actions"><button class="btn" data-act="signup">Continue</button></div></div></section>';
+}
+function vSkills(){
+  return '<section class="screen"><p class="setup-step">Setup, step 2 of 4</p><h1 class="display">What do you want to practice?</h1>'+
+  '<p class="lede">Pick one or more. You can practice all four.</p><div class="skillgrid">'+
+  Object.keys(SKILLS).map(function(k){var on=S.skills.indexOf(k)>-1;return '<button class="skillpick" aria-pressed="'+on+'" data-act="toggleSkill" data-k="'+k+'"><strong>'+SKILLS[k].name+'</strong><span class="muted">'+SKILLS[k].desc+'</span></button>';}).join('')+
+  '</div><p class="err" role="alert">'+esc(S.err)+'</p><div class="actions"><button class="btn secondary" data-act="go" data-v="signup">Back</button><button class="btn" data-act="skillsNext">Continue</button></div></section>';
+}
+function vRate(){
+  return '<section class="screen"><p class="setup-step">Setup, step 3 of 4</p><h1 class="display">How confident are you?</h1>'+
+  '<p class="lede">Be honest. We compare this with your first test to see where your instincts are already good.</p><div class="card">'+
+  S.skills.map(function(k){return '<div class="rate-row"><strong>'+SKILLS[k].name+'</strong><div class="seg" role="group" aria-label="'+SKILLS[k].name+' confidence">'+
+    [1,2,3,4,5].map(function(v){return '<button aria-pressed="'+(S.conf[k]===v)+'" data-act="conf" data-k="'+k+'" data-v="'+v+'" aria-label="'+v+' of 5">'+v+'</button>';}).join('')+'</div></div>';}).join('')+
+  '<p class="small muted" style="margin:8px 0 0">1 = not at all, 5 = very confident</p></div>'+
+  '<h2 class="q">How much time a day?</h2><div class="seg">'+[5,10,15].map(function(v){return '<button aria-pressed="'+(S.prefs.time===v)+'" data-act="pref" data-k="time" data-v="'+v+'">'+v+' min ('+(v/5)+' challenge'+(v>5?'s':'')+')</button>';}).join('')+'</div>'+
+  '<h2 class="q">Favorite format</h2><div class="seg">'+[['mixed','Mix it up'],['mc','Pick a reply'],['order','Put in order'],['branch','Branching']].map(function(f){return '<button aria-pressed="'+(S.prefs.format===f[0])+'" data-act="pref" data-k="format" data-v="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>'+
+  '<p class="err" role="alert">'+esc(S.err)+'</p><div class="actions"><button class="btn secondary" data-act="go" data-v="skills">Back</button><button class="btn" data-act="rateNext">Start the quick test</button></div></section>';
+}
+function vBaseline(){
+  var k=S.skills[S.base.idx], b=BASELINE[k];
+  return '<section class="screen"><p class="setup-step">Setup, step 4 of 4: quick test, '+(S.base.idx+1)+' of '+S.skills.length+'</p>'+
+  '<div class="ctx"><span class="lvl">'+SKILLS[k].name+'</span><span>Everyone gets the same questions here. Results come at the end.</span></div>'+
+  msgCard(b)+'<h2 class="q">'+esc(b.prompt)+'</h2>'+optsHTML(b.options,S.base.sel,'bpick')+
+  '<p class="err" role="alert">'+esc(S.err)+'</p><div class="actions"><button class="btn" data-act="bnext">'+(S.base.idx===S.skills.length-1?'See my results':'Next question')+'</button></div></section>';
+}
+function vBaseResult(){
+  return '<section class="screen"><h1 class="display">Here’s where you’re starting.</h1>'+
+  '<p class="lede">Practice starts with your lowest score. Reach an average of 8 on your last three tries to unlock the next level.</p><div class="card" style="overflow-x:auto">'+
+  '<table class="base"><thead><tr><th>Skill</th><th>Score</th><th>Start level</th><th>You vs. your guess</th></tr></thead><tbody>'+
+  S.skills.map(function(k){var s=S.sk[k]; var g=s.gap; var gt = g>=3?'More confident than the score':g<=-3?'Better than you expected':'Close to your guess';
+    return '<tr><td><strong>'+SKILLS[k].name+'</strong></td><td>'+s.baseScore+'/10</td><td>'+LEVELS[s.level]+'</td><td>'+gt+' <span class="muted small">(you rated '+S.conf[k]+'/5)</span></td></tr>';}).join('')+
+  '</tbody></table></div><div class="actions"><button class="btn" data-act="start">Start first challenge</button><button class="btn secondary" data-act="go" data-v="home">See my progress</button></div></section>';
+}
+function vPlay(){
+  var c=S.current, sc=c.sc;
+  var left = Math.max(0,(c.endsAt-Date.now())/1000);
+  var h = '<section class="screen">'+
+    '<div class="ctx"><span class="lvl">'+SKILLS[c.skill].name+', '+LEVELS[c.level]+'</span><span>'+FORMATS[sc.format]+'</span><span id="timerlbl" style="margin-left:auto">'+Math.ceil(left)+'s left</span></div>'+
+    '<div class="timer'+(left<20?' low':'')+'" id="timerbar" role="progressbar" aria-label="Time left" aria-valuemin="0" aria-valuemax="'+TIME_LIMIT+'" aria-valuenow="'+Math.round(left)+'"><i style="width:'+(left/TIME_LIMIT*100)+'%"></i></div>'+
+    msgCard(sc);
+  if (sc.format==='mc'){
+    h+='<h2 class="q">'+esc(sc.prompt)+'</h2>'+optsHTML(sc.options,c.sel,'pick');
+  } else if (sc.format==='order'){
+    var items={}; sc.items.forEach(function(i){items[i.id]=i;});
+    h+='<h2 class="q">'+esc(sc.prompt)+'</h2><ol class="order" id="orderList" aria-label="Drag or use the arrows to reorder">'+c.order.map(function(id,i){
+      return '<li draggable="true" data-id="'+id+'"><span class="grip" aria-hidden="true">⋮⋮</span><span class="otext">'+esc(items[id].text)+'</span><span class="omove">'+
+      '<button data-act="mv" data-id="'+id+'" data-d="-1" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button>'+
+      '<button data-act="mv" data-id="'+id+'" data-d="1" aria-label="Move down"'+(i===c.order.length-1?' disabled':'')+'>↓</button></span></li>';}).join('')+'</ol>'+
+      '<p class="small muted">Drag items, or use the arrows.</p>';
+  } else {
+    var st=sc.steps[c.step];
+    if (c.step===1){ var prev=sc.steps[0].options.filter(function(o){return o.id===c.branch[0];})[0]; h+='<div class="followup"><strong>What happened next</strong><br>'+esc(prev.after)+'</div>'; }
+    h+='<h2 class="q">'+(c.step===0?'':'Step 2: ')+esc(st.prompt)+'</h2>'+optsHTML(st.options,c.sel,'pick');
+  }
+  var btn = sc.format==='branch' && c.step===0 ? '<button class="btn" data-act="branchNext">Continue</button>' : '<button class="btn" data-act="submit">Submit answer</button>';
+  h+='<p class="err" role="alert">'+esc(S.err)+'</p><div class="actions">'+btn+'<button class="btn secondary" data-act="quit">Save for later</button></div></section>';
+  return h;
+}
+function vResult(){
+  var r=S.result, c=S.current, sc=c.sc;
+  var h='<section class="screen"><div class="result-top"><div class="note" aria-label="Score '+r.score+' out of 10"><div>'+r.score+'<small>/10</small></div></div>'+
+    '<div><h1>'+esc(r.ex.head)+'</h1><p class="muted" style="margin:6px 0 0">'+SKILLS[r.skill].name+', '+LEVELS[r.level]+': '+esc(sc.title)+'</p></div></div>'+
+    '<div class="explain">'+r.ex.paras.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>';
+  h+='<div class="breakdown">';
+  if (sc.format==='mc'){
+    sc.options.forEach(function(o){ var mine=o.id===c.sel, best=o.id===sc.best;
+      h+='<div class="bd'+(best?' best':'')+(mine?' mine':'')+'"><span class="pts">'+o.pts+' pts</span><span>'+esc(o.text)+(mine?'<span class="tag mine">Your choice</span>':'')+(best?'<span class="tag best">Best</span>':'')+'</span></div>'; });
+  } else if (sc.format==='order'){
+    var items={}; sc.items.forEach(function(i){items[i.id]=i;});
+    sc.correct.forEach(function(id,i){ var ok=c.order[i]===id;
+      h+='<div class="bd'+(ok?' best':' mine')+'"><span class="pts">'+(i+1)+'</span><span>'+esc(items[id].text)+'<span class="tag '+(ok?'best':'mine')+'">'+(ok?'You had this here':'You had this at '+(c.order.indexOf(id)+1))+'</span></span></div>'; });
+  } else {
+    sc.steps.forEach(function(st,i){ var m=st.options.filter(function(o){return o.id===c.branch[i];})[0];
+      h+='<div class="bd'+(m.id===st.best?' best':' mine')+'"><span class="pts">'+m.pts+'/5</span><span><strong>Step '+(i+1)+'.</strong> '+esc(m.text)+'</span></div>'; });
+  }
+  h+='</div>';
+  var lvAtt = attemptsAt(r.skill,r.level).length;
+  var prog = r.full!==null ? 'Last 3 at '+LEVELS[r.level]+' average '+fmt(r.full)+(r.full>=MASTERY?'.':', '+fmt(MASTERY-r.full)+' short of 8.0.') : (3-lvAtt)+' more '+(3-lvAtt===1?'try':'tries')+' at '+LEVELS[r.level]+' before mastery can count.';
+  h+='<div class="xpline">+'+r.earned+' XP'+(r.bonus?' and +50 for hitting today’s goal':'')+'. '+prog+'</div>';
+  if (S.pendingLevel){
+    var to=S.pendingLevel.to;
+    h+='<div class="levelup" role="status"><h2>'+LEVELS[to]+' unlocked for '+SKILLS[S.pendingLevel.k].name+'</h2><p style="margin:0 0 4px">Your last three tries averaged '+fmt(r.full)+'. Move up now, or keep practicing '+LEVELS[to-1]+' a little longer.</p>'+
+      '<div class="actions"><button class="btn" data-act="chooseLevel" data-v="up">Move up to '+LEVELS[to]+'</button><button class="btn secondary" data-act="chooseLevel" data-v="stay">Keep practicing '+LEVELS[to-1]+'</button></div></div>';
+  } else {
+    if (r.mastery==='pro') h+='<div class="levelup"><h2>Pro mastered</h2><p style="margin:0">You’ve mastered every level of '+SKILLS[r.skill].name+'. It stays in your rotation so it sticks.</p></div>';
+    h+='<div class="actions"><button class="btn" data-act="start">Next challenge</button><button class="btn secondary" data-act="go" data-v="home">See my progress</button></div>';
+  }
+  return h+'</section>';
+}
+function vHome(){
+  var k=pickSkill(false);
+  var name = S.profile.name ? ', '+esc(S.profile.name) : '';
+  var h='<section class="screen"><h1 class="display" style="font-size:clamp(30px,5vw,42px)">Your progress'+name+'</h1>'+
+    '<div class="next"><div><p class="muted" style="margin:0 0 4px">Next up, your lowest score right now</p><h2>'+SKILLS[k].name+' at '+LEVELS[S.sk[k].level]+'</h2></div><button class="btn" data-act="start">Start challenge</button></div>'+
+    '<div class="today"><div class="stat"><b>'+S.todayCount+'/'+goal()+'</b><span>today’s goal</span></div><div class="stat"><b>'+displayStreak()+'</b><span>day streak</span></div><div class="stat"><b>'+S.xp+'</b><span>XP</span></div></div>';
+  S.skills.forEach(function(sk){
+    var s=S.sk[sk], r3=recentAvg(sk,s.level), cnt=Math.min(3,attemptsAt(sk,s.level).length);
+    var growthBase = last3Full(sk,s.startLevel);
+    var g = growthBase===null ? null : growthBase-s.baseScore;
+    h+='<div class="skillrow"><div class="sr-top"><h3>'+SKILLS[sk].name+'</h3><div class="ladder" role="group" aria-label="Levels">'+
+      LEVELS.map(function(L,i){ return '<button class="'+(s.level===i?'cur':'')+'" data-act="setLevel" data-k="'+sk+'" data-v="'+i+'"'+(i>s.unlocked?' disabled title="Average 8+ on your last 3 tries at the level below to unlock"':'')+' aria-pressed="'+(s.level===i)+'">'+L+(i>s.unlocked?' (locked)':'')+'</button>'; }).join('')+
+      '</div></div>'+
+      '<div class="meter" aria-hidden="true"><i style="width:'+((r3===null?0:r3)*10)+'%"></i><span class="goal"></span></div>'+
+      '<div class="sr-meta"><span>'+(r3===null?'No tries at '+LEVELS[s.level]+' yet':'Last '+cnt+' at '+LEVELS[s.level]+': '+fmt(r3)+' (8.0 to master)')+'</span>'+
+      '<span>Baseline '+s.baseScore+'. '+(g===null?'Growth shows after 3 tries at your starting level.':'Growth: <span class="'+(g>=0?'up':'down')+'">'+(g>=0?'+':'')+fmt(g)+'</span>')+'</span></div></div>';
+  });
+  if (S.active!=='dash') trace('dash','OUTPUT','—','Dashboard shown: level, skills, streak, growth vs baseline.');
+  return h+'</section>';
+}
+
+function vBar(){
+  var setupDone = !!S.sk[S.skills[0]] && ['signup','skills','rate','baseline'].indexOf(S.screen)===-1;
+  var h='<button class="brand" data-act="'+(setupDone?'go':'noop')+'" data-v="home" aria-label="Unwritten home"><span class="brand-mark" aria-hidden="true">U</span>Unwritten</button>';
+  h+='<div class="chips">';
+  if (setupDone) h+='<span class="chip hide-sm">Today <b>'+S.todayCount+'/'+goal()+'</b></span><span class="chip">🔥 <b>'+displayStreak()+'</b></span><span class="chip"><b>'+S.xp+'</b> XP</span>';
+  h+='<button class="btn-ghost" data-act="panel" aria-expanded="'+S.panel+'" aria-controls="panel">How it works</button></div>';
+  return h;
+}
+function vPanel(){
+  var lastStart=-1; for (var i=S.trace.length-1;i>=0;i--){ if (S.trace[i].step==='s3'){lastStart=i;break;} }
+  var ran={}; S.trace.slice(lastStart<0?0:lastStart).forEach(function(t){ran[t.step]=1;});
+  var h='<div class="panel-head"><h2>How it works</h2><span class="small muted">Day '+S.day+'</span><button class="btn-ghost" data-act="panel" aria-label="Close panel">Close</button></div>'+
+    '<div class="tabs" role="tablist">'+[['flow','Flow'],['trace','Trace'],['keys','Answer keys'],['rules','Rules']].map(function(t){return '<button role="tab" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div><div class="panel-body">';
+  if (S.tab==='flow'){
+    h+='<div class="legend"><span class="ttag RULE">RULE: in code</span><span class="ttag MODEL">MODEL: by AI</span><span class="ttag PERSON">PERSON: learner</span><span class="ttag INPUT">Input or output</span></div>';
+    h+='<p class="small muted" style="margin:0 0 8px">Highlighted: the step that just ran. Shaded: steps in the current loop.</p><ul class="flow">';
+    FLOW.forEach(function(f){ if (f.sec){ h+='<li class="sec">'+f.sec+'</li>'; return; }
+      h+='<li class="'+(S.active===f.k?'now':ran[f.k]?'ran':'')+'"><span class="fn">'+f.n+'</span><span class="ttag '+f.t+'">'+f.t+'</span></li>'; });
+    h+='</ul><p class="small muted">In this prototype the MODEL steps are simulated: slot filling picks names and projects at random, and feedback comes from the approved key’s rationale. The final app would call an LLM for both.</p>';
+  } else if (S.tab==='trace'){
+    if (!S.trace.length) h+='<p class="muted">Nothing logged yet. Each step writes an entry here as you play.</p>';
+    S.trace.slice().reverse().forEach(function(t){
+      h+='<div class="tr"><div class="tr-top"><span class="ttag '+t.tag+'">'+t.tag+'</span><strong>'+esc((FLOW.filter(function(f){return f.k===t.step;})[0]||{n:t.step}).n)+'</strong>'+(t.rule&&t.rule!=='—'?'<code>'+t.rule+'</code>':'')+'<time>Day '+t.day+', '+t.time+'</time></div>'+esc(t.msg)+'</div>';
+    });
+    h+='<textarea class="dump" id="dump" readonly hidden aria-label="Trace JSON"></textarea>';
+  } else if (S.tab==='keys'){
+    h+='<p class="small muted" style="margin:0 0 10px">Managers approve these. The model can change names and settings but never the points.</p>';
+    TEMPLATES.forEach(function(t){
+      h+='<div class="key"><h4>'+t.id+': '+esc(t.title)+' <span class="pending">Awaiting manager approval</span></h4><div class="muted">'+SKILLS[t.skill].name+', '+LEVELS[t.level]+', '+FORMATS[t.format]+'</div>';
+      if (t.format==='mc') h+='<ul>'+t.options.map(function(o){return '<li>'+o.pts+': '+esc(o.text)+'</li>';}).join('')+'</ul>';
+      if (t.format==='order'){ var it={}; t.items.forEach(function(i){it[i.id]=i.text;}); h+='<ul>'+t.correct.map(function(id,i){return '<li>'+(i+1)+'. '+esc(it[id])+'</li>';}).join('')+'</ul>'; }
+      if (t.format==='branch') t.steps.forEach(function(s,i){ h+='<div style="margin-top:6px"><strong>Step '+(i+1)+'</strong></div><ul>'+s.options.map(function(o){return '<li>'+o.pts+': '+esc(o.text)+'</li>';}).join('')+'</ul>'; });
+      h+='</div>';
+    });
+  } else {
+    Object.keys(RULES).forEach(function(id){ h+='<div class="key"><h4><code>'+id+'</code></h4>'+esc(RULES[id])+'</div>'; });
+  }
+  h+='</div><div class="panel-foot"><button class="btn-ghost" data-act="nextDay">Simulate next day</button>'+
+    (S.tab==='trace'?'<button class="btn-ghost" data-act="copyTrace">Copy trace as JSON</button>':'')+
+    '<button class="btn-ghost" data-act="reset">'+(S._arm?'Click again to reset':'Reset prototype')+'</button></div>';
+  return h;
+}
+
+function render(){
+  document.getElementById('bar').innerHTML = vBar();
+  var app=document.getElementById('app'), v;
+  switch(S.screen){
+    case 'signup': v=vSignup(); break;
+    case 'skills': v=vSkills(); break;
+    case 'rate': v=vRate(); break;
+    case 'baseline': v=vBaseline(); break;
+    case 'baseResult': v=vBaseResult(); break;
+    case 'play': v=S.current?vPlay():vHome(); break;
+    case 'result': v=S.result?vResult():vHome(); break;
+    default: v=vHome();
+  }
+  app.innerHTML=v;
+  if (S.screen==='play' && S.current && S.current.timedOut){
+    document.getElementById('layer').innerHTML='<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="toh"><div class="card"><h2 id="toh" style="font-size:24px;margin-bottom:8px">Time’s up</h2><p style="margin:0 0 4px">This one wasn’t scored. Take another run at the same situation.</p><div class="actions"><button class="btn" data-act="retry">Try again</button><button class="btn secondary" data-act="quit">Back to progress</button></div></div></div>';
+  } else document.getElementById('layer').innerHTML='';
+  var panel=document.getElementById('panel');
+  panel.hidden=!S.panel;
+  document.getElementById('shell').classList.toggle('open',S.panel);
+  if (S.panel) panel.innerHTML=vPanel();
+  bindDrag();
+  save();
+}
+
+/* ---------- drag and drop ---------- */
+function bindDrag(){
+  var list=document.getElementById('orderList'); if (!list) return;
+  var dragEl=null;
+  list.querySelectorAll('li').forEach(function(li){
+    li.addEventListener('dragstart',function(e){ dragEl=li; li.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; try{e.dataTransfer.setData('text/plain',li.dataset.id);}catch(x){} });
+    li.addEventListener('dragend',function(){ li.classList.remove('dragging'); S.current.order=[].map.call(list.children,function(x){return x.dataset.id;}); dragEl=null; render(); });
+  });
+  list.addEventListener('dragover',function(e){
+    e.preventDefault(); if (!dragEl) return;
+    var others=[].filter.call(list.children,function(x){return x!==dragEl;});
+    var after=null;
+    for (var i=0;i<others.length;i++){ var r=others[i].getBoundingClientRect(); if (e.clientY < r.top+r.height/2){ after=others[i]; break; } }
+    if (after) list.insertBefore(dragEl,after); else list.appendChild(dragEl);
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input',function(e){
+  var f=e.target.getAttribute('data-field'); if (!f) return;
+  var p=f.split('.'); S[p[0]][p[1]]=e.target.value; save();
+});
+document.addEventListener('change',function(e){
+  var f=e.target.getAttribute('data-field'); if (!f) return;
+  var p=f.split('.'); S[p[0]][p[1]]=e.target.value; save();
+});
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]'); if (!el) return;
+  var a=el.dataset.act, v=el.dataset.v, k=el.dataset.k, id=el.dataset.id;
+  if (a!=='reset') S._arm=false;
+  var scrollTop=true;
+  switch(a){
+    case 'noop': return;
+    case 'panel': S.panel=!S.panel; scrollTop=false; break;
+    case 'tab': S.tab=v; scrollTop=false; break;
+    case 'go': S.err=''; S.screen=v; if (v!=='play') stopTimer(); break;
+    case 'signup':
+      if (!S.profile.name.trim()){ S.err='Add your first name to continue.'; scrollTop=false; break; }
+      S.profile.name=S.profile.name.trim(); S.err='';
+      trace('signup','INPUT','—','Role '+S.profile.role+', team '+S.profile.context+(S.profile.goals?', goal: “'+S.profile.goals.slice(0,80)+'”':'')+'.');
+      S.screen='skills'; break;
+    case 'toggleSkill': var i=S.skills.indexOf(k); if (i>-1) S.skills.splice(i,1); else S.skills.push(k); S.err=''; scrollTop=false; break;
+    case 'skillsNext':
+      if (!S.skills.length){ S.err='Pick at least one skill.'; scrollTop=false; break; }
+      S.skills = Object.keys(SKILLS).filter(function(x){return S.skills.indexOf(x)>-1;});
+      trace('s1','PERSON','—','Chose: '+S.skills.map(function(x){return SKILLS[x].name;}).join(', ')+'.');
+      S.err=''; S.screen='rate'; break;
+    case 'conf': S.conf[k]=+v; S.err=''; scrollTop=false; break;
+    case 'pref': S.prefs[k]= k==='time' ? +v : v; scrollTop=false; break;
+    case 'rateNext':
+      var missing=S.skills.filter(function(x){return !S.conf[x];});
+      if (missing.length){ S.err='Rate '+missing.map(function(x){return SKILLS[x].name;}).join(' and ')+' to continue.'; scrollTop=false; break; }
+      trace('s2a','PERSON','—','Confidence: '+S.skills.map(function(x){return SKILLS[x].name+' '+S.conf[x]+'/5';}).join(', ')+'. '+S.prefs.time+' min/day, format: '+(FORMATS[S.prefs.format]||'mixed')+'.');
+      S.base={idx:0,answers:{},sel:null}; S.err=''; S.screen='baseline'; break;
+    case 'bpick': S.base.sel=id; S.err=''; scrollTop=false; break;
+    case 'bnext':
+      if (!S.base.sel){ S.err='Pick an answer to continue.'; scrollTop=false; break; }
+      S.base.answers[S.skills[S.base.idx]]=S.base.sel; S.base.sel=null; S.err='';
+      if (S.base.idx<S.skills.length-1) S.base.idx++; else finishBaseline();
+      break;
+    case 'start': startChallenge(); break;
+    case 'pick': S.current.sel=id; S.err=''; scrollTop=false; break;
+    case 'mv':
+      var o=S.current.order, ix=o.indexOf(id), j=ix+(+el.dataset.d);
+      if (j>=0 && j<o.length){ o[ix]=o[j]; o[j]=id; }
+      scrollTop=false; render();
+      var btn=document.querySelector('[data-act="mv"][data-id="'+id+'"][data-d="'+el.dataset.d+'"]'); if (btn && !btn.disabled) btn.focus();
+      return;
+    case 'branchNext':
+      if (!S.current.sel){ S.err='Pick an option to continue.'; trace('s5','RULE','R-RESP-01','Blank response on step 1. Prompted to choose; not scored.'); scrollTop=false; break; }
+      S.current.branch=[S.current.sel]; S.current.sel=null; S.current.step=1; S.err=''; break;
+    case 'submit':
+      if (S.current.sc.format==='branch' && S.current.sel) S.current.branch=[S.current.branch[0],S.current.sel];
+      submit(); if (S.err) scrollTop=false; break;
+    case 'retry':
+      var c=S.current; c.timedOut=false; c.sel=null; c.step=0; c.branch=[];
+      if (c.sc.format==='order'){ var cr=c.sc.correct.join(), no; do{ no=shuffle(c.sc.correct);}while(no.join()===cr); c.order=no; }
+      trace('s5','RULE','R-RESP-01','Retry started on the same scenario.');
+      startTimer(); break;
+    case 'quit': stopTimer(); if (S.current) S.current.timedOut=false; S.screen='home'; break;
+    case 'chooseLevel':
+      var pl=S.pendingLevel, sk=S.sk[pl.k];
+      if (v==='up'){ sk.level=pl.to; trace('s11','PERSON','R-LVL-01','Moved up: '+SKILLS[pl.k].name+' now at '+LEVELS[pl.to]+'.'); }
+      else trace('s11','PERSON','R-LVL-01','Kept practicing '+SKILLS[pl.k].name+' at '+LEVELS[pl.to-1]+'.');
+      S.pendingLevel=null; S.screen='home'; break;
+    case 'setLevel':
+      var s2=S.sk[k]; if (+v<=s2.unlocked && +v!==s2.level){ s2.level=+v; trace('s11','PERSON','R-LVL-01','Switched '+SKILLS[k].name+' to '+LEVELS[+v]+' from the dashboard.'); }
+      scrollTop=false; break;
+    case 'nextDay': S.day++; S.todayCount=0; trace('dev','DEV','—','Simulated a new day (day '+S.day+'). Today’s count reset.'); scrollTop=false; break;
+    case 'copyTrace':
+      var json=JSON.stringify(S.trace,null,2);
+      var ta=document.getElementById('dump');
+      var shown=function(){ ta.hidden=false; ta.value=json; ta.focus(); ta.select(); };
+      try{ navigator.clipboard.writeText(json).then(function(){ el.textContent='Copied'; },shown); }catch(x){ shown(); }
+      return;
+    case 'reset':
+      if (!S._arm){ S._arm=true; scrollTop=false; break; }
+      stopTimer(); var keep=S.panel; S=fresh(); S.panel=keep; break;
+  }
+  render();
+  if (scrollTop && ['panel','tab'].indexOf(a)===-1) window.scrollTo(0,0);
+});
+
+if (S.screen==='play' && S.current && !S.current.timedOut){ startTimer(); }
+render();
+</script>
+</body>
+</html>
