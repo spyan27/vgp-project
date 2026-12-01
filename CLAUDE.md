@@ -344,3 +344,23 @@ Read `TRACE.md` at the start of every session so you don't repeat past mistakes.
 ## 14. Spec additions (approved by the team; each is logged in TRACE.md)
 
 - **Demo user (added 2026-12-01).** The sign-in screen has a "Skip setup: use the demo learner" button. It signs in as a seeded demo learner who has already finished setup and the baseline, so the live demo can go straight to the lesson path. The seed is `npm run db:seed`. The demo learner is a normal learner record: every rule in section 8 applies to it, and its events are logged like any other learner's.
+
+### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
+
+These fill gaps in sections 3–12. None of them changes a rule in section 8.
+
+- **Drafts in development.** `SERVE_DRAFT_CONTENT=true` also serves `draft` content, but only when `NODE_ENV` is not `production`, so every unit can be demoed before review. Production serves only `approved` items.
+- **Baseline scope.** A learner takes baseline and assessment items only for the skills they chose.
+- **Pilot day.** `pilotStartDate` is the sign-up date. Pilot day is counted in the learner's local time, and the assessment opens on day 22. The profile's "Demo tools" can jump to week four for the demo learner (and for anyone in development).
+- **Access code.** One shared pilot access code is set in `.env` (`PILOT_ACCESS_CODE`). It is case-insensitive.
+- **XP.** Only practice challenges earn XP and count toward the daily goal and streak. Baseline and assessment items don't.
+- **Pro-mastered skills.** They stay in the R-SEL-01 rotation but rank last.
+- **Lesson path.** Each unit shows 5 nodes, then a trophy. Once 5 are done, the last node stays open for more practice until the unit is mastered.
+- **Server-side time limit.** The 120-second limit (R-RESP-01) is enforced on the server, from when the scenario was served or retried, with a 5-second grace for network delay.
+- **AI calls.**
+  - Both AI steps use `output_config.effort: "low"`, and Sonnet 5.5 uses `thinking: {type: "between_tools"}`, to stay within the 3-second budget.
+  - The SDK doesn't retry; our own fallback runs instead.
+  - A model refusal is treated like an error, so the deterministic fallback is used. The server-side `fallbacks` parameter is not used because a second model run would not fit the 3-second budget.
+- **Explanation timeout.** Step 7 waits at most 4 seconds before showing the key's rationale.
+- **Learner's name.** Model requests carry the placeholder `{name}`, and our code replaces it after the model returns (R-PRIV-01).
+- **Event redaction.** The keys `email`, `writingGoals`, `note`, `freeText`, `password` and `accessCode` are always redacted from event payloads.

@@ -1,0 +1,49 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function scan(page: import("@playwright/test").Page, name: string) {
+  const r = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const summary = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s) — ${v.help}`);
+  expect(summary, `${name} axe violations`).toEqual([]);
+}
+
+test("R-A11Y-01: WCAG 2.2 AA automated scan of the main screens (light and dark)", async ({ page }) => {
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/");
+    await scan(page, `${scheme} welcome`);
+    await page.goto("/signup");
+    await scan(page, `${scheme} sign-up`);
+  }
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.waitForURL(/\/learn/);
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/learn");
+    await scan(page, `${scheme} learn`);
+    await page.goto("/progress");
+    await scan(page, `${scheme} progress`);
+    await page.goto("/profile");
+    await scan(page, `${scheme} profile`);
+    await page.goto("/play/start");
+    await page.waitForURL(/\/play\/[^/]+$/);
+    await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
+    await scan(page, `${scheme} challenge`);
+  }
+});
+
+test("R-A11Y-01: no horizontal scroll at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.waitForURL(/\/learn/);
+  for (const path of ["/learn", "/progress", "/profile"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});
