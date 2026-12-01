@@ -1,0 +1,68 @@
+import { expect, type Page } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
+
+export const db = () => new PrismaClient({ datasourceUrl: "file:./e2e.db" });
+
+export async function signUp(page: Page, opts: { name?: string; email?: string; skills?: string[]; format?: string; goals?: string } = {}) {
+  const email = opts.email ?? `e2e${Date.now()}${Math.floor(Math.random() * 1e4)}@example.com`;
+  await page.goto("/");
+  await page.getByRole("link", { name: "Get started" }).click();
+  await page.getByLabel("First name").fill(opts.name ?? "Riley");
+  await page.getByLabel("Work email").fill(email);
+  await page.getByLabel("Pilot access code").fill("e2e-code");
+  await page.getByLabel("Team").selectOption("Finance");
+  if (opts.goals) await page.getByLabel(/What do you want to get better at/).fill(opts.goals);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "What do you want to practice?" })).toBeVisible();
+  for (const s of opts.skills ?? ["Communication", "Prioritization", "Meetings", "Handling mistakes"]) await page.getByText(s, { exact: true }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "How confident are you?" })).toBeVisible();
+  for (const group of await page.locator("fieldset").all()) {
+    const legend = (await group.locator("legend").textContent()) ?? "";
+    if (["Communication", "Prioritization", "Meetings", "Handling mistakes"].includes(legend)) await group.getByText("3", { exact: true }).click();
+  }
+  if (opts.format) await page.getByText(opts.format, { exact: true }).click();
+  await page.getByRole("button", { name: "Start the quick test" }).click();
+  return email;
+}
+
+export async function takeBaseline(page: Page) {
+  for (;;) {
+    await expect(page.getByText(/Quick test ·/)).toBeVisible();
+    await page.getByRole("radio").first().click();
+    const btn = page.getByRole("button", { name: /Next question|See my results/ });
+    const last = (await btn.textContent())?.includes("See my results");
+    await btn.click();
+    if (last) break;
+  }
+  await expect(page.getByRole("heading", { name: "Here’s where you’re starting." })).toBeVisible();
+}
+
+/** Answer whatever challenge is on screen (first option / tiles in bank order) and go back to the path. */
+export async function playOne(page: Page) {
+  await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
+  const label = (await page.getByText(/Pick a reply|Put in order|Branching, step/).first().textContent()) ?? "";
+  if (label.includes("Put in order")) {
+    const bank = page.getByRole("group", { name: /Tap to place next|All placed/ });
+    while ((await bank.getByRole("button").count()) > 0) await bank.getByRole("button").first().click();
+  } else if (label.includes("Branching")) {
+    await page.getByRole("radio").first().click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByText("What happened next")).toBeVisible();
+    await page.getByRole("radio").first().click();
+  } else {
+    await page.getByRole("radio").first().click();
+  }
+  await page.getByRole("button", { name: "Check" }).click();
+  const sheet = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Continue" }) });
+  await expect(sheet.getByText(/\/10/)).toBeVisible();
+  await sheet.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(/\+\d+ XP/)).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  const keep = page.getByRole("button", { name: "Keep practicing" });
+  const proDone = page.getByRole("heading", { name: "Pro mastered!" });
+  await Promise.race([page.waitForURL(/\/learn/), keep.waitFor(), proDone.waitFor()]);
+  if (await keep.isVisible()) await keep.click();
+  if (await proDone.isVisible()) await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/learn/);
+}
