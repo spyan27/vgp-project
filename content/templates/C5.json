@@ -1,0 +1,72 @@
+{
+  "id": "C5",
+  "status": "draft",
+  "skill": "comm",
+  "level": 1,
+  "format": "branch",
+  "title": "Follow up without nagging",
+  "channel": "Teams",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "Did {coworker} ever send their input for the {project}? I need the full draft by {deadline}.",
+  "steps": [
+    {
+      "prompt": "You asked {coworker} for their two sections two days ago and heard nothing. What do you do first?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Message {coworker}: “Could you send your two sections by end of today? I need them to get the draft to {manager} by {deadline}.”",
+          "pts": 5,
+          "why": "Specific and friendly: {coworker} knows what you need, by when, and why it matters.",
+          "after": "{coworker} replies: “Sorry, buried this week. I can do one section today, not both.”"
+        },
+        {
+          "id": "b",
+          "text": "Reply to {manager}: “Not yet, {coworker} hasn’t responded.”",
+          "pts": 2,
+          "why": "Accurate, but it hands the problem to {manager} before you’ve tried a nudge, and it can read like blame.",
+          "after": "{manager} asks you to follow up. When you do, {coworker} replies: “Sorry, buried this week. I can do one section today, not both.”"
+        },
+        {
+          "id": "c",
+          "text": "Re-send your original message with “Bumping this!”",
+          "pts": 3,
+          "why": "A nudge helps, but without a time it’s easy to put off again.",
+          "after": "A day later {coworker} replies: “Sorry, buried this week. I can do one section today, not both.”"
+        },
+        {
+          "id": "d",
+          "text": "Wait. They’re probably just busy.",
+          "pts": 0,
+          "why": "Waiting quietly runs down the clock on {manager}’s deadline.",
+          "after": "{manager} asks again. When you finally follow up, {coworker} replies: “Sorry, buried this week. I can do one section today, not both.”"
+        }
+      ]
+    },
+    {
+      "prompt": "{coworker} can only do part of it in time. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thank {coworker}, take the one section today, and tell {manager} which part will come later and when.",
+          "pts": 5,
+          "why": "The work keeps moving, and {manager} gets a clear picture now instead of a surprise later."
+        },
+        {
+          "id": "b",
+          "text": "Write {coworker}’s missing section yourself and don’t mention it.",
+          "pts": 2,
+          "why": "Resourceful, but {manager} and {coworker} won’t know the draft has a section nobody with that expertise checked."
+        },
+        {
+          "id": "c",
+          "text": "Push {coworker} to do both, since you asked first.",
+          "pts": 1,
+          "why": "Pressing a stretched coworker rarely gets better work, and it costs goodwill you’ll need later."
+        }
+      ]
+    }
+  ]
+}

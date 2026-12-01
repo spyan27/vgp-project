@@ -1,0 +1,72 @@
+{
+  "id": "M3",
+  "status": "approved",
+  "skill": "meet",
+  "level": 2,
+  "format": "branch",
+  "title": "Speak up with the right number",
+  "channel": "Video call",
+  "from": "director",
+  "stakes": "High",
+  "body": "“The {project} came in 40% over target last quarter, so let’s plan around that.”",
+  "steps": [
+    {
+      "prompt": "You know that figure was revised to 25% last week. You’re the most junior person on the call. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Unmute: “Quick note, that was revised to 25% last week. I can drop the source in the chat.”",
+          "pts": 5,
+          "why": "Short, respectful, and it stops a plan being built on an old number.",
+          "after": "{director} pauses: “Are you sure? That’s not what I saw.”"
+        },
+        {
+          "id": "b",
+          "text": "Message {manager} privately during the call.",
+          "pts": 3,
+          "why": "Safer, but it depends on {manager} seeing the message in time.",
+          "after": "{manager} says you have an update. {director} asks: “Are you sure?”"
+        },
+        {
+          "id": "c",
+          "text": "Say nothing and email everyone afterward.",
+          "pts": 1,
+          "why": "Decisions may already be made by the time the email lands.",
+          "after": "{director} replies to your email: “Are you sure?”"
+        },
+        {
+          "id": "d",
+          "text": "Stay quiet; it’s not your place.",
+          "pts": 0,
+          "why": "Correct information is everyone’s place when it changes the plan.",
+          "after": "Later {director} asks you directly: “Was that number wrong?”"
+        }
+      ]
+    },
+    {
+      "prompt": "{director} questions you. How do you respond?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Share the revised report link and offer to walk through it after the call.",
+          "pts": 5,
+          "why": "You let the source make the case and keep the meeting moving."
+        },
+        {
+          "id": "b",
+          "text": "Back down: “I might be wrong.”",
+          "pts": 2,
+          "why": "You weren’t wrong, and the plan stays built on the old number."
+        },
+        {
+          "id": "c",
+          "text": "Argue the point until they agree.",
+          "pts": 1,
+          "why": "Being right isn’t the same as being persuasive. Pushing hard on a call costs goodwill."
+        }
+      ]
+    }
+  ]
+}

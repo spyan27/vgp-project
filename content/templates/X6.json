@@ -1,0 +1,40 @@
+{
+  "id": "X6",
+  "status": "draft",
+  "skill": "mist",
+  "level": 2,
+  "format": "mc",
+  "title": "Leadership saw your error",
+  "channel": "Email",
+  "from": "director",
+  "stakes": "High",
+  "body": "The {project} figures in your report don’t match last week’s update, and leadership saw it yesterday. What happened?",
+  "prompt": "You check: you used an old file by mistake. What do you reply?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "“That’s my error. I used an outdated file. The corrected figures are attached, and I can send leadership a short correction today if you’d like.”",
+      "pts": 10,
+      "why": "You own it, fix it, and let {director} decide how leadership hears about it."
+    },
+    {
+      "id": "b",
+      "text": "“I’m so sorry. I’ve been stretched across a lot this month and must have missed it. It won’t happen again.”",
+      "pts": 4,
+      "why": "Owning it is good, but {director} still doesn’t have the correct figures."
+    },
+    {
+      "id": "c",
+      "text": "Skip the reply and email the corrected figures to everyone in leadership who saw the report.",
+      "pts": 3,
+      "why": "Fixing it fast is good, but {director} asked you directly and should hear from you before leadership does."
+    },
+    {
+      "id": "d",
+      "text": "“The figures came from the shared tracker, so the gap might be on someone else’s end.”",
+      "pts": 0,
+      "why": "Pointing elsewhere when you know it was your file costs more trust than the error did."
+    }
+  ]
+}

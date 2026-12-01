@@ -1,0 +1,43 @@
+{
+  "id": "P6",
+  "status": "draft",
+  "skill": "prio",
+  "level": 2,
+  "format": "order",
+  "title": "Your day just changed",
+  "channel": "Teams",
+  "from": "director",
+  "stakes": "High",
+  "body": "Change of plan: the {project} review moved up to 1:00 today. Can you have your slides ready?",
+  "prompt": "It’s 10:00. Put everything on your list in the order you’d handle it.",
+  "items": [
+    {
+      "id": "m",
+      "text": "Send {manager} a one-line heads-up that the review moved and your other work today will shift"
+    },
+    {
+      "id": "s",
+      "text": "Finish the review slides {director} needs at 1:00"
+    },
+    {
+      "id": "u",
+      "text": "Send {client} the update you promised them by end of day"
+    },
+    {
+      "id": "d",
+      "text": "Answer {director}’s “no rush” question about next quarter’s offsite"
+    },
+    {
+      "id": "h",
+      "text": "Clean up old files in the shared folder"
+    }
+  ],
+  "correct": [
+    "m",
+    "s",
+    "u",
+    "d",
+    "h"
+  ],
+  "whyOrder": "A one-line heads-up to {manager} comes first so they can weigh in while there’s still time. Then the 1:00 deadline, then your promise to {client}. A “no rush” question can wait, even from {director}."
+}

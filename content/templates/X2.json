@@ -1,0 +1,38 @@
+{
+  "id": "X2",
+  "status": "approved",
+  "skill": "mist",
+  "level": 1,
+  "format": "order",
+  "title": "Own it in one message",
+  "channel": "Teams",
+  "from": "manager",
+  "stakes": "High",
+  "body": "Hey, {client} said the dates in the {project} timeline look off?",
+  "prompt": "You made the error. Put your reply in the order that helps {manager} most.",
+  "items": [
+    {
+      "id": "o",
+      "text": "“That’s on me. I used last month’s dates in the timeline.”"
+    },
+    {
+      "id": "i",
+      "text": "“It affects the two milestones {client} asked about; nothing else changes.”"
+    },
+    {
+      "id": "f",
+      "text": "“The corrected timeline is attached. Want me to send it to {client}, or would you rather?”"
+    },
+    {
+      "id": "p",
+      "text": "“I’ve added a date check to my review list so this doesn’t happen again.”"
+    }
+  ],
+  "correct": [
+    "o",
+    "i",
+    "f",
+    "p"
+  ],
+  "whyOrder": "Own it plainly, size the impact, offer the fix and let {manager} decide who sends it, then show how you’ll prevent it."
+}

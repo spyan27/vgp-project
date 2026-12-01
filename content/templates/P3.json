@@ -1,0 +1,72 @@
+{
+  "id": "P3",
+  "status": "approved",
+  "skill": "prio",
+  "level": 2,
+  "format": "branch",
+  "title": "An urgent ask mid-task",
+  "channel": "Teams",
+  "from": "director",
+  "stakes": "High",
+  "body": "Need a one-page summary of the {project} for a board prep call at 3. Can you take it?",
+  "steps": [
+    {
+      "prompt": "You’re halfway through a task {manager} needs by {deadline}. What do you do?",
+      "best": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "Say yes and switch right away.",
+          "pts": 2,
+          "why": "Saying yes to a director feels right, but {manager} doesn’t know their task is slipping.",
+          "after": "An hour later {manager} asks how their task is going, then agrees the summary should come first."
+        },
+        {
+          "id": "b",
+          "text": "Tell {director} yes, then ask {manager}: “OK if your task moves to tomorrow morning?”",
+          "pts": 5,
+          "why": "You respond quickly and let your manager weigh in on the trade-off.",
+          "after": "{manager} replies: “Yes, do the summary first.”"
+        },
+        {
+          "id": "c",
+          "text": "Tell {director} you’re busy with another task.",
+          "pts": 1,
+          "why": "It protects your current work, but it may not be your call to make.",
+          "after": "{director} goes to {manager}, who asks you to do the summary first."
+        },
+        {
+          "id": "d",
+          "text": "Ignore it until your current task is done.",
+          "pts": 0,
+          "why": "No reply to a director with a 3:00 deadline is the worst option here.",
+          "after": "{director} follows up twice. {manager} asks you to do the summary first."
+        }
+      ]
+    },
+    {
+      "prompt": "The summary goes first. What else do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tell {manager} the new time for their task and block it on your calendar.",
+          "pts": 5,
+          "why": "Everyone knows the new plan, and the delayed task has a real time slot."
+        },
+        {
+          "id": "b",
+          "text": "Just start the summary; {manager} will figure it out.",
+          "pts": 2,
+          "why": "They might, but a one-line update saves a follow-up."
+        },
+        {
+          "id": "c",
+          "text": "Rush to finish both by 3.",
+          "pts": 1,
+          "why": "Rushing a board document to protect a less urgent task is a poor trade."
+        }
+      ]
+    }
+  ]
+}

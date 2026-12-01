@@ -1,0 +1,177 @@
+{
+  "kind": "assessment",
+  "items": [
+    {
+      "id": "A-comm",
+      "status": "draft",
+      "skill": "comm",
+      "level": 0,
+      "format": "mc",
+      "title": "Comments won’t be ready",
+      "channel": "Email",
+      "sender": {
+        "name": "Jordan Kim",
+        "role": "Coworker"
+      },
+      "stakes": "Medium",
+      "body": "Can you send your comments on my draft by end of day? I’d like to send it out tomorrow morning.",
+      "prompt": "It’s 4:30 and you need until 9 tomorrow to finish. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply now: “I need a little longer. You’ll have all my comments by 9 tomorrow. Want the ones I have so far tonight?”",
+          "pts": 10,
+          "why": "Jordan hears about the delay early, gets a new time, and can start on what you have."
+        },
+        {
+          "id": "b",
+          "text": "Send half your comments at end of day without saying more are coming.",
+          "pts": 4,
+          "why": "Jordan may think you’re done and send the draft out with half the feedback."
+        },
+        {
+          "id": "c",
+          "text": "Send the full comments at 9 tomorrow without a message tonight.",
+          "pts": 2,
+          "why": "The work is complete, but Jordan spends the evening not knowing if it’s coming."
+        },
+        {
+          "id": "d",
+          "text": "Say nothing until Jordan asks.",
+          "pts": 0,
+          "why": "Silence leaves Jordan to discover the delay, and it chips away at trust."
+        }
+      ]
+    },
+    {
+      "id": "A-prio",
+      "status": "draft",
+      "skill": "prio",
+      "level": 0,
+      "format": "mc",
+      "title": "Your inbox after lunch",
+      "channel": "Email",
+      "sender": {
+        "name": "You",
+        "role": "Your inbox"
+      },
+      "stakes": "Medium",
+      "body": "It’s 2:15. Three new requests are waiting in your inbox.",
+      "prompt": "Which do you start first?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "The fix your manager needs before a customer email goes out at 3.",
+          "pts": 10,
+          "why": "It has the nearest fixed deadline, and missing it affects customers."
+        },
+        {
+          "id": "b",
+          "text": "The report a director asked for by Friday.",
+          "pts": 5,
+          "why": "Important, but Friday leaves room. Start it once the 3:00 fix is done."
+        },
+        {
+          "id": "c",
+          "text": "The two-minute task, to get it off your list.",
+          "pts": 3,
+          "why": "Quick wins feel good, but they can eat the time the urgent task needs."
+        },
+        {
+          "id": "d",
+          "text": "The one you started yesterday and enjoy most.",
+          "pts": 0,
+          "why": "Enjoyable isn’t the same as urgent, and the 3:00 deadline slips."
+        }
+      ]
+    },
+    {
+      "id": "A-meet",
+      "status": "draft",
+      "skill": "meet",
+      "level": 0,
+      "format": "mc",
+      "title": "A vague assignment",
+      "channel": "Video call",
+      "sender": {
+        "name": "Hannah Cho",
+        "role": "Your manager"
+      },
+      "stakes": "Medium",
+      "body": "“Can you own the follow-ups from today’s call?”",
+      "prompt": "You’re not sure if that means sending a recap or chasing every action item. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ask before the call moves on: “Quick check, is that the recap email, or chasing each owner too?”",
+          "pts": 10,
+          "why": "One short question now means you do the right job, and everyone hears who owns what."
+        },
+        {
+          "id": "b",
+          "text": "Message a coworker in the chat to ask what Hannah meant.",
+          "pts": 6,
+          "why": "You might get an answer, but only Hannah knows what she meant."
+        },
+        {
+          "id": "c",
+          "text": "Make your best guess after the call and see if it’s what she wanted.",
+          "pts": 4,
+          "why": "You might guess right, but if not, the follow-ups go out late or incomplete."
+        },
+        {
+          "id": "d",
+          "text": "Say “Sure!” and work it out later.",
+          "pts": 0,
+          "why": "Agreeing without knowing the task makes it likely something gets missed."
+        }
+      ]
+    },
+    {
+      "id": "A-mist",
+      "status": "draft",
+      "skill": "mist",
+      "level": 0,
+      "format": "mc",
+      "title": "Wrong meeting time",
+      "channel": "Teams",
+      "sender": {
+        "name": "You",
+        "role": "Posted an hour ago"
+      },
+      "stakes": "Medium",
+      "body": "An hour ago you posted in the team channel that the review is at 2. It’s actually at 3.",
+      "prompt": "What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply in the same thread: “Correction: the review is at 3, not 2. Sorry for the mix-up.”",
+          "pts": 10,
+          "why": "Quick and clear, and it lands right where people saw the wrong time."
+        },
+        {
+          "id": "b",
+          "text": "Post a long apology explaining how the mix-up happened.",
+          "pts": 5,
+          "why": "Owning it is good, but the right time gets buried in the explanation."
+        },
+        {
+          "id": "c",
+          "text": "Quietly edit the original post and hope people see it.",
+          "pts": 3,
+          "why": "Anyone who already read it still has the wrong time."
+        },
+        {
+          "id": "d",
+          "text": "Leave it. People will figure it out.",
+          "pts": 0,
+          "why": "Some people will show up an hour early, or miss the review entirely."
+        }
+      ]
+    }
+  ]
+}

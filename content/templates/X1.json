@@ -1,0 +1,40 @@
+{
+  "id": "X1",
+  "status": "approved",
+  "skill": "mist",
+  "level": 0,
+  "format": "mc",
+  "title": "You spot your own error",
+  "channel": "Your notes",
+  "from": "self",
+  "stakes": "Medium",
+  "body": "Rereading the {project} report you sent {manager} yesterday, you see the total in the summary table is wrong.",
+  "prompt": "What do you do?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Tell {manager} now: what’s wrong, what it affects, and that the fixed version is attached.",
+      "pts": 10,
+      "why": "{manager} hears it from you first, with the fix already in hand."
+    },
+    {
+      "id": "b",
+      "text": "Write a long apology and promise to be more careful.",
+      "pts": 4,
+      "why": "Owning it is good, but {manager} needs the correction more than the apology."
+    },
+    {
+      "id": "c",
+      "text": "Quietly send a new version with no note.",
+      "pts": 3,
+      "why": "{manager} may not notice, and anyone using the old version keeps the error."
+    },
+    {
+      "id": "d",
+      "text": "Wait and see if anyone notices.",
+      "pts": 0,
+      "why": "Errors others find cost more trust than errors you raise yourself."
+    }
+  ]
+}

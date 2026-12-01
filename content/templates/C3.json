@@ -1,0 +1,40 @@
+{
+  "id": "C3",
+  "status": "approved",
+  "skill": "comm",
+  "level": 1,
+  "format": "mc",
+  "title": "Match the client’s tone",
+  "channel": "Email",
+  "from": "client",
+  "stakes": "High",
+  "body": "Hi, following up on the revised proposal for the {project}. Do you have an updated timeline?",
+  "prompt": "Which reply do you send?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "“Hi {client}, thanks for checking in. The revised proposal will be in your inbox by {deadline}. Let me know if anything would help before then.”",
+      "pts": 10,
+      "why": "Polite, specific, and it gives {client} a date to plan around."
+    },
+    {
+      "id": "b",
+      "text": "“I’ll check with my manager and get back to you.”",
+      "pts": 6,
+      "why": "Honest, but {client} still doesn’t know when they’ll hear back. Add when you’ll follow up."
+    },
+    {
+      "id": "c",
+      "text": "“So sorry for the delay!! Crazy week here, really appreciate your patience, it’s coming soon I promise.”",
+      "pts": 3,
+      "why": "The apology is long and the answer is vague. Clients want a date more than an apology."
+    },
+    {
+      "id": "d",
+      "text": "“hey! should be soon 🙂”",
+      "pts": 0,
+      "why": "Too casual for a client, with no timeline. This is the kind of email that weakens a relationship."
+    }
+  ]
+}
