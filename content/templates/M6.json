@@ -1,0 +1,40 @@
+{
+  "id": "M6",
+  "status": "draft",
+  "skill": "meet",
+  "level": 2,
+  "format": "mc",
+  "title": "A client asks for a commitment",
+  "channel": "Video call",
+  "from": "client",
+  "stakes": "High",
+  "body": "“Before we wrap up, can you commit to having the {project} done by {deadline}?”",
+  "prompt": "{manager} had to drop off the call, and you’re not sure the team can make that date. What do you say?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "“I want to give you a date you can count on. Let me confirm with the team, and I’ll email you by end of day.”",
+      "pts": 10,
+      "why": "You avoid a promise you can’t keep and give {client} a clear time to expect a real answer."
+    },
+    {
+      "id": "b",
+      "text": "“I’m not the right person for that. You’d need to ask {manager}.”",
+      "pts": 5,
+      "why": "True, but it can sound like a brush-off. Offer to get the answer yourself."
+    },
+    {
+      "id": "c",
+      "text": "“Yes, that should be fine.”",
+      "pts": 2,
+      "why": "It ends the call smoothly, but {client} will plan around a date nobody on your team has agreed to."
+    },
+    {
+      "id": "d",
+      "text": "“Honestly, the team’s stretched thin and I doubt we’ll make it.”",
+      "pts": 0,
+      "why": "Sharing internal worries before the team has weighed in can shake {client}’s confidence in all of you."
+    }
+  ]
+}

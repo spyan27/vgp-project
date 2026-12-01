@@ -1,0 +1,43 @@
+{
+  "id": "C6",
+  "status": "draft",
+  "skill": "comm",
+  "level": 2,
+  "format": "order",
+  "title": "Brief a senior leader",
+  "channel": "Email",
+  "from": "director",
+  "stakes": "High",
+  "body": "Can you send me a quick status on the {project} before I meet with leadership? I’ll have about two minutes to read it.",
+  "prompt": "Put your email to {director} in the order that works best for a busy senior reader.",
+  "items": [
+    {
+      "id": "s",
+      "text": "Subject: {project} status: on track, one decision needed by {deadline}"
+    },
+    {
+      "id": "h",
+      "text": "“Bottom line: we’re on track, and I need your call on one open question.”"
+    },
+    {
+      "id": "d",
+      "text": "“Decision: keep the extra report in scope, or drop it to protect the date? I’d recommend dropping it.”"
+    },
+    {
+      "id": "w",
+      "text": "“Why: the extra report adds about a week of work, and no one has asked to see it yet.”"
+    },
+    {
+      "id": "l",
+      "text": "“Full details are in the attached tracker if you want them.”"
+    }
+  ],
+  "correct": [
+    "s",
+    "h",
+    "d",
+    "w",
+    "l"
+  ],
+  "whyOrder": "Senior readers decide from the top. Give the status and the decision you need first, with your recommendation, then the reason, and leave the details for {director} to open only if needed."
+}

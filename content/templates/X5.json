@@ -1,0 +1,40 @@
+{
+  "id": "X5",
+  "status": "draft",
+  "skill": "mist",
+  "level": 1,
+  "format": "mc",
+  "title": "Your numbers, someone else’s deck",
+  "channel": "Your notes",
+  "from": "self",
+  "stakes": "High",
+  "body": "Checking the {project} numbers you sent {manager2} last week, you find an error. They’re presenting them {deadline}.",
+  "prompt": "What do you do?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Message {manager2} now with the corrected numbers and which slides they affect, and give {manager} a quick heads-up.",
+      "pts": 10,
+      "why": "{manager2} can fix the slides in time, and {manager} hears it from you first."
+    },
+    {
+      "id": "b",
+      "text": "Tell {manager} and ask them to sort it out with {manager2}.",
+      "pts": 6,
+      "why": "{manager} is informed, but the fix takes longer to reach {manager2}, who’s the one who needs it."
+    },
+    {
+      "id": "c",
+      "text": "Send {manager2} the file again with “small update attached.”",
+      "pts": 3,
+      "why": "{manager2} may not realize the numbers changed, or which slides to fix."
+    },
+    {
+      "id": "d",
+      "text": "Leave it. The difference is small, and no one will probably notice.",
+      "pts": 0,
+      "why": "If someone does notice mid-presentation, {manager2} is the one caught out."
+    }
+  ]
+}

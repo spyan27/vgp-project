@@ -1,0 +1,40 @@
+{
+  "id": "P4",
+  "status": "draft",
+  "skill": "prio",
+  "level": 0,
+  "format": "mc",
+  "title": "A no-rush favor",
+  "channel": "Teams",
+  "from": "coworker",
+  "stakes": "Low",
+  "body": "Hey, could you help me tidy up my slides at some point? No rush.",
+  "prompt": "You’re in the middle of the {project} task {manager} needs by {deadline}. What do you do?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Reply: “Happy to help once I’ve sent {manager} the {project} piece. Can I ping you then?”",
+      "pts": 10,
+      "why": "Your deadline stays safe, and {coworker} knows you’ll help and roughly when."
+    },
+    {
+      "id": "b",
+      "text": "Drop your task and help {coworker} now, since it sounds quick.",
+      "pts": 4,
+      "why": "Kind, but “quick” favors often grow, and {coworker} said there was no rush."
+    },
+    {
+      "id": "c",
+      "text": "Leave the message unread until your task is done.",
+      "pts": 2,
+      "why": "Your task stays on track, but {coworker} doesn’t know if you saw it or will help."
+    },
+    {
+      "id": "d",
+      "text": "Reply: “Sorry, that’s not really my job.”",
+      "pts": 0,
+      "why": "A flat no to a small, no-rush favor costs goodwill you’ll want later."
+    }
+  ]
+}
