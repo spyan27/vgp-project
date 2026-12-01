@@ -1,0 +1,38 @@
+{
+  "id": "P1",
+  "status": "approved",
+  "skill": "prio",
+  "level": 0,
+  "format": "order",
+  "title": "Order your morning",
+  "channel": "Planner",
+  "from": "self",
+  "stakes": "Medium",
+  "body": "It’s 9:00. Here’s what’s on your plate for the {project} today.",
+  "prompt": "Drag the tasks into the order you’d tackle them.",
+  "items": [
+    {
+      "id": "a",
+      "text": "Send {client} the file they need for an 11:00 call"
+    },
+    {
+      "id": "b",
+      "text": "Finish the summary {manager} asked for by end of day"
+    },
+    {
+      "id": "c",
+      "text": "Answer {coworker}’s question about next week’s schedule"
+    },
+    {
+      "id": "d",
+      "text": "Reorganize your shared drive folder"
+    }
+  ],
+  "correct": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "whyOrder": "A fixed outside deadline comes first, then your manager’s same-day request. A non-urgent question can wait a little, and housekeeping fills the gaps."
+}

@@ -1,0 +1,43 @@
+{
+  "id": "C2",
+  "status": "approved",
+  "skill": "comm",
+  "level": 0,
+  "format": "order",
+  "title": "Build a clear extension request",
+  "channel": "Email",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "Reminder: the {project} draft is due {deadline}.",
+  "prompt": "You need two more days. Put your reply to {manager} in the order that makes the ask clearest.",
+  "items": [
+    {
+      "id": "s",
+      "text": "Subject: {project} draft, can I move it to {newDeadline}?"
+    },
+    {
+      "id": "a",
+      "text": "Could I send the {project} draft {newDeadline} instead of {deadline}?"
+    },
+    {
+      "id": "r",
+      "text": "The data I need from finance arrived this morning, a day later than planned."
+    },
+    {
+      "id": "d",
+      "text": "Sections one and two are done; I’ll send those today so you can review early."
+    },
+    {
+      "id": "c",
+      "text": "Happy to talk if {deadline} is firm. I can prioritize the parts you need most."
+    }
+  ],
+  "correct": [
+    "s",
+    "a",
+    "r",
+    "d",
+    "c"
+  ],
+  "whyOrder": "Lead with the ask so {manager} knows what you need before the details. Then the reason, what’s already done, and an offer that respects the original deadline."
+}

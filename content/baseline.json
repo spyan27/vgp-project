@@ -1,0 +1,161 @@
+{
+  "kind": "baseline",
+  "items": [
+    {
+      "id": "B-comm",
+      "status": "approved",
+      "skill": "comm",
+      "level": 0,
+      "format": "mc",
+      "title": "Running late on a request",
+      "channel": "Teams",
+      "sender": {
+        "name": "Priya Nair",
+        "role": "Your manager"
+      },
+      "stakes": "Medium",
+      "body": "Can you send me the slides before 2?",
+      "prompt": "It’s 1:55 and you need 15 more minutes. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply now: “Need 15 more minutes, they’ll be with you by 2:15. Want what I have so far?”",
+          "pts": 10
+        },
+        {
+          "id": "b",
+          "text": "Send the unfinished slides at 2 without a note.",
+          "pts": 4
+        },
+        {
+          "id": "c",
+          "text": "Send the finished slides at 2:15 without a message.",
+          "pts": 2
+        },
+        {
+          "id": "d",
+          "text": "Say nothing until she asks.",
+          "pts": 0
+        }
+      ]
+    },
+    {
+      "id": "B-prio",
+      "status": "approved",
+      "skill": "prio",
+      "level": 0,
+      "format": "mc",
+      "title": "Three requests at once",
+      "channel": "Your notes",
+      "sender": {
+        "name": "You",
+        "role": "Note to self"
+      },
+      "stakes": "Medium",
+      "body": "Three requests landed in the last ten minutes.",
+      "prompt": "Which do you start first?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "The file a client needs for a call in an hour.",
+          "pts": 10
+        },
+        {
+          "id": "b",
+          "text": "The analysis your VP wants by tomorrow.",
+          "pts": 5
+        },
+        {
+          "id": "c",
+          "text": "The quickest one, to clear your list.",
+          "pts": 3
+        },
+        {
+          "id": "d",
+          "text": "The one you find most interesting.",
+          "pts": 0
+        }
+      ]
+    },
+    {
+      "id": "B-meet",
+      "status": "approved",
+      "skill": "meet",
+      "level": 0,
+      "format": "mc",
+      "title": "An acronym you don’t know",
+      "channel": "Meeting",
+      "sender": {
+        "name": "Marcus Bell",
+        "role": "Team lead"
+      },
+      "stakes": "Medium",
+      "body": "“…and once the SOW is signed, you can start on the timeline.”",
+      "prompt": "You don’t know what SOW means, and it affects your task. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ask briefly: “Quick check, what’s the SOW here?”",
+          "pts": 10
+        },
+        {
+          "id": "b",
+          "text": "Message a coworker during the meeting to ask.",
+          "pts": 6
+        },
+        {
+          "id": "c",
+          "text": "Search it after the meeting and hope it means the same thing.",
+          "pts": 4
+        },
+        {
+          "id": "d",
+          "text": "Nod and figure it out later.",
+          "pts": 0
+        }
+      ]
+    },
+    {
+      "id": "B-mist",
+      "status": "approved",
+      "skill": "mist",
+      "level": 0,
+      "format": "mc",
+      "title": "Wrong attachment",
+      "channel": "Email",
+      "sender": {
+        "name": "You",
+        "role": "Sent 10 minutes ago"
+      },
+      "stakes": "Medium",
+      "body": "You emailed your team the wrong attachment ten minutes ago.",
+      "prompt": "What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply-all with the right file and one line: “Wrong file earlier, here’s the right one.”",
+          "pts": 10
+        },
+        {
+          "id": "b",
+          "text": "Write a long apology to the team.",
+          "pts": 5
+        },
+        {
+          "id": "c",
+          "text": "Try to recall the message and hope it worked.",
+          "pts": 3
+        },
+        {
+          "id": "d",
+          "text": "Do nothing.",
+          "pts": 0
+        }
+      ]
+    }
+  ]
+}

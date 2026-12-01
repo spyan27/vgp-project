@@ -1,0 +1,72 @@
+{
+  "id": "M5",
+  "status": "draft",
+  "skill": "meet",
+  "level": 1,
+  "format": "branch",
+  "title": "A question you can’t fully answer",
+  "channel": "Video call",
+  "from": "manager2",
+  "stakes": "Medium",
+  "body": "“{name}, what’s causing the hold-up on the {project}, and when will it clear?”",
+  "steps": [
+    {
+      "prompt": "Everyone on the call is looking at you. You know the cause, but not the date. What do you say?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "“Here’s what I know about the cause. I don’t have a date yet, but I’ll confirm it and send it to you by end of day.”",
+          "pts": 5,
+          "why": "You share what you know, flag what you don’t, and commit to a time.",
+          "after": "{manager2}: “Thanks, send it when you have it.” After the call, you learn the hold-up will last a week longer than anyone expected."
+        },
+        {
+          "id": "b",
+          "text": "Give a confident date so you don’t look unprepared.",
+          "pts": 1,
+          "why": "A guess said with confidence becomes the plan, and it’s on you when it’s wrong.",
+          "after": "People write your date down. After the call, you learn the hold-up will last a week longer than you said."
+        },
+        {
+          "id": "c",
+          "text": "“I’m not sure. You’d have to ask {manager}.”",
+          "pts": 2,
+          "why": "Honest, but it passes the question on without sharing what you do know.",
+          "after": "{manager2} moves on, looking a little frustrated. After the call, you learn the hold-up will last a week longer than anyone expected."
+        },
+        {
+          "id": "d",
+          "text": "“I’ll get back to you,” and leave it there.",
+          "pts": 3,
+          "why": "Better than guessing, but with no time attached, {manager2} doesn’t know when to expect an answer.",
+          "after": "After the call, you learn the hold-up will last a week longer than anyone expected."
+        }
+      ]
+    },
+    {
+      "prompt": "The news is worse than expected. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Message {manager2} today, copying {manager}: the new date, why it moved, and what it affects.",
+          "pts": 5,
+          "why": "Bad news shared early, with the impact spelled out, lets both of them re-plan now."
+        },
+        {
+          "id": "b",
+          "text": "Tell only {manager} and let them pass it on.",
+          "pts": 3,
+          "why": "Your manager is informed, but {manager2} asked you directly and is still waiting."
+        },
+        {
+          "id": "c",
+          "text": "Wait for the next meeting to share it in person.",
+          "pts": 1,
+          "why": "Planning keeps happening on old information until then."
+        }
+      ]
+    }
+  ]
+}

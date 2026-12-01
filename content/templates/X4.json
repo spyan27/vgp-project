@@ -1,0 +1,72 @@
+{
+  "id": "X4",
+  "status": "draft",
+  "skill": "mist",
+  "level": 0,
+  "format": "branch",
+  "title": "A promise that slipped",
+  "channel": "Teams",
+  "from": "coworker",
+  "stakes": "Low",
+  "body": "Hey, did you get a chance to send the {project} file? I was hoping to start on it this morning.",
+  "steps": [
+    {
+      "prompt": "You promised it yesterday and forgot. What do you reply?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "“Sorry, that slipped. Sending it in the next 10 minutes.”",
+          "pts": 5,
+          "why": "Short, honest, and {coworker} knows exactly when they’ll have it.",
+          "after": "You send the file. Later you notice it’s the second thing you’ve let slip this week."
+        },
+        {
+          "id": "b",
+          "text": "“I’ve been so swamped, it’s been a crazy week!”",
+          "pts": 2,
+          "why": "It explains, but {coworker} still doesn’t know when they’ll get the file.",
+          "after": "{coworker} asks when to expect it, and you send it an hour later. You notice it’s the second thing that slipped this week."
+        },
+        {
+          "id": "c",
+          "text": "Send the file with no message.",
+          "pts": 3,
+          "why": "{coworker} gets what they need, but a quick “sorry, that slipped” costs nothing and keeps trust.",
+          "after": "Later you notice it’s the second thing you’ve let slip this week."
+        },
+        {
+          "id": "d",
+          "text": "“Oh, I thought you were getting it yourself?”",
+          "pts": 0,
+          "why": "Shifting the blame when you forgot hurts trust more than the delay did.",
+          "after": "{coworker} goes quiet. You send the file, then notice it’s the second thing that slipped this week."
+        }
+      ]
+    },
+    {
+      "prompt": "Two things have slipped this week. What do you change?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add every request to one list or calendar the moment you agree to it.",
+          "pts": 5,
+          "why": "A simple system catches promises before they slip, so you’re not relying on memory."
+        },
+        {
+          "id": "b",
+          "text": "Promise yourself you’ll try harder to remember.",
+          "pts": 2,
+          "why": "Good intentions don’t catch the next request on a busy day."
+        },
+        {
+          "id": "c",
+          "text": "Turn down new requests until things calm down.",
+          "pts": 1,
+          "why": "Protecting your time matters, but saying no to everything doesn’t fix forgetting."
+        }
+      ]
+    }
+  ]
+}

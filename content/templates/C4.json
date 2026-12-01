@@ -1,0 +1,78 @@
+{
+  "id": "C4",
+  "status": "approved",
+  "skill": "comm",
+  "level": 2,
+  "format": "branch",
+  "title": "Reply-all under pressure",
+  "channel": "Email",
+  "from": "director",
+  "stakes": "High",
+  "body": "Team, what’s the final budget number for the {project}? I need it for a leadership slide in an hour.",
+  "steps": [
+    {
+      "prompt": "The email went to 30 people. You own the budget sheet, but you’re not sure the latest number is approved. What do you do first?",
+      "best": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply-all with the number in the sheet right now.",
+          "pts": 1,
+          "why": "Fast, but if the number is wrong, 30 people now have it.",
+          "after": "Ten minutes later {manager} messages you: that was an old version."
+        },
+        {
+          "id": "b",
+          "text": "Reply to {director} only: “I own this. Confirming the approved figure and will send it within 20 minutes.”",
+          "pts": 5,
+          "why": "You claim the task, set a time, and keep 29 inboxes clear.",
+          "after": "{director} replies “thanks.” {manager} tells you the approved number differs from the sheet."
+        },
+        {
+          "id": "c",
+          "text": "Reply-all: “Checking on this!”",
+          "pts": 3,
+          "why": "People know someone’s on it, but you added noise for 30 people and gave no time.",
+          "after": "{manager} tells you the approved number differs from the sheet."
+        },
+        {
+          "id": "d",
+          "text": "Wait for someone more senior to answer.",
+          "pts": 0,
+          "why": "You own the sheet. Waiting leaves {director} without a number.",
+          "after": "Half an hour passes. {manager} asks why no one answered, then tells you the approved number differs from the sheet."
+        }
+      ]
+    },
+    {
+      "prompt": "Someone else has already replied-all with a wrong number. Now what?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply-all once with the approved figure and its source, without calling anyone out.",
+          "pts": 5,
+          "why": "Everyone who saw the wrong number sees the right one, with a source they can trust."
+        },
+        {
+          "id": "b",
+          "text": "Message that person privately and let them correct it.",
+          "pts": 3,
+          "why": "Kind, but the leadership slide may already use the wrong number."
+        },
+        {
+          "id": "c",
+          "text": "Send {director} the right number and leave the thread alone.",
+          "pts": 2,
+          "why": "{director} is covered, but 29 other people still have the wrong figure."
+        },
+        {
+          "id": "d",
+          "text": "Do nothing; it’s not your mistake.",
+          "pts": 0,
+          "why": "It’s your sheet. A wrong number in circulation comes back to you."
+        }
+      ]
+    }
+  ]
+}

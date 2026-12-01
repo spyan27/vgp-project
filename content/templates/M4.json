@@ -1,0 +1,43 @@
+{
+  "id": "M4",
+  "status": "draft",
+  "skill": "meet",
+  "level": 0,
+  "format": "order",
+  "title": "Ready for the kickoff",
+  "channel": "Calendar",
+  "from": "manager",
+  "stakes": "Low",
+  "body": "Invite: {project} kickoff, starting in 30 minutes. Agenda attached.",
+  "prompt": "Put your steps in order, from now until after the call.",
+  "items": [
+    {
+      "id": "g",
+      "text": "Read the agenda and any attached docs"
+    },
+    {
+      "id": "q",
+      "text": "Write down one question you want answered"
+    },
+    {
+      "id": "j",
+      "text": "Join two minutes early and check your mic and camera"
+    },
+    {
+      "id": "n",
+      "text": "Note any action items with your name on them"
+    },
+    {
+      "id": "f",
+      "text": "Afterward, confirm your action items with {manager} in one short message"
+    }
+  ],
+  "correct": [
+    "g",
+    "q",
+    "j",
+    "n",
+    "f"
+  ],
+  "whyOrder": "Know what the meeting is about before you decide what to ask, join early so tech trouble doesn’t eat the start, capture what’s yours during the call, then confirm it with {manager} so nothing slips."
+}

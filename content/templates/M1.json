@@ -1,0 +1,40 @@
+{
+  "id": "M1",
+  "status": "approved",
+  "skill": "meet",
+  "level": 0,
+  "format": "mc",
+  "title": "Before the meeting ends",
+  "channel": "Meeting",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "“Great discussion. Someone should send a summary to the {project} team.” People start closing laptops.",
+  "prompt": "You took notes. What do you do?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "“Before we go, I can send the summary by end of day. Anything it should include?”",
+      "pts": 10,
+      "why": "You claim the action item out loud, with a time, before everyone leaves."
+    },
+    {
+      "id": "b",
+      "text": "Email {manager} afterward to ask who was supposed to send it.",
+      "pts": 5,
+      "why": "It gets sorted eventually, but a ten-second question in the room was easier."
+    },
+    {
+      "id": "c",
+      "text": "Send the summary tomorrow without saying anything.",
+      "pts": 4,
+      "why": "Helpful, but someone else may send one too, and yours arrives a day late."
+    },
+    {
+      "id": "d",
+      "text": "Assume someone more senior will handle it.",
+      "pts": 0,
+      "why": "“Someone should” usually means no one does."
+    }
+  ]
+}

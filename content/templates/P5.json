@@ -1,0 +1,72 @@
+{
+  "id": "P5",
+  "status": "draft",
+  "skill": "prio",
+  "level": 1,
+  "format": "branch",
+  "title": "Scope it before you start",
+  "channel": "Teams",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "Can you pull together something on the {project} for me by {deadline}? Thanks!",
+  "steps": [
+    {
+      "prompt": "You’re not sure how detailed “something” should be. What do you do first?",
+      "best": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "Start right away and make it as thorough as you can.",
+          "pts": 2,
+          "why": "Effort is good, but you may spend hours on detail {manager} didn’t need.",
+          "after": "{manager} later mentions it’s for a team review and needs full detail. A day in, you realize the full version won’t be ready by {deadline}."
+        },
+        {
+          "id": "b",
+          "text": "Reply: “Happy to. Is a one-page summary enough, or do you need full detail? And who’s it for?”",
+          "pts": 5,
+          "why": "A ten-second question saves hours of guessing, and now you know what “done” looks like.",
+          "after": "{manager}: “Full detail, it’s for the team review.” A day in, you realize the full version won’t be ready by {deadline}."
+        },
+        {
+          "id": "c",
+          "text": "Ask {coworker} what they think {manager} wants.",
+          "pts": 3,
+          "why": "{coworker} might know, but {manager} is the one who can actually answer.",
+          "after": "{coworker} guesses “full detail,” which turns out to be right. A day in, you realize the full version won’t be ready by {deadline}."
+        },
+        {
+          "id": "d",
+          "text": "Do a quick rough version and assume {manager} will ask if they need more.",
+          "pts": 1,
+          "why": "{manager} may be counting on it and not have time for a second round.",
+          "after": "{manager} replies: “I need full detail, it’s for the team review.” Reworking it, you realize the full version won’t be ready by {deadline}."
+        }
+      ]
+    },
+    {
+      "prompt": "The full version won’t be ready by {deadline}. What do you do?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tell {manager} now: what will be ready by {deadline}, what won’t, and when the rest can follow.",
+          "pts": 5,
+          "why": "An early warning gives {manager} time to adjust, and they get to choose the trade-off."
+        },
+        {
+          "id": "b",
+          "text": "Work late every night and hope you catch up.",
+          "pts": 2,
+          "why": "It might work, but if it doesn’t, {manager} finds out at the deadline with no time to plan."
+        },
+        {
+          "id": "c",
+          "text": "Hand in what you have at the deadline and explain then.",
+          "pts": 1,
+          "why": "Explaining at the deadline turns a planning problem into a surprise."
+        }
+      ]
+    }
+  ]
+}

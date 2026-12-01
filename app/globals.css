@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (CLAUDE.md §10). Own brand values; every text/background pair
+ * below was checked for WCAG 2.2 AA (≥ 4.5:1) — see TRACE.md, Module 1.
+ */
+:root {
+  --bg: #ffffff;
+  --surface: #f4f6fa;
+  --ink: #1b2433;
+  --muted: #5b6678;
+  --line: #dde3ec;
+
+  --primary: #13803f; /* action green, white text 5.0:1 */
+  --primary-edge: #0d5c2d;
+  --secondary: #1d5fd1; /* blue, white text 5.8:1 */
+  --secondary-edge: #15449a;
+  --streak: #c2410c; /* orange, 5.2:1 on white */
+  --error: #c62828; /* red, white text 5.6:1 */
+  --mastery: #f2b705; /* gold, dark ink 7.3:1 */
+  --mastery-ink: #3d2e00;
+  --on-color: #ffffff;
+
+  --good-soft: #dcfce7;
+  --good-ink: #14532d;
+  --almost-soft: #ffedd5;
+  --almost-ink: #7c2d12;
+  --bad-soft: #fee2e2;
+  --bad-ink: #7f1d1d;
+  --locked: #c5ccd8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1726; /* near-navy */
+    --surface: #17233a;
+    --ink: #e8edf5;
+    --muted: #9aa7bc;
+    --line: #2a3a57;
+
+    --primary: #4ade80;
+    --primary-edge: #22a058;
+    --secondary: #7ba7ff;
+    --secondary-edge: #4a78d6;
+    --streak: #fb923c;
+    --error: #f87171;
+    --mastery: #f2b705;
+    --mastery-ink: #3d2e00;
+    --on-color: #0e1726;
+
+    --good-soft: #123522;
+    --good-ink: #bbf7d0;
+    --almost-soft: #3a2410;
+    --almost-ink: #fed7aa;
+    --bad-soft: #3b1414;
+    --bad-ink: #fecaca;
+    --locked: #3a4a66;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-edge: var(--primary-edge);
+  --color-secondary: var(--secondary);
+  --color-secondary-edge: var(--secondary-edge);
+  --color-streak: var(--streak);
+  --color-error: var(--error);
+  --color-mastery: var(--mastery);
+  --color-mastery-ink: var(--mastery-ink);
+  --color-on-color: var(--on-color);
+  --color-good-soft: var(--good-soft);
+  --color-good-ink: var(--good-ink);
+  --color-almost-soft: var(--almost-soft);
+  --color-almost-ink: var(--almost-ink);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-ink: var(--bad-ink);
+  --color-locked: var(--locked);
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  --radius-card: 16px;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Physical buttons: 16px radius, solid 4px darker bottom edge that compresses on press. */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 w-full items-center justify-center rounded-[16px] px-5 py-3 text-base font-extrabold tracking-wide uppercase transition-transform select-none;
+    border-bottom-width: 4px;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+  .btn:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 3px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-color);
+    border-color: var(--primary-edge);
+  }
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--secondary);
+    border: 2px solid var(--line);
+    border-bottom-width: 4px;
+  }
+  .btn:disabled {
+    background: var(--locked);
+    color: var(--muted);
+    border-color: var(--locked);
+    cursor: not-allowed;
+  }
+  .card {
+    @apply rounded-[16px] border-2 p-4;
+    border-color: var(--line);
+    border-bottom-width: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

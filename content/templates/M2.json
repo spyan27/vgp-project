@@ -1,0 +1,38 @@
+{
+  "id": "M2",
+  "status": "approved",
+  "skill": "meet",
+  "level": 1,
+  "format": "order",
+  "title": "Give a crisp update",
+  "channel": "Video call",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "“Let’s go around. {name}, where are you on the {project}?”",
+  "prompt": "You have 30 seconds. Put your update in the order that’s easiest to follow.",
+  "items": [
+    {
+      "id": "h",
+      "text": "“Short version: on track for {deadline}, with one blocker.”"
+    },
+    {
+      "id": "d",
+      "text": "“Since last week I finished the first draft and the data checks.”"
+    },
+    {
+      "id": "b",
+      "text": "“I’m waiting on dashboard access. {coworker}, could you help with that today?”"
+    },
+    {
+      "id": "n",
+      "text": "“Next, I’ll send the draft for review by Wednesday.”"
+    }
+  ],
+  "correct": [
+    "h",
+    "d",
+    "b",
+    "n"
+  ],
+  "whyOrder": "Headline first so everyone knows the status, then progress, then the blocker with a specific ask of {coworker}, then what’s next."
+}

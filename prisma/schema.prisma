@@ -1,0 +1,136 @@
+// Unwritten data model (CLAUDE.md §6). SQLite for the pilot; Postgres later.
+// JSON columns are stored as String (serialized with lib/json.ts) so the
+// schema moves to Postgres unchanged. Enum-like columns are String and are
+// validated in TypeScript (lib/types.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  firstName       String
+  email           String   @unique
+  role            String // Intern | Co-op | Entry-level
+  teamType        String // Marketing | Finance | Operations | Tech | Other
+  writingGoals    String? // learner free text: never sent to the model (R-PRIV-01)
+  dailyTime       Int      @default(10) // 5 | 10 | 15 minutes = 1 | 2 | 3 challenges/day
+  preferredFormat String   @default("mixed") // mixed | mc | order | branch
+  pilotStartDate  DateTime @default(now())
+  timezone        String   @default("UTC")
+  xp              Int      @default(0)
+  setupStage      String   @default("skills") // skills | rate | baseline | done
+  isDemo          Boolean  @default(false) // seeded demo learner (CLAUDE.md §14)
+  createdAt       DateTime @default(now())
+
+  skills    SkillState[]
+  scenarios ScenarioInstance[]
+  attempts  Attempt[]
+  days      DailyActivity[]
+  events    Event[]
+  reports   Report[]
+}
+
+model SkillState {
+  id            String  @id @default(cuid())
+  userId        String
+  skill         String // comm | prio | meet | mist
+  confidence    Int? // 1-5, set in step 2a
+  baselineScore Int? // 0-10, set in step 2b (R-BASE-01)
+  startLevel    Int? // 0 | 1 | 2
+  currentLevel  Int     @default(0)
+  unlockedLevel Int     @default(0) // never decreases (R-LVL-01)
+  confidenceGap Int? // confidence × 2 − baselineScore
+  proMastered   Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skill])
+}
+
+model ScenarioInstance {
+  id             String   @id @default(cuid())
+  userId         String
+  templateId     String
+  contentVersion String
+  slotValues     String // JSON: { manager: "Priya Nair", project: "Q3 forecast", ... }
+  slotSignature  String
+  source         String // model | fallback
+  qcPassed       Boolean
+  createdAt      DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts Attempt[]
+
+  @@index([userId, templateId, createdAt])
+}
+
+// One scored attempt. Blank and timed-out tries are never saved (R-RESP-01).
+model Attempt {
+  id                String   @id @default(cuid())
+  userId            String
+  scenarioId        String? // null for baseline and assessment items (no slots)
+  templateId        String // template id, or baseline/assessment item id
+  contentVersion    String
+  skill             String
+  level             Int
+  format            String // mc | order | branch
+  response          String // JSON: "a" | ["s","a","r"] | ["b","a"]
+  score             Int // 0-10 (R-SCORE-01)
+  explanation       String?
+  explanationSource String? // model | fallback
+  kind              String // practice | baseline | assessment
+  createdAt         DateTime @default(now())
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenario ScenarioInstance? @relation(fields: [scenarioId], references: [id])
+  reports  Report[]
+
+  @@index([userId, skill, level, createdAt])
+  @@index([templateId])
+}
+
+model DailyActivity {
+  id                  String  @id @default(cuid())
+  userId              String
+  date                String // learner's local date, YYYY-MM-DD
+  challengesCompleted Int     @default(0)
+  goalBonusAwarded    Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+// In-app trace (CLAUDE.md §12).
+model Event {
+  id        String   @id @default(cuid())
+  userId    String?
+  step      String // signup, s1, s2a, s2b, s3, s4a, s4b, s4c, resp, s5 ... s11, dash, mast, asmt, report, auth, system
+  tag       String // RULE | MODEL | PERSON | INPUT | OUTPUT
+  ruleId    String?
+  payload   String // JSON
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([step])
+}
+
+// "This answer seems wrong" button.
+model Report {
+  id        String   @id @default(cuid())
+  userId    String
+  attemptId String
+  note      String?
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempt Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+}
