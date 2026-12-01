@@ -62,6 +62,7 @@ model ScenarioInstance {
   slotSignature  String
   source         String // model | fallback
   qcPassed       Boolean
+  servedAt       DateTime @default(now()) // reset on retry; the 120 s timer counts from here (R-RESP-01)
   createdAt      DateTime @default(now())
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -74,7 +75,7 @@ model ScenarioInstance {
 model Attempt {
   id                String   @id @default(cuid())
   userId            String
-  scenarioId        String? // null for baseline and assessment items (no slots)
+  scenarioId        String?  @unique // null for baseline and assessment items; unique so a scenario is scored once
   templateId        String // template id, or baseline/assessment item id
   contentVersion    String
   skill             String
