@@ -1,0 +1,357 @@
+"use client";
+
+/**
+ * Full-screen challenge (CLAUDE.md §10): close button, thick progress bar, a
+ * quiet 120 s timer, the scenario bubble, the format UI and a sticky Check
+ * button. Then the feedback sheet, the XP screen, and level-up celebration.
+ */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { branchNextAction, chooseLevelAction, reportAction, retryAction, submitAction, timeoutAction } from "@/app/actions/play";
+import { ErrorText } from "@/components/ui";
+import { Flame, GoalRing } from "@/components/progress";
+import type { ScoredResult } from "@/lib/services/attempt";
+import type { ScenarioView } from "@/lib/services/game";
+import { OptionCards } from "./OptionCards";
+import { ScenarioBubble } from "./ScenarioBubble";
+import { TileOrder } from "./TileOrder";
+
+const LEVELS = ["Foundations", "Applied", "Pro"];
+const SKILLS: Record<string, string> = { comm: "Communication", prio: "Prioritization", meet: "Meetings", mist: "Handling mistakes" };
+type Phase = "answer" | "timeout" | "feedback" | "xp" | "levelup";
+
+function fmt(s: number) {
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
+}
+
+export function ChallengePlayer({ view }: { view: ScenarioView }) {
+  const router = useRouter();
+  const [phase, setPhase] = useState<Phase>(view.secondsLeft <= 0 ? "timeout" : "answer");
+  const [choice, setChoice] = useState<string | null>(null);
+  const [placed, setPlaced] = useState<string[]>([]);
+  const [step1, setStep1] = useState<string | null>(null);
+  const [after, setAfter] = useState<string | null>(null);
+  const [error, setError] = useState<string>();
+  const [result, setResult] = useState<ScoredResult | null>(null);
+  const [pending, start] = useTransition();
+  const [left, setLeft] = useState(view.secondsLeft);
+  const deadline = useRef(Date.now() + view.secondsLeft * 1000);
+  const timedOutLogged = useRef(false);
+
+  const onBranchStep2 = view.format === "branch" && step1 !== null;
+  const answered = view.format === "mc" ? !!choice : view.format === "order" ? placed.length === (view.items?.length ?? 0) : !!choice;
+
+  // Quiet countdown; at zero, the attempt is not scored and a retry is offered (R-RESP-01).
+  useEffect(() => {
+    if (phase !== "answer") return;
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
+      setLeft(s);
+      if (s <= 0) {
+        setPhase("timeout");
+        if (!timedOutLogged.current) {
+          timedOutLogged.current = true;
+          void timeoutAction(view.scenarioId);
+        }
+      }
+    };
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [phase, view.scenarioId]);
+
+  const reset = useCallback(() => {
+    setChoice(null);
+    setPlaced([]);
+    setStep1(null);
+    setAfter(null);
+    setError(undefined);
+  }, []);
+
+  const retry = () =>
+    start(async () => {
+      const ok = await retryAction(view.scenarioId);
+      if (!ok) return router.push("/learn");
+      reset();
+      timedOutLogged.current = false;
+      deadline.current = Date.now() + view.timeLimit * 1000;
+      setLeft(view.timeLimit);
+      setPhase("answer");
+    });
+
+  const check = () => {
+    if (!answered || pending) return;
+    if (view.format === "branch" && !onBranchStep2) {
+      const picked = choice!;
+      return start(async () => {
+        const r = await branchNextAction(view.scenarioId, picked);
+        if (!r.ok) return setError(r.error);
+        setStep1(picked);
+        setAfter(r.after);
+        setChoice(null);
+        setError(undefined);
+        window.scrollTo(0, 0);
+      });
+    }
+    const response = view.format === "mc" ? choice : view.format === "order" ? placed : [step1, choice];
+    start(async () => {
+      const r = await submitAction(view.scenarioId, response);
+      if (r.status === "scored") {
+        setResult(r);
+        setPhase("feedback");
+      } else if (r.status === "timeout") {
+        setPhase("timeout");
+      } else if (r.status === "retry") {
+        setError(r.message);
+      } else {
+        setError(r.message);
+      }
+    });
+  };
+
+  if (view.scored && !result) {
+    return (
+      <main className="py-16 text-center">
+        <h1 className="text-2xl font-extrabold">You’ve already answered this one.</h1>
+        <p className="mt-2 text-muted">Start a new challenge from your path.</p>
+        <div className="mt-6">
+          <Link href="/learn" className="btn btn-primary">Back to the path</Link>
+        </div>
+      </main>
+    );
+  }
+
+  const segments = view.format === "branch" ? 2 : 1;
+  const filled = phase === "feedback" || phase === "xp" || phase === "levelup" ? segments : onBranchStep2 ? 1 : 0;
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-10 flex items-center gap-3 bg-bg pt-4 pb-3">
+        <Link href="/learn" aria-label="Close challenge and go back to the path" className="flex h-10 w-10 items-center justify-center rounded-full text-2xl font-extrabold text-muted hover:bg-surface">
+          ×
+        </Link>
+        <div className="flex grow gap-1.5" role="progressbar" aria-label="Challenge progress" aria-valuemin={0} aria-valuemax={segments} aria-valuenow={filled}>
+          {Array.from({ length: segments }).map((_, i) => (
+            <div key={i} className="h-4 grow overflow-hidden rounded-full bg-surface">
+              <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: i < filled ? "100%" : "0%" }} />
+            </div>
+          ))}
+        </div>
+        <span className={`w-12 text-right text-sm font-bold tabular-nums ${left <= 20 && phase === "answer" ? "text-error" : "text-muted"}`} aria-label={`${left} seconds left`} role="timer">
+          {fmt(left)}
+        </span>
+      </header>
+
+      <main className="grid grow content-start gap-5 pb-4">
+        <p className="text-xs font-bold tracking-wide text-muted uppercase">
+          {SKILLS[view.skill]} · {LEVELS[view.level]} · {view.format === "mc" ? "Pick a reply" : view.format === "order" ? "Put in order" : `Branching, step ${onBranchStep2 ? 2 : 1} of 2`}
+        </p>
+        <ScenarioBubble sender={view.sender} channel={view.channel} stakes={view.stakes} body={view.body} />
+
+        {onBranchStep2 && after && (
+          <div className="rounded-[16px] bg-almost-soft px-4 py-3 text-almost-ink" role="status">
+            <p className="text-xs font-extrabold tracking-wide uppercase">What happened next</p>
+            <p className="mt-1">{after}</p>
+          </div>
+        )}
+
+        <h1 className="text-xl leading-snug font-extrabold">{view.format === "branch" ? view.steps![onBranchStep2 ? 1 : 0].prompt : view.prompt}</h1>
+
+        {view.format === "mc" && <OptionCards label={view.prompt!} options={view.options!} value={choice} onChange={setChoice} />}
+        {view.format === "order" && <TileOrder items={view.items!} placed={placed} onChange={setPlaced} />}
+        {view.format === "branch" && (
+          <OptionCards key={onBranchStep2 ? "s2" : "s1"} label={view.steps![onBranchStep2 ? 1 : 0].prompt} options={view.steps![onBranchStep2 ? 1 : 0].options} value={choice} onChange={setChoice} />
+        )}
+        <ErrorText>{error}</ErrorText>
+      </main>
+
+      {phase === "answer" && (
+        <div className="sticky bottom-0 border-t-2 border-line bg-bg py-4">
+          <button type="button" className="btn btn-primary" disabled={!answered || pending} onClick={check}>
+            {pending ? "Checking…" : view.format === "branch" && !onBranchStep2 ? "Continue" : "Check"}
+          </button>
+        </div>
+      )}
+
+      {phase === "timeout" && (
+        <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="to-h">
+          <div className="w-full max-w-[600px] rounded-t-[24px] bg-bg p-6 sm:rounded-[24px]">
+            <h2 id="to-h" className="text-2xl font-extrabold">Time’s up</h2>
+            <p className="mt-2 text-muted">This one wasn’t scored and won’t count. Take another run at the same situation.</p>
+            <div className="mt-5 grid gap-3">
+              <button type="button" className="btn btn-primary" onClick={retry} disabled={pending} autoFocus>
+                Try again
+              </button>
+              <Link href="/learn" className="btn btn-secondary">Back to the path</Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {phase === "feedback" && result && <FeedbackSheet result={result} onContinue={() => setPhase("xp")} />}
+      {phase === "xp" && result && (
+        <XpScreen
+          result={result}
+          onContinue={() => {
+            if (result.mastery.status === "unlocked" || (result.mastery.status === "pro-mastered" && result.mastery.first)) setPhase("levelup");
+            else router.push("/learn");
+          }}
+        />
+      )}
+      {phase === "levelup" && result && <LevelUp result={result} onDone={() => router.push("/learn")} />}
+    </div>
+  );
+}
+
+const BANDS = {
+  great: { cls: "bg-good-soft text-good-ink", head: ["Nice!", "Great call!", "Spot on!"] },
+  almost: { cls: "bg-almost-soft text-almost-ink", head: ["Almost."] },
+  notyet: { cls: "bg-bad-soft text-bad-ink", head: ["Not quite."] },
+} as const;
+
+function FeedbackSheet({ result, onContinue }: { result: ScoredResult; onContinue: () => void }) {
+  const b = BANDS[result.band];
+  const head = result.score === 10 ? b.head[b.head.length - 1] : b.head[0];
+  const [reporting, setReporting] = useState(false);
+  const [note, setNote] = useState("");
+  const [reported, setReported] = useState<string>();
+  const [pending, start] = useTransition();
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-20 flex justify-center" role="dialog" aria-modal="false" aria-labelledby="fb-h">
+      <section className={`sheet-in max-h-[85dvh] w-full max-w-[600px] overflow-y-auto rounded-t-[24px] p-5 pb-6 shadow-2xl ${b.cls}`}>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="fb-h" ref={ref} tabIndex={-1} className="text-2xl font-extrabold outline-none">
+            {head}
+          </h2>
+          <span className="text-3xl font-extrabold" aria-label={`Score ${result.score} out of 10`}>
+            {result.score}
+            <span className="text-lg">/10</span>
+          </span>
+        </div>
+        <p className="mt-2 leading-relaxed">{result.explanation}</p>
+        {result.bestAnswer && (
+          <div className="mt-3 rounded-xl bg-bg/60 p-3 text-ink">
+            <p className="text-xs font-extrabold tracking-wide uppercase">Best answer</p>
+            <p className="mt-1">{result.bestAnswer}</p>
+          </div>
+        )}
+        {result.orderReview && result.score < 10 && (
+          <ol className="mt-3 grid gap-1 text-sm">
+            {result.orderReview.map((r) => (
+              <li key={r.correctPos}>
+                <strong>{r.correctPos}.</strong> {r.text} {r.yourPos !== r.correctPos && <span className="opacity-80">(you had it at {r.yourPos})</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+        <div className="mt-3 text-sm">
+          {reported ? (
+            <p role="status" className="font-bold">{reported}</p>
+          ) : reporting ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                start(async () => setReported((await reportAction(result.attemptId, note)).message));
+              }}
+              className="grid gap-2"
+            >
+              <label className="grid gap-1">
+                <span className="font-bold">What seems wrong? (optional)</span>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} className="rounded-xl border-2 border-line bg-bg px-3 py-2 text-ink" />
+              </label>
+              <button className="btn btn-secondary" disabled={pending}>Send report</button>
+            </form>
+          ) : (
+            <button type="button" className="font-bold underline underline-offset-2" onClick={() => setReporting(true)}>
+              This answer seems wrong
+            </button>
+          )}
+        </div>
+        <button type="button" className="btn btn-primary mt-4" onClick={onContinue}>
+          Continue
+        </button>
+      </section>
+    </div>
+  );
+}
+
+function XpScreen({ result, onContinue }: { result: ScoredResult; onContinue: () => void }) {
+  const total = result.xp.earned + result.xp.bonus;
+  return (
+    <div className="fixed inset-0 z-30 flex flex-col items-center justify-center bg-bg px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="xp-h">
+      <div className="pop-in w-full max-w-[600px]">
+        <p className="text-6xl font-extrabold text-secondary" id="xp-h">+{total} XP</p>
+        {result.xp.bonus > 0 && <p className="mt-2 font-bold text-primary">Includes +{result.xp.bonus} for hitting today’s goal</p>}
+        <div className="mt-8 grid grid-cols-2 gap-3">
+          <div className="card">
+            <div className="flex justify-center text-2xl"><Flame count={result.streak} /></div>
+            <p className="mt-1 text-sm text-muted">day streak</p>
+          </div>
+          <div className="card">
+            <div className="flex justify-center"><GoalRing done={result.today.done} goal={result.today.goal} size={40} /></div>
+            <p className="mt-1 text-sm text-muted">today’s goal</p>
+          </div>
+        </div>
+        <p className="mt-6 text-sm text-muted">
+          {result.unit.attemptsAtLevel >= 3
+            ? `Last 3 at ${LEVELS[result.level]}: ${result.unit.recentAverage?.toFixed(1)} (8.0 to master)`
+            : `${3 - result.unit.attemptsAtLevel} more ${3 - result.unit.attemptsAtLevel === 1 ? "try" : "tries"} at ${LEVELS[result.level]} before mastery can count`}
+        </p>
+        <button type="button" className="btn btn-primary mt-8" onClick={onContinue} autoFocus>
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function LevelUp({ result, onDone }: { result: ScoredResult; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const m = result.mastery;
+  const choose = (level: number) =>
+    start(async () => {
+      await chooseLevelAction(result.skill, level, "celebration");
+      onDone();
+    });
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-bg px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="lv-h">
+      <div className="confetti" aria-hidden="true">
+        {Array.from({ length: 24 }).map((_, i) => (
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * 0.12}s`, background: ["var(--primary)", "var(--secondary)", "var(--mastery)", "var(--streak)"][i % 4] }} />
+        ))}
+      </div>
+      <div className="pop-in relative w-full max-w-[600px]">
+        <p className="text-7xl" aria-hidden="true">🏆</p>
+        {m.status === "unlocked" ? (
+          <>
+            <h2 id="lv-h" className="mt-4 text-3xl font-extrabold">{LEVELS[m.unlockedLevel]} unlocked!</h2>
+            <p className="mt-2 text-muted">
+              You mastered {SKILLS[result.skill]} at {LEVELS[result.level]}: your last three tries averaged {m.average.toFixed(1)}. Move up now, or keep practicing a little longer. It’s your call.
+            </p>
+            <div className="mt-8 grid gap-3">
+              <button type="button" className="btn btn-primary" disabled={pending} onClick={() => choose(m.unlockedLevel)} autoFocus>
+                Move up to {LEVELS[m.unlockedLevel]}
+              </button>
+              <button type="button" className="btn btn-secondary" disabled={pending} onClick={() => choose(result.level)}>
+                Keep practicing
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 id="lv-h" className="mt-4 text-3xl font-extrabold">Pro mastered!</h2>
+            <p className="mt-2 text-muted">You’ve mastered every level of {SKILLS[result.skill]}. It stays in your rotation so it sticks.</p>
+            <button type="button" className="btn btn-primary mt-8" onClick={onDone} autoFocus>
+              Continue
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

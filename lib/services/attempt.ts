@@ -1,0 +1,206 @@
+/**
+ * Submitting a challenge: step 5 (check response), 6 (score), 7 (explain),
+ * 8 (update skills), 9 (award XP), mastery and unlocks (step 10). Step 11
+ * (choose level) is `chooseLevelFor`.
+ */
+import { prisma } from "../db";
+import { getContent } from "../content/load";
+import { LEVEL_NAMES, type Level, type Skill, type Template } from "../content/schema";
+import { describeBest, explainScore } from "../ai/explain";
+import { evaluateMastery, chooseLevel, growthVsBaseline, recentAverage, type MasteryOutcome } from "../engine/progress";
+import { band, parseResponse, scoreResponse, type Band, type LearnerResponse } from "../engine/scoring";
+import { fillTemplate, peopleNames } from "../engine/slots";
+import { awardXp, localDate, streak } from "../engine/xp";
+import { logEvent } from "../events";
+import { toJson } from "../json";
+import { dailyGoal, TIME_LIMIT_SECONDS } from "../types";
+import { defaultDeps, loadScenario, TIME_GRACE_SECONDS, type Deps } from "./game";
+
+export interface ScoredResult {
+  status: "scored";
+  attemptId: string;
+  skill: Skill;
+  level: Level;
+  score: number;
+  band: Band;
+  explanation: string;
+  explanationSource: "model" | "fallback";
+  bestAnswer: string | null;
+  orderReview?: { text: string; correctPos: number; yourPos: number }[];
+  xp: { earned: number; bonus: number; total: number };
+  streak: number;
+  today: { done: number; goal: number };
+  unit: { recentAverage: number | null; attemptsAtLevel: number; growth: number | null };
+  mastery: MasteryOutcome & { skill: Skill; level: Level; nextLevelName?: string };
+}
+
+export type SubmitResult =
+  | ScoredResult
+  | { status: "retry"; reason: "blank"; message: string }
+  | { status: "timeout"; message: string }
+  | { status: "already-scored" | "not-found"; message: string };
+
+function bestAnswerFor(t: Template, r: LearnerResponse): string | null {
+  if (t.format === "mc") return r === t.best ? null : describeBest(t);
+  if (t.format === "order") return (r as string[]).join() === t.correct.join() ? null : describeBest(t);
+  const [a, b] = r as [string, string];
+  return a === t.steps[0].best && b === t.steps[1].best ? null : describeBest(t);
+}
+
+export async function submitAttempt(userId: string, scenarioId: string, raw: unknown, deps: Deps = defaultDeps()): Promise<SubmitResult> {
+  const l = await loadScenario(userId, scenarioId);
+  if (!l) return { status: "not-found", message: "That challenge isn’t available anymore. Head back to the path for a new one." };
+  if (l.si.attempts.length) return { status: "already-scored", message: "You’ve already answered this one. Start a new challenge from the path." };
+  const { template, display, values, user } = l;
+  const now = deps.now();
+
+  // Step 5, check response (R-RESP-01): timed out or blank → not scored, no attempt, retry offered.
+  const elapsed = (now.getTime() - l.si.servedAt.getTime()) / 1000;
+  if (elapsed > TIME_LIMIT_SECONDS + TIME_GRACE_SECONDS) {
+    await deps.log({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, timedOut: true, elapsedSeconds: Math.round(elapsed), scored: false } });
+    return { status: "timeout", message: "Time’s up. This one wasn’t scored. Take another run at the same situation." };
+  }
+  const response = parseResponse(template, raw);
+  if (!response) {
+    await deps.log({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, blank: true, scored: false } });
+    return { status: "retry", reason: "blank", message: template.format === "order" ? "Place every tile to check your answer." : "Pick an answer to continue." };
+  }
+  await deps.log({ userId, step: "resp", tag: "INPUT", payload: { scenarioId, templateId: template.id, format: template.format, response } });
+  await deps.log({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, complete: true, elapsedSeconds: Math.round(elapsed) } });
+
+  // Step 6, score from the key only (R-SCORE-01).
+  const score = scoreResponse(template, response);
+  await deps.log({ userId, step: "s6", tag: "RULE", ruleId: "R-SCORE-01", payload: { scenarioId, templateId: template.id, format: template.format, score } });
+
+  // Step 7, explain (R-EXPL-01). The model gets the scenario with {name} kept as a placeholder (R-PRIV-01).
+  const forModel = fillTemplate(template, values, getContent().slots, "{name}");
+  const ex = await explainScore({
+    userId,
+    scenarioForModel: forModel.filled,
+    sender: forModel.sender,
+    response,
+    score,
+    people: peopleNames(values),
+    learnerName: user.firstName,
+    model: deps.model,
+    log: deps.log,
+  });
+
+  // Step 8, save the attempt and update skills.
+  const skill = template.skill;
+  const level = template.level;
+  const state = await prisma.skillState.findUnique({ where: { userId_skill: { userId, skill } } });
+  if (!state) return { status: "not-found", message: "That skill isn’t part of your plan." };
+  const attempt = await prisma.attempt.create({
+    data: {
+      userId,
+      scenarioId,
+      templateId: template.id,
+      contentVersion: l.si.contentVersion,
+      skill,
+      level,
+      format: template.format,
+      response: toJson(response),
+      score,
+      explanation: ex.text,
+      explanationSource: ex.source,
+      kind: "practice",
+      createdAt: now,
+    },
+  });
+  const practice = await prisma.attempt.findMany({ where: { userId, kind: "practice", skill }, orderBy: { createdAt: "asc" } });
+  const atLevel = practice.filter((a) => a.level === level).map((a) => a.score);
+  const atStart = practice.filter((a) => a.level === (state.startLevel ?? 0)).map((a) => a.score);
+  const recent = recentAverage(atLevel);
+  const growth = growthVsBaseline(state.baselineScore, atStart);
+  await deps.log({
+    userId,
+    step: "s8",
+    tag: "RULE",
+    payload: { skill, level, last3Average: recent, attemptsAtLevel: atLevel.length, baseline: state.baselineScore, growthVsBaseline: growth },
+  });
+
+  // Step 9, award XP: points, streak, daily goal (R-XP-01).
+  const today = localDate(now, user.timezone);
+  const day = await prisma.dailyActivity.findUnique({ where: { userId_date: { userId, date: today } } });
+  const goal = dailyGoal(user.dailyTime);
+  const award = awardXp({ score, dailyGoal: goal, completedBefore: day?.challengesCompleted ?? 0, bonusAlreadyAwarded: day?.goalBonusAwarded ?? false });
+  await prisma.dailyActivity.upsert({
+    where: { userId_date: { userId, date: today } },
+    create: { userId, date: today, challengesCompleted: award.completedToday, goalBonusAwarded: award.bonus > 0 },
+    update: { challengesCompleted: award.completedToday, ...(award.bonus > 0 ? { goalBonusAwarded: true } : {}) },
+  });
+  const updatedUser = await prisma.user.update({ where: { id: userId }, data: { xp: { increment: award.earned + award.bonus } } });
+  const days = await prisma.dailyActivity.findMany({ where: { userId, challengesCompleted: { gt: 0 } }, select: { date: true } });
+  const streakNow = streak(days.map((d) => d.date), today);
+  await deps.log({
+    userId,
+    step: "s9",
+    tag: "RULE",
+    ruleId: "R-XP-01",
+    payload: { earned: award.earned, goalBonus: award.bonus, totalXp: updatedUser.xp, streak: streakNow, today: award.completedToday, dailyGoal: goal, localDate: today },
+  });
+
+  // Mastered? (R-MAST-01) → unlock the next level (step 10). currentLevel never changes here (R-LVL-01).
+  const { outcome, next } = evaluateMastery(state, level, atLevel);
+  if (next.unlockedLevel !== state.unlockedLevel || next.proMastered !== state.proMastered) {
+    await prisma.skillState.update({ where: { id: state.id }, data: { unlockedLevel: Math.max(state.unlockedLevel, next.unlockedLevel), proMastered: next.proMastered } });
+  }
+  await deps.log({ userId, step: "mast", tag: "RULE", ruleId: "R-MAST-01", payload: { skill, level, ...outcome } });
+  if (outcome.status === "unlocked")
+    await deps.log({ userId, step: "s10", tag: "RULE", ruleId: "R-MAST-01", payload: { skill, unlocked: LEVEL_NAMES[outcome.unlockedLevel], currentLevel: state.currentLevel, awaitingLearnerChoice: true } });
+
+  let orderReview: ScoredResult["orderReview"];
+  if (display.filled.format === "order") {
+    const t = display.filled;
+    orderReview = t.correct.map((id, i) => ({ text: t.items.find((x) => x.id === id)!.text, correctPos: i + 1, yourPos: (response as string[]).indexOf(id) + 1 }));
+  }
+
+  return {
+    status: "scored",
+    attemptId: attempt.id,
+    skill,
+    level,
+    score,
+    band: band(score),
+    explanation: ex.text,
+    explanationSource: ex.source,
+    bestAnswer: bestAnswerFor(display.filled, response),
+    orderReview,
+    xp: { earned: award.earned, bonus: award.bonus, total: updatedUser.xp },
+    streak: streakNow,
+    today: { done: award.completedToday, goal },
+    unit: { recentAverage: recent, attemptsAtLevel: atLevel.length, growth },
+    mastery: { ...outcome, skill, level, nextLevelName: outcome.status === "unlocked" ? LEVEL_NAMES[outcome.unlockedLevel] : undefined },
+  };
+}
+
+/** Step 11 (PERSON, R-LVL-01): move up, keep practicing, or switch to any unlocked level. */
+export async function chooseLevelFor(userId: string, skill: string, target: number, via: "celebration" | "dashboard"): Promise<{ ok: boolean; message?: string }> {
+  const state = await prisma.skillState.findUnique({ where: { userId_skill: { userId, skill } } });
+  if (!state) return { ok: false, message: "That skill isn’t part of your plan." };
+  const r = chooseLevel(state, target);
+  if (!r.ok) {
+    await logEvent({ userId, step: "s11", tag: "PERSON", ruleId: "R-LVL-01", payload: { skill, requested: target, refused: true, unlockedLevel: state.unlockedLevel } });
+    return { ok: false, message: "That level is still locked." };
+  }
+  if (r.next.currentLevel !== state.currentLevel) await prisma.skillState.update({ where: { id: state.id }, data: { currentLevel: r.next.currentLevel } });
+  await logEvent({
+    userId,
+    step: "s11",
+    tag: "PERSON",
+    ruleId: "R-LVL-01",
+    payload: { skill, from: LEVEL_NAMES[state.currentLevel], to: LEVEL_NAMES[r.next.currentLevel], via, keptPracticing: r.next.currentLevel === state.currentLevel },
+  });
+  return { ok: true };
+}
+
+/** "This answer seems wrong" (CLAUDE.md §3). The note is stored, never sent to the model or logged (R-PRIV-01). */
+export async function reportAnswer(userId: string, attemptId: string, note: unknown): Promise<{ ok: boolean; message: string }> {
+  const a = await prisma.attempt.findFirst({ where: { id: attemptId, userId } });
+  if (!a) return { ok: false, message: "We couldn’t find that answer. Try again from the feedback screen." };
+  const text = typeof note === "string" ? note.trim().slice(0, 500) : "";
+  await prisma.report.create({ data: { userId, attemptId, note: text || null } });
+  await logEvent({ userId, step: "report", tag: "PERSON", payload: { attemptId, templateId: a.templateId, hasNote: !!text } });
+  return { ok: true, message: "Thanks. Our team will review this one." };
+}
