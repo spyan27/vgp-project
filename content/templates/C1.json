@@ -1,0 +1,40 @@
+{
+  "id": "C1",
+  "status": "approved",
+  "skill": "comm",
+  "level": 0,
+  "format": "mc",
+  "title": "Pick the right channel",
+  "channel": "Teams",
+  "from": "coworker",
+  "stakes": "Low",
+  "body": "Quick q: is the {project} deck using the new logo or the old one?",
+  "prompt": "You know the answer. What do you do?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Reply in the same Teams thread: “New one, it’s in the brand folder.”",
+      "pts": 10,
+      "why": "A quick question in chat gets a quick answer in the same place, so {coworker} is unblocked in seconds."
+    },
+    {
+      "id": "b",
+      "text": "Email {coworker} formally and cc {manager} so there’s a record.",
+      "pts": 4,
+      "why": "The answer is right, but email plus a cc turns a ten-second question into something bigger than it is."
+    },
+    {
+      "id": "c",
+      "text": "Suggest a 15-minute call to talk through the branding.",
+      "pts": 2,
+      "why": "A call costs you both time for a one-line answer."
+    },
+    {
+      "id": "d",
+      "text": "Wait and mention it at the next team meeting.",
+      "pts": 0,
+      "why": "{coworker} stays stuck until then, and the deck could go out with the wrong logo."
+    }
+  ]
+}

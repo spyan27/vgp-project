@@ -1,0 +1,98 @@
+{
+  "people": {
+    "manager": [
+      {
+        "name": "Priya Nair",
+        "role": "Your manager"
+      },
+      {
+        "name": "Marcus Bell",
+        "role": "Your manager"
+      },
+      {
+        "name": "Hannah Cho",
+        "role": "Your manager"
+      }
+    ],
+    "manager2": [
+      {
+        "name": "Leo Grant",
+        "role": "Team lead, Analytics"
+      },
+      {
+        "name": "Sofia Ruiz",
+        "role": "Senior manager, Brand"
+      }
+    ],
+    "coworker": [
+      {
+        "name": "Jordan Kim",
+        "role": "Coworker"
+      },
+      {
+        "name": "Ava Patel",
+        "role": "Coworker"
+      },
+      {
+        "name": "Sam Okafor",
+        "role": "Coworker"
+      }
+    ],
+    "director": [
+      {
+        "name": "Elena Brooks",
+        "role": "Director"
+      },
+      {
+        "name": "Raj Mehta",
+        "role": "VP, Marketing"
+      }
+    ],
+    "client": [
+      {
+        "name": "Tom Weller",
+        "role": "Client, Halcyon Foods"
+      },
+      {
+        "name": "Grace Lin",
+        "role": "Client, Northbeam"
+      }
+    ]
+  },
+  "projects": {
+    "Marketing": [
+      "Q1 campaign",
+      "social calendar",
+      "brand refresh"
+    ],
+    "Finance": [
+      "Q3 forecast",
+      "expense audit",
+      "budget variance report"
+    ],
+    "Operations": [
+      "vendor review",
+      "shipping schedule",
+      "inventory count"
+    ],
+    "Tech": [
+      "sprint demo",
+      "release notes",
+      "bug triage"
+    ],
+    "Other": [
+      "client onboarding plan",
+      "team survey",
+      "quarterly review"
+    ]
+  },
+  "deadlines": [
+    "Thursday at noon",
+    "Friday at 5",
+    "tomorrow at 10"
+  ],
+  "newDeadlines": [
+    "Monday at noon",
+    "Tuesday morning"
+  ]
+}

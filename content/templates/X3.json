@@ -1,0 +1,72 @@
+{
+  "id": "X3",
+  "status": "approved",
+  "skill": "mist",
+  "level": 2,
+  "format": "branch",
+  "title": "The error reached a client",
+  "channel": "Email",
+  "from": "client",
+  "stakes": "High",
+  "body": "The invoice for the {project} shows a different amount than we agreed. Can you clarify?",
+  "steps": [
+    {
+      "prompt": "You prepared that invoice and see the mistake. What’s your first move?",
+      "best": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reply to {client} right away with an apology and the corrected amount.",
+          "pts": 3,
+          "why": "Fast, but {manager} should know before a client hears about a billing error.",
+          "after": "{manager} sees the thread, asks why they weren’t told, and asks you to draft a proper correction."
+        },
+        {
+          "id": "b",
+          "text": "Tell {manager} what happened and propose a correction to send today.",
+          "pts": 5,
+          "why": "Your manager isn’t surprised, and the client still gets a same-day answer.",
+          "after": "{manager}: “Thanks for flagging. Draft the correction and I’ll look before it goes.”"
+        },
+        {
+          "id": "c",
+          "text": "Tell {client} you’re looking into it, and hope it resolves.",
+          "pts": 1,
+          "why": "It buys time, but nobody is fixing anything yet.",
+          "after": "Two days later {client} follows up with {manager}, who asks you to draft a correction."
+        },
+        {
+          "id": "d",
+          "text": "Tell {client} the billing system caused it.",
+          "pts": 0,
+          "why": "Shifting blame with a client is a fast way to lose their trust.",
+          "after": "{client} forwards your email to {manager}, who asks you to draft a correction."
+        }
+      ]
+    },
+    {
+      "prompt": "What goes in the correction email?",
+      "best": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "A short apology, the correct amount, the corrected invoice, and who to contact with questions.",
+          "pts": 5,
+          "why": "Clear and complete, so {client} can act on it right away."
+        },
+        {
+          "id": "b",
+          "text": "A detailed explanation of how the mistake happened.",
+          "pts": 2,
+          "why": "Clients care about the fix, not the backstory."
+        },
+        {
+          "id": "c",
+          "text": "Just the new invoice attached, no message.",
+          "pts": 1,
+          "why": "Without a note, {client} has to guess what changed."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "P2",
+  "status": "approved",
+  "skill": "prio",
+  "level": 1,
+  "format": "mc",
+  "title": "Two managers, one afternoon",
+  "channel": "Teams",
+  "from": "manager2",
+  "stakes": "High",
+  "body": "Can you pull the numbers for the {project} by 5? Need them for tomorrow’s review.",
+  "prompt": "{manager} already gave you a different task due at 5. You can’t finish both. What do you do?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Message both: explain the conflict, say which you’d do first and why, and ask them to confirm.",
+      "pts": 10,
+      "why": "{manager} and {manager2} learn about the conflict while there’s still time to plan, and the call isn’t made in secret."
+    },
+    {
+      "id": "b",
+      "text": "Do {manager2}’s task first since it sounds more urgent.",
+      "pts": 4,
+      "why": "You may have guessed right, but {manager} finds out at 5 that their work isn’t done."
+    },
+    {
+      "id": "c",
+      "text": "Work late to finish both without telling anyone.",
+      "pts": 3,
+      "why": "It might work once, but nobody learns you’re overbooked, and quality usually slips."
+    },
+    {
+      "id": "d",
+      "text": "Start whichever one is easier.",
+      "pts": 0,
+      "why": "Easy isn’t the same as important. One of them will be late without warning."
+    }
+  ]
+}
