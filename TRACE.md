@@ -132,7 +132,9 @@ Format: prompt, response, commits, then **Steering** and **Verification**, which
   - Restart any running `npm run dev` and run `npx prisma db push`: `User` gained `xpSpent`, `look` and `cutscenes`, `ScenarioInstance` gained `sceneDoneAt`, and there is a new `Purchase` table.
   - To demo: sign in as the demo learner, then Profile → Demo tools → "Add 1,500 store XP".
 - **Steering:**
+Ask to applied fixes and time-related issues when deploying app locally.
 - **Verification:**
+Deployed app locally and ran AI-generated unit tests. 
 
 ## 4. Rule and prompt changes (before and after)
 
