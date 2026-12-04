@@ -3,8 +3,9 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getContent } from "@/lib/content/load";
-import { ensureDemoLearner, resetDemoLearner } from "@/lib/demo";
+import { demoKeyForEmail, ensureDemoLearner, isDemoKey, resetDemoLearner } from "@/lib/demo";
 import { logEvent } from "@/lib/events";
+import { setupEnabled } from "@/lib/setup-flag";
 import { currentUserId, endSession, startSession, STAGE_PATH } from "@/lib/session";
 import { saveRatings, saveSkills, signIn, signUp } from "@/lib/services/setup";
 import type { SetupStage } from "@/lib/types";
@@ -12,8 +13,10 @@ import type { SetupStage } from "@/lib/types";
 export type FormState = { error?: string; field?: string } | undefined;
 
 const str = (f: FormData, k: string) => (f.get(k) ?? "").toString();
+const RETIRED = { error: "Sign-up is closed for now. Choose a demo learner on the welcome screen." };
 
 export async function signUpAction(_: FormState, f: FormData): Promise<FormState> {
+  if (!setupEnabled()) return RETIRED;
   const r = await signUp({
     firstName: str(f, "firstName"),
     email: str(f, "email"),
@@ -29,6 +32,7 @@ export async function signUpAction(_: FormState, f: FormData): Promise<FormState
 }
 
 export async function signInAction(_: FormState, f: FormData): Promise<FormState> {
+  if (!setupEnabled()) return RETIRED;
   const r = await signIn(str(f, "email"), str(f, "accessCode"));
   if (!r.ok) return { error: r.error, field: r.field };
   await startSession(r.value);
@@ -36,20 +40,23 @@ export async function signInAction(_: FormState, f: FormData): Promise<FormState
   redirect(STAGE_PATH[(u?.setupStage ?? "skills") as SetupStage]);
 }
 
-/** CLAUDE.md §14: skip setup and sign in as the seeded demo learner. */
-export async function demoLearnerAction(): Promise<void> {
-  const id = await ensureDemoLearner(prisma, getContent());
+/** CLAUDE.md §14: sign in as one of the two seeded demo learners (Daniel or Sofia). */
+export async function demoLearnerAction(f: FormData): Promise<void> {
+  const profile = str(f, "profile");
+  if (!isDemoKey(profile)) redirect("/");
+  const id = await ensureDemoLearner(prisma, getContent(), profile);
   await startSession(id);
-  await logEvent({ userId: id, step: "auth", tag: "INPUT", payload: { action: "demo-learner" } });
+  await logEvent({ userId: id, step: "auth", tag: "INPUT", payload: { action: "demo-learner", profile } });
   redirect("/learn");
 }
 
-/** Reset the demo learner to a fresh post-baseline state (demo learner only). */
+/** Reset the signed-in demo learner to its seeded state (demo learners only). */
 export async function resetDemoAction(): Promise<void> {
   const uid = await currentUserId();
   const u = uid ? await prisma.user.findUnique({ where: { id: uid } }) : null;
-  if (!u?.isDemo) redirect("/profile");
-  const id = await resetDemoLearner(prisma, getContent());
+  const key = u?.isDemo ? demoKeyForEmail(u.email) : null;
+  if (!key) redirect("/profile");
+  const id = await resetDemoLearner(prisma, getContent(), key);
   await startSession(id);
   redirect("/learn");
 }
@@ -60,6 +67,7 @@ export async function signOutAction(): Promise<void> {
 }
 
 export async function saveSkillsAction(_: FormState, f: FormData): Promise<FormState> {
+  if (!setupEnabled()) return RETIRED;
   const uid = await currentUserId();
   if (!uid) redirect("/");
   const r = await saveSkills(uid, f.getAll("skills").map(String));
@@ -68,6 +76,7 @@ export async function saveSkillsAction(_: FormState, f: FormData): Promise<FormS
 }
 
 export async function saveRatingsAction(_: FormState, f: FormData): Promise<FormState> {
+  if (!setupEnabled()) return RETIRED;
   const uid = await currentUserId();
   if (!uid) redirect("/");
   const confidence: Record<string, string> = {};

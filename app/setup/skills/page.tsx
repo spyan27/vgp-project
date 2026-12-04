@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { setupEnabled } from "@/lib/setup-flag";
 import { SkillsForm } from "@/components/forms/SkillsForm";
 import { SetupProgress } from "@/components/ui";
 import { requireStage } from "@/lib/session";
@@ -5,6 +7,7 @@ import { requireStage } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export default async function ChooseSkills() {
+  if (!setupEnabled()) redirect("/");
   const u = await requireStage("skills", "rate");
   return (
     <main>

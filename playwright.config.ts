@@ -10,6 +10,7 @@ const env = {
   PILOT_ACCESS_CODE: "e2e-code",
   SESSION_SECRET: "e2e-secret-e2e-secret-e2e-secret-e2e",
   SERVE_DRAFT_CONTENT: "true",
+  SETUP_ENABLED: "true", // the sign-up and setup screens are retired by default; the e2e suite still covers them
   ANTHROPIC_API_KEY: "",
   NEXT_TELEMETRY_DISABLED: "1",
   NEXT_DIST_DIR: ".next-e2e",

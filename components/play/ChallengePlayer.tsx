@@ -231,10 +231,9 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
       {phase === "xp" && result && (
         <XpScreen
           result={result}
-          onContinue={() => {
-            if (result.mastery.status === "unlocked" || (result.mastery.status === "pro-mastered" && result.mastery.first)) setPhase("levelup");
-            else router.push("/learn");
-          }}
+          levelUpNext={result.mastery.status === "unlocked" || (result.mastery.status === "pro-mastered" && result.mastery.first)}
+          onContinue={() => (result.mastery.status === "unlocked" || (result.mastery.status === "pro-mastered" && result.mastery.first) ? setPhase("levelup") : router.push("/learn"))}
+          onNext={() => router.push("/play/new")}
         />
       )}
       {phase === "levelup" && result && <LevelUp result={result} onDone={() => router.push("/learn")} />}
@@ -395,7 +394,7 @@ function ReviewDetails({ review }: { review: ScoredResult["review"] }) {
   );
 }
 
-function XpScreen({ result, onContinue }: { result: ScoredResult; onContinue: () => void }) {
+function XpScreen({ result, levelUpNext, onContinue, onNext }: { result: ScoredResult; levelUpNext: boolean; onContinue: () => void; onNext: () => void }) {
   const total = result.xp.earned + result.xp.bonus;
   return (
     <div className="fixed inset-0 z-30 flex flex-col items-center justify-center bg-bg px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="xp-h">
@@ -413,9 +412,21 @@ function XpScreen({ result, onContinue }: { result: ScoredResult; onContinue: ()
           </div>
         </div>
         <p className="mt-6 text-sm text-muted">{masteryNote(result)}</p>
-        <button type="button" className="btn btn-primary mt-8" onClick={onContinue} autoFocus>
-          Continue
-        </button>
+        {levelUpNext ? (
+          <button type="button" className="btn btn-primary mt-8" onClick={onContinue} autoFocus>
+            Continue
+          </button>
+        ) : (
+          // CLAUDE.md §14: "Next challenge" asks the selection engine for the next unit (R-SEL-01), same as the highlighted path node.
+          <div className="mt-8 grid gap-3">
+            <button type="button" className="btn btn-primary" onClick={onNext} autoFocus>
+              Next challenge
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={onContinue}>
+              Back to the path
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
