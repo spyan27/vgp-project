@@ -12,6 +12,7 @@ const env = {
   SERVE_DRAFT_CONTENT: "true",
   ANTHROPIC_API_KEY: "",
   NEXT_TELEMETRY_DISABLED: "1",
+  NEXT_DIST_DIR: ".next-e2e",
 };
 
 export default defineConfig({
