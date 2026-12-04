@@ -334,7 +334,7 @@ function Mark({ ok }: { ok: boolean }) {
   );
 }
 
-function Choice({ label, c, ok }: { label: string; c: { text: string; pts: number; max: number; why: string }; ok: boolean }) {
+function Choice({ label, c, ok }: { label: string; c: { text: string; pts: number; max: number; why: string; coach?: string }; ok: boolean }) {
   return (
     <div className="rounded-xl bg-bg/70 p-3 text-ink">
       <p className="flex items-center gap-2 text-xs font-extrabold tracking-wide uppercase">
@@ -344,6 +344,12 @@ function Choice({ label, c, ok }: { label: string; c: { text: string; pts: numbe
       </p>
       <p className="mt-1 font-bold">{c.text}</p>
       <p className="mt-1 text-sm leading-relaxed">{c.why}</p>
+      {c.coach && (
+        <p className="mt-2 rounded-lg border-l-4 border-secondary bg-surface px-3 py-2 text-sm leading-relaxed">
+          <strong>For your writing: </strong>
+          {c.coach}
+        </p>
+      )}
     </div>
   );
 }

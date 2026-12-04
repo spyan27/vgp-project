@@ -12,13 +12,15 @@
  */
 import type { PrismaClient } from "@prisma/client";
 import type { Content } from "./content/load";
-import { SKILLS, type Skill, type Template } from "./content/schema";
+import { SKILLS, type Skill, type Template, type WritingStyle } from "./content/schema";
 import { confidenceGap, scoreStandard, startLevelFor } from "./engine/baseline";
 import { scoreResponse, type LearnerResponse } from "./engine/scoring";
 import { allowedValues, neededSlots, slotSignature } from "./engine/slots";
 import { awardXp, localDate } from "./engine/xp";
 import { buildEvent } from "./events";
 import { toJson } from "./json";
+import type { Equipped } from "./engine/store";
+import { FREE_ITEM_IDS } from "./store/catalog";
 import { dailyGoal } from "./types";
 
 export const DEMO_KEYS = ["daniel", "sofia"] as const;
@@ -43,6 +45,10 @@ export interface DemoProfile {
   role: "Intern" | "Co-op" | "Entry-level";
   teamType: "Marketing" | "Finance" | "Operations" | "Tech" | "Other";
   blurb: string;
+  /** Picks the coaching line on keyed options (CLAUDE.md §14): direct = clear but blunt, warm = kind but informal. */
+  writingStyle: WritingStyle;
+  /** What the avatar wears. Items that cost XP are seeded as owned at price 0, so no XP moves. */
+  look: Equipped;
   confidence: Record<Skill, number>;
   attempts: SeedAttempt[];
 }
@@ -70,6 +76,9 @@ export const DEMO_PROFILES: Record<DemoKey, DemoProfile> = {
     role: "Intern",
     teamType: "Marketing",
     blurb: "Clear and concise, but his messages can sound too blunt.",
+    writingStyle: "direct",
+    // Day One takes notes in every meeting; square frames and a clipboard say "means business".
+    look: { avatar: "av-dayone", skin: 3, hat: null, glasses: "gl-square", held: "held-clipboard", backdrop: "bd-office" },
     confidence: { comm: 4, prio: 3, meet: 3, mist: 3 },
     attempts: [
       ...OTHER_SKILLS,
@@ -85,6 +94,9 @@ export const DEMO_PROFILES: Record<DemoKey, DemoProfile> = {
     role: "Entry-level",
     teamType: "Operations",
     blurb: "Warm and empathetic, but her wording can sound too informal.",
+    writingStyle: "warm",
+    // Fresh Start asks good questions early; a flower crown, an iced latte and the corner café say "approachable".
+    look: { avatar: "av-fresh", skin: 2, hat: "hat-flowers", glasses: null, held: "held-coffee", backdrop: "bd-cafe" },
     confidence: { comm: 4, prio: 3, meet: 3, mist: 3 },
     attempts: [
       ...OTHER_SKILLS,
@@ -140,8 +152,13 @@ export async function resetDemoLearner(prisma: PrismaClient, content: Content, k
       pilotStartDate: new Date(now.getTime() - 3 * 86_400_000),
       setupStage: "done",
       isDemo: true,
+      writingStyle: p.writingStyle,
+      look: toJson(p.look),
     },
   });
+  // Equipping needs ownership. Seeded as owned at price 0 (like earned rewards), so XP and the store balance are untouched.
+  for (const itemId of [p.look.avatar, p.look.hat, p.look.glasses, p.look.held, p.look.backdrop])
+    if (itemId && !FREE_ITEM_IDS.includes(itemId)) await prisma.purchase.create({ data: { userId: user.id, itemId, price: 0 } });
 
   // Baseline (R-BASE-01): the key's best answer for every skill, so each skill starts at Applied.
   for (const skill of SKILLS) {
