@@ -15,7 +15,7 @@ export function SignUpForm() {
 
   return (
     <form action={action} className="grid gap-4" noValidate>
-      <input type="hidden" name="timezone" value={tz} />
+      <input type="hidden" name="timezone" value={tz} suppressHydrationWarning />
       <Field label="First name" name="firstName" autoComplete="given-name" describedBy={err("firstName")} />
       <Field label="Work email" name="email" type="email" autoComplete="email" describedBy={err("email")} />
       <Field label="Pilot access code" name="accessCode" autoComplete="off" describedBy={err("accessCode")} hint="It’s in your welcome email." />
@@ -30,6 +30,7 @@ export function SignUpForm() {
         </span>
         <textarea
           name="writingGoals"
+          suppressHydrationWarning
           maxLength={500}
           rows={3}
           className="rounded-[16px] border-2 border-line bg-bg px-3 py-2"
@@ -57,6 +58,7 @@ function Field(p: { label: string; name: string; type?: string; autoComplete?: s
         aria-describedby={p.describedBy}
         className="min-h-12 rounded-[16px] border-2 border-line bg-bg px-3"
         required
+        suppressHydrationWarning
       />
       {p.hint && <span className="text-xs text-muted">{p.hint}</span>}
     </label>
@@ -67,7 +69,7 @@ function Select({ label, name, options }: { label: string; name: string; options
   return (
     <label className="grid gap-1">
       <span className="font-bold">{label}</span>
-      <select name={name} className="min-h-12 rounded-[16px] border-2 border-line bg-bg px-3" defaultValue={options[0]}>
+      <select name={name} suppressHydrationWarning className="min-h-12 rounded-[16px] border-2 border-line bg-bg px-3" defaultValue={options[0]}>
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}

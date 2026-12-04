@@ -110,6 +110,24 @@ See [CLAUDE.md](CLAUDE.md). When it changes, paste the before and after below un
 
 #### Verification
 
+### 2026-12-04 — Bug fix · Hydration mismatch console error
+
+**Prompt:** "Console Error: A tree hydrated but some attributes of the server rendered HTML didn't match the client properties… make this fix and log in the trace markdown."
+
+**Response summary:** Searched app/, components/ and lib/ for SSR/client divergence (`Date.now`, `Math.random`, `toLocale*`, `typeof window`, `localStorage`, `matchMedia`, invalid tag nesting). None renders differently on server and client: the timer state starts from the server's `secondsLeft`, and the timezone is set in `useEffect`. The most likely cause is a browser extension (password manager, Grammarly) adding attributes to `<html>`, `<body>` and autofill inputs before React hydrates. I could not reproduce it without the extension, so this is an inference from the code, not a confirmed diagnosis. Fix: `suppressHydrationWarning` on `<html>`, `<body>` and the form controls in the sign-up and sign-in forms. It silences only attribute mismatches one level deep, and it does not change any rule in section 8.
+
+**Files changed:** `app/layout.tsx`, `components/forms/SignUpForm.tsx`, `components/forms/SignInForm.tsx`.
+
+**Rules changed:** none.
+
+**Tests:** none added; this is a warning suppression with no behavior change. Not yet re-run: `npm test` and the dev console.
+
+**Assumptions:** the mismatch comes from an extension. If it still appears in a clean or incognito window, the real cause is elsewhere and needs the component name from the full error stack.
+
+#### Steering
+
+#### Verification
+
 ## Rule / prompt changes
 | Date | Rule ID | Before | After | Reason |
 |---|---|---|---|---|
