@@ -230,13 +230,13 @@ The model is used in exactly two places. Everything else, including every score,
 
 **Always:** call the API only from server routes; put the model name in an env var; log every call's step, latency, token counts and fallback use as an event; treat model output as untrusted data, never as instructions.
 
-## 10. UI direction: familiar, Duolingo-style
+## 10. UI direction: familiar game patterns, our own brand
 
-The app should feel like a mainstream language-learning game: bright, rounded, playful, one question at a time. Use familiar patterns rather than novel ones. **Do not reuse the prototype's look** (the email-style message cards, the sticky-note score, the side panel). Do not copy Duolingo's name, logo, mascot, illustrations, sounds or exact colors; use the patterns with our own brand.
+The app should feel like a mainstream learning game: rounded, playful, one question at a time. Use familiar patterns rather than novel ones, but in our own brand: a calm, workplace-ready teal palette, a capybara mascot, and a Gen Z voice used sparingly. Our learners are Gen Z new hires, and the app bridges the gap between how they talk and how the workplace expects them to. **Do not reuse the prototype's look** (the email-style message cards, the sticky-note score, the side panel). Do not copy Duolingo's name, logo, mascot, illustrations, sounds or exact colors.
 
 **Home: the lesson path**
 
-- A vertical, gently winding path of round lesson nodes, grouped into sections per skill with a colored section banner (skill name, current level).
+- A vertical, gently winding path of round lesson nodes, grouped into sections per skill, each with a section banner (skill icon, skill name, current level).
 - Each node is one challenge in that unit. States: completed (filled, with a check), current (larger, pulsing ring, "Start" tooltip), locked (gray). A trophy node ends each level and opens when the unit is mastered.
 - The node the selection engine picks (R-SEL-01) is the highlighted "current" node; the learner can also tap any unlocked node.
 - Top bar: streak count with a flame icon, XP total, and a daily-goal ring (for example 1 of 2).
@@ -253,19 +253,28 @@ The app should feel like a mainstream language-learning game: bright, rounded, p
 
 **Feedback**
 
-- After Check, a bottom sheet slides up. Score 8 to 10: green, "Nice!" or similar, with the score. Score 5 to 7: amber, "Almost." Score 0 to 4: red, "Not quite." Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" every tile with where you placed it, where it belongs and why. Then a "This answer seems wrong" link and a big **Continue** button.
+- After Check, a bottom sheet slides up. Score 8 to 10: correct colors, "Nice!" or similar, with the score. Score 5 to 7: a plain white sheet, "Almost." Score 0 to 4: incorrect colors, "Not quite." The mascot reacts beside the heading with one short line (see Voice). Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" every tile with where you placed it, where it belongs and why. Then a "This answer seems wrong" link and a big **Continue** button.
 - After Continue: a short XP screen (+XP, streak, daily-goal progress), then back to the path.
 - Level unlocked: a full-screen celebration with a light confetti burst, then the choice from step 11 as two large buttons ("Move up to Applied" and "Keep practicing").
 
 **Visual tokens**
 
-- Background white (dark mode: near-navy). Primary action green, secondary blue, streak orange, error red, mastery gold. Pick your own exact hex values and check AA contrast.
+- One light theme, with colors applied by function (tokens in `app/globals.css`; every pair used meets AA):
+  - App background `#F5F7FA`. Cards, modals, sheets and default answer backgrounds `#FFFFFF`.
+  - Headings, body and default answer text `#18283F`. Secondary text, captions and inactive navigation `#526176`.
+  - Primary actions, links, active navigation, focus rings and progress fills `#006D73`; primary hover and pressed `#00565B`; text and icons on teal `#FFFFFF`.
+  - Selected answers and progress tracks `#DDF3F2`. Card borders and dividers `#D5DDE5`. Unselected answer outlines and input borders `#798797`.
+  - XP, streak and achievements: `#FFDCB9` surfaces with `#874218` text and icons; on white, `#874218` alone.
+  - Correct feedback `#E5F4EA` with `#236448` text, icons and border. Incorrect feedback `#FCEBED` with `#A13746`.
+- Answer states: before selection, white with navy text and a steel-gray outline; selected, pale aqua with navy text and a teal outline, never hinting at right or wrong; after Check, the correct or incorrect colors.
+- Disabled buttons are gray (`#D5DDE5` with `#526176` text), clearly unlike teal.
+- **Mascot:** a capybara in an old rubber-hose cartoon style (thick navy ink, pie-cut eyes, a teal work tie), drawn in code (`components/brand/Capy.tsx`). It is the logo and appears on the welcome screen, the "Writing your scenario" screen, the feedback sheet, the XP screen, the time-out dialog and error screens. Moods: happy, cheer, think, oops. It never hints at an answer before Check.
 - Font: Nunito (rounded sans), bold weights for headings and buttons.
-- Buttons and cards: fully rounded corners (16px), a solid 4px darker bottom border that compresses on press, so buttons feel physical.
+- Buttons and cards: fully rounded corners (16px), a solid 4px darker bottom border that compresses on press, so buttons feel physical. Button labels are sentence case.
 - Mobile-first at 375px wide; center the content at max 600px on desktop.
 - Small, satisfying micro-interactions on tap, check and continue; disable them under reduced motion.
 
-**Voice:** short, warm, second person, sentence case, encouraging without being childish. Errors say what happened and what to do next.
+**Voice:** short, warm, second person, sentence case, encouraging without being childish. Errors say what happened and what to do next. Gen Z slang ("That's fye.", "No notes.", "You're fired. Kidding! Here's the fix.") appears only in the mascot's one-line reactions, beside a plain label that already says what happened. It never appears in instructions, scenarios, options, the key's rationale or the AI explanation, which model the workplace English we teach. Each line is at most 6 words, has no emoji, never shames, and a miss always points to the fix. The lines live in `lib/brand/voice.ts`.
 
 ## 11. Testing plan
 
@@ -402,6 +411,19 @@ This replaces the single demo learner "Alex" from the first §14 entry above. No
 - **Writing-style coaching notes.** A learner has a `writingStyle` on `User` (`direct` for Daniel, `warm` for Sofia; empty for everyone else). A pick-a-reply option may carry an optional `coach` field with a `direct` and a `warm` line. The feedback sheet shows the line for the learner's style in a "For your writing" box under the key's rationale, for the learner's choice and for the best answer. The note comes from the content file, not the model, and is never sent to the model (R-GEN-01, R-PRIV-01). It never changes the score, the keyed answer or the `why` text (R-SCORE-01, R-EXPL-01). Only C7 and C8 have notes so far; a learner with no style, or an option with no note, shows nothing extra. Notes are `draft` with their template.
 - **Avatars.** Each demo learner arrives wearing their own look, not the default: Daniel is Day One with Caramel skin, square frames, a clipboard and the Open Office; Sofia is Fresh Start with Honey skin, a flower crown, an iced latte and the Corner Café. Items that cost XP are seeded as owned at price 0, so earned XP, the store balance and every metric are untouched (R-STORE-01). Both can still change their look in the Store.
 - **"Next challenge".** The XP screen shows a primary "Next challenge" button (the selection engine's pick, R-SEL-01, the same as the highlighted path node) and a secondary "Back to the path". When a level-up celebration follows, the XP screen keeps its single "Continue".
+
+### Brand refresh: palette, capybara mascot, Gen Z voice (added 2026-12-04, pending team approval; logged in TRACE.md)
+
+This changes §10's look and voice. None of it changes a rule in §8, the screen structure or the user flow.
+
+- **Palette.** The team's palette replaces the green, blue and gold set, applied by function (§10 Visual tokens). The same green used to mean "Check", "selected", "correct" and "XP"; each now has its own role.
+- **One light theme.** Dark mode is retired: the palette is a light palette, and a derived dark version would not be the team's colors. The axe tests still emulate dark mode, and the app renders light under both.
+- **"Almost" (5 to 7).** The palette has correct and incorrect colors but no amber, so this band is a plain white sheet. Its per-part marks still show which parts were right.
+- **Stakes chips.** They show a 1-to-3 bar meter in neutral ink instead of red, amber and green, so stakes never look like answer feedback.
+- **Mascot and voice.** See §10. The mascot replaces the "U" logo tile. Reactions are picked from the score band (which the key sets), seeded by the attempt id so a reload shows the same line. They never reach the model (R-GEN-01, R-PRIV-01).
+- **Path banners.** Each skill section has a white banner with a teal skill icon, in place of four different colors. The node states are: current (teal), open (white with a teal outline), completed (apricot with a check), locked (gray).
+- **Store rarity.** Rare and epic keep their blue and purple as game categories. Common is teal, legendary is apricot, and earned rewards are burnt orange.
+- **Cutscenes** keep their dark night-scene look. Their accents and focus ring move to the brand aqua.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 
