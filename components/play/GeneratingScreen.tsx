@@ -45,7 +45,7 @@ export function GeneratingScreen({ skill, level }: { skill: string | null; level
   if (failed)
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center text-center">
-        <Capy mood="oops" size={88} />
+        <Capy mood="oops" size={124} />
         <h1 className="mt-4 text-2xl font-extrabold">We couldn’t start that challenge</h1>
         <p className="mt-2 text-muted">Check your connection, then try again.</p>
         <div className="mt-6 grid w-full max-w-sm gap-3">
@@ -59,7 +59,7 @@ export function GeneratingScreen({ skill, level }: { skill: string | null; level
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center text-center" aria-busy="true">
-      <Capy mood="think" size={96} className="capy-think" />
+      <Capy mood="think" size={132} className="capy-think" />
       <div className="gen-dots mt-4 flex gap-2" aria-hidden="true">
         <i />
         <i />

@@ -19,7 +19,7 @@ export default async function Welcome() {
         <Logo size={40} nameClass="text-xl" />
         <div className="mt-10 flex items-end gap-4">
           <h1 className="grow text-4xl leading-tight font-extrabold">Learn the rules nobody writes down.</h1>
-          <Capy mood="happy" size={96} className="capy-bob shrink-0" />
+          <Capy mood="happy" size={132} className="capy-bob shrink-0" />
         </div>
         <p className="mt-4 text-lg text-muted">
           Two-minute challenges built on real workplace moments: picking the right channel, juggling deadlines, speaking up in meetings, and owning mistakes.

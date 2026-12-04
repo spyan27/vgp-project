@@ -117,7 +117,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
         )}
         {path.pick && (
           <div className="card mt-4 flex items-center justify-between gap-3">
-            <Capy size={44} className="shrink-0" />
+            <Capy size={60} className="shrink-0" />
             <div className="min-w-0 grow">
               <p className="eyebrow">Next up · your lowest score right now</p>
               <p className="text-lg font-extrabold">

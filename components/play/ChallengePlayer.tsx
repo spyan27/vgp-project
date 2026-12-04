@@ -135,7 +135,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   if (view.scored && !result) {
     return (
       <main className="flex flex-col items-center py-16 text-center">
-        <Capy mood="happy" size={80} />
+        <Capy mood="happy" size={112} />
         <h1 className="mt-4 text-2xl font-extrabold">You’ve already answered this one.</h1>
         <p className="mt-2 text-muted">Start a new challenge from your path.</p>
         <div className="mt-6">
@@ -219,7 +219,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/50 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="to-h">
           <div className="w-full max-w-[600px] rounded-t-[24px] bg-card p-6 sm:rounded-[24px]">
             <div className="flex items-center gap-3">
-              <Capy mood="oops" size={52} className="shrink-0" />
+              <Capy mood="oops" size={72} className="shrink-0" />
               <h2 id="to-h" className="text-2xl font-extrabold">Time’s up</h2>
             </div>
             <p className="mt-2 text-muted">This one wasn’t scored and won’t count. Take another run at the same situation.</p>
@@ -272,7 +272,7 @@ function FeedbackSheet({ result, byClaude, onContinue }: { result: ScoredResult;
     <div className="fixed inset-x-0 bottom-0 z-20 flex justify-center" role="dialog" aria-modal="false" aria-labelledby="fb-h">
       <section className={`sheet-in max-h-[85dvh] w-full max-w-[600px] overflow-y-auto rounded-t-[24px] p-5 pb-6 shadow-2xl ${b.cls}`}>
         <div className="flex items-center gap-3">
-          <Capy mood={b.mood} size={52} className="capy-bob shrink-0" />
+          <Capy mood={b.mood} size={72} className="capy-bob shrink-0" />
           <div className="min-w-0 grow">
             <h2 id="fb-h" ref={ref} tabIndex={-1} className="text-2xl font-extrabold outline-none">
               {head}
@@ -420,7 +420,7 @@ function XpScreen({ result, levelUpNext, onContinue, onNext }: { result: ScoredR
   return (
     <div className="fixed inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto bg-page px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="xp-h">
       <div className="pop-in w-full max-w-[600px]">
-        <Capy mood="cheer" size={84} className="capy-bob mx-auto" />
+        <Capy mood="cheer" size={120} className="capy-bob mx-auto" />
         {/* Standalone reward text on the page: burnt orange (CLAUDE.md §10). */}
         <p className="mt-2 text-6xl font-extrabold text-reward-ink" id="xp-h">+{total} XP</p>
         <p className="mt-1 text-sm font-extrabold text-muted">{pick(XP_LINES, result.attemptId)}</p>
