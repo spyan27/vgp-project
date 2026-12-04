@@ -33,7 +33,7 @@ test("R-STORE-01 R-XP-01: buy and wear an avatar in the XP store; earned XP and 
   await prisma.$disconnect();
 });
 
-test("cutscene: plays before a high-stakes challenge, can be skipped, and the timer starts at 2:00 on Start", async ({ page }) => {
+test("cutscene: plays before a high-stakes challenge, can be skipped, the timer starts at 2:00 on Start, and a reload neither replays it nor resets the timer", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
   await page.waitForURL(/\/learn/);
@@ -48,6 +48,12 @@ test("cutscene: plays before a high-stakes challenge, can be skipped, and the ti
   const ev = await prisma.event.findFirst({ where: { step: "s5", payload: { contains: "timerStarted" } }, orderBy: { createdAt: "desc" } });
   expect(ev?.ruleId).toBe("R-RESP-01");
   await prisma.$disconnect();
+  // R-RESP-01: a reload goes straight back to the question, with no scene and no fresh 2:00.
+  await page.waitForTimeout(2500);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("timer")).not.toHaveText("2:00");
 });
 
 test("R-A11Y-01: WCAG 2.2 AA scan of the store, a purchase dialog and a cutscene (light and dark)", async ({ page }) => {

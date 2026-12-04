@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { EQUIP_SLOTS, type EquipSlot } from "@/lib/engine/store";
+import { getScenarioView } from "@/lib/services/game";
 import { beginAfterScene } from "@/lib/services/scenes";
 import { buyItem, equipItem, grantDemoStoreXp, setCutscenes, setSkinTone, type BuyResult } from "@/lib/services/store";
 import { currentUserId } from "@/lib/session";
@@ -38,9 +39,15 @@ export async function cutscenesAction(f: FormData): Promise<void> {
   revalidatePath("/profile");
 }
 
-/** Start the challenge timer once the cutscene ends (R-RESP-01). */
-export async function beginAfterSceneAction(scenarioId: string, skipped: boolean) {
-  return beginAfterScene(await uid(), String(scenarioId), Boolean(skipped));
+/**
+ * Start the challenge timer once the cutscene ends (R-RESP-01). Returns the
+ * server's time left, so the player never shows more time than the server allows.
+ */
+export async function beginAfterSceneAction(scenarioId: string, skipped: boolean): Promise<{ ok: boolean; secondsLeft: number | null }> {
+  const id = await uid();
+  const ok = await beginAfterScene(id, String(scenarioId), Boolean(skipped));
+  const view = await getScenarioView(id, String(scenarioId));
+  return { ok, secondsLeft: view ? view.secondsLeft : null };
 }
 
 /** Demo tools: spendable XP for showing the store live. Earned XP is untouched (R-XP-01). */

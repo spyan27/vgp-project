@@ -36,7 +36,9 @@ export async function planCutscene(userId: string, scenarioId: string, view: { s
     prisma.scenarioInstance.findFirst({ where: { id: scenarioId, userId } }),
   ]);
   if (!user?.cutscenes || !si || view.scored) return null;
-  // Only on a fresh scenario: a reload mid-challenge goes straight back to the question.
+  // Once per scenario: not again on a reload or a retry after the learner has tapped Start.
+  if (si.sceneDoneAt) return null;
+  // Only on a fresh scenario: a reload mid-challenge, or turning scenes on mid-challenge, goes straight back to the question.
   if (view.secondsLeft < view.timeLimit - 20) return null;
   const t = getContent().templates.find((x) => x.id === si.templateId);
   if (!t || !wantsCutscene(t)) return null;
@@ -45,11 +47,21 @@ export async function planCutscene(userId: string, scenarioId: string, view: { s
   return { kind: sceneKindFor(t.channel), others: [...new Set(others)].slice(0, 3) };
 }
 
-/** Start the 120 s timer when the scene ends (R-RESP-01). Same effect as a retry's fresh timer; refused once scored. */
+/**
+ * Start the 120 s timer when the scene ends (R-RESP-01). Works once per
+ * scenario, and never once it's scored, so replaying the scene can't buy more
+ * time. The check and the update are one statement, so two taps can't both win.
+ */
 export async function beginAfterScene(userId: string, scenarioId: string, skipped: boolean, now = new Date()): Promise<boolean> {
-  const si = await prisma.scenarioInstance.findFirst({ where: { id: scenarioId, userId }, include: { attempts: true } });
-  if (!si || si.attempts.length) return false;
-  await prisma.scenarioInstance.update({ where: { id: si.id }, data: { servedAt: now } });
+  const r = await prisma.scenarioInstance.updateMany({
+    where: { id: scenarioId, userId, sceneDoneAt: null, attempts: { none: {} } },
+    data: { servedAt: now, sceneDoneAt: now },
+  });
+  if (r.count === 0) {
+    await logEvent({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, timerStarted: false, after: "cutscene", reason: "already started or scored" } });
+    return false;
+  }
+  const si = await prisma.scenarioInstance.findUniqueOrThrow({ where: { id: scenarioId }, select: { templateId: true } });
   await logEvent({ userId, step: "scene", tag: "OUTPUT", payload: { scenarioId, templateId: si.templateId, skipped } });
   await logEvent({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, timerStarted: true, after: "cutscene", limitSeconds: TIME_LIMIT_SECONDS } });
   return true;

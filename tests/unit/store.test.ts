@@ -13,7 +13,7 @@ import {
   spendable,
 } from "@/lib/engine/store";
 import { submitAttempt } from "@/lib/services/attempt";
-import { startChallenge } from "@/lib/services/game";
+import { getScenarioView, retryScenario, startChallenge } from "@/lib/services/game";
 import { beginAfterScene, planCutscene, sceneKindFor, wantsCutscene } from "@/lib/services/scenes";
 import { buyItem, equipItem, getStore, grantDemoStoreXp, grantRewards, learnerLook, setCutscenes, setSkinTone } from "@/lib/services/store";
 import { CATALOG, FREE_ITEM_IDS, itemById } from "@/lib/store/catalog";
@@ -215,6 +215,40 @@ describe("cutscenes", () => {
     const s = await startChallenge(id, undefined, deps());
     if (!s.ok) throw new Error(s.error);
     await submitAttempt(id, s.scenarioId, responseFor(await templateOf(s.scenarioId)), deps());
+    expect(await beginAfterScene(id, s.scenarioId, true)).toBe(false);
+  });
+
+  it("R-RESP-01: the timer restarts only once, so replaying the scene can't buy more time", async () => {
+    const id = await readyLearner(["comm"]);
+    await prisma.skillState.updateMany({ where: { userId: id }, data: { unlockedLevel: 2 } });
+    const s = await startChallenge(id, { skill: "comm", level: 2 }, deps());
+    if (!s.ok) throw new Error(s.error);
+    const first = new Date(Date.now() - 100_000);
+    expect(await beginAfterScene(id, s.scenarioId, false, first)).toBe(true);
+    // A second Start (from a reload, a replay or a crafted request) is refused and leaves the timer alone.
+    expect(await beginAfterScene(id, s.scenarioId, false, new Date())).toBe(false);
+    const si = await prisma.scenarioInstance.findUniqueOrThrow({ where: { id: s.scenarioId } });
+    expect(si.servedAt.getTime()).toBe(first.getTime());
+    expect((await getScenarioView(id, s.scenarioId))!.secondsLeft).toBeLessThanOrEqual(20);
+    const ev = await eventsFor(id);
+    expect(ev.some((e) => e.step === "s5" && e.ruleId === "R-RESP-01" && JSON.parse(e.payload).timerStarted === false)).toBe(true);
+  });
+
+  it("R-RESP-01: the scene plays once per scenario, not again on a reload or a timeout retry", async () => {
+    const id = await readyLearner(["comm"]);
+    await prisma.skillState.updateMany({ where: { userId: id }, data: { unlockedLevel: 2, currentLevel: 2 } });
+    const s = await startChallenge(id, { skill: "comm", level: 2 }, deps());
+    if (!s.ok) throw new Error(s.error);
+    const fresh = { secondsLeft: 120, timeLimit: 120, scored: false };
+    expect(await planCutscene(id, s.scenarioId, fresh)).not.toBeNull();
+    expect(await beginAfterScene(id, s.scenarioId, true)).toBe(true);
+    // Reload right after Start: the view looks fresh, but the scene is done.
+    expect(await planCutscene(id, s.scenarioId, fresh)).toBeNull();
+    // Timeout, then retry: the retry gives a fresh 120 s, with no scene in front of it.
+    expect(await retryScenario(id, s.scenarioId)).toBe(true);
+    const view = (await getScenarioView(id, s.scenarioId))!;
+    expect(view.secondsLeft).toBe(120);
+    expect(await planCutscene(id, s.scenarioId, view)).toBeNull();
     expect(await beginAfterScene(id, s.scenarioId, true)).toBe(false);
   });
 

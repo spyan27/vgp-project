@@ -20,8 +20,9 @@ export function CutsceneGate({ view, plan, me, firstName }: { view: ScenarioView
 
   const onStart = (skipped: boolean) =>
     start(async () => {
-      await beginAfterSceneAction(view.scenarioId, skipped);
-      setReady({ ...view, secondsLeft: view.timeLimit });
+      const r = await beginAfterSceneAction(view.scenarioId, skipped);
+      // Trust the server's clock: if the timer had already started, keep its time left.
+      setReady({ ...view, secondsLeft: r.secondsLeft ?? view.secondsLeft });
       setPlaying(false);
     });
 
