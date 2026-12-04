@@ -41,7 +41,7 @@ One row per unit of work. "Prompt" is what the team asked; where the earlier tra
 | Fix | `6e0649b` | Hydration warning suppression | See Session 5 |
 | Acceptance run | `e56b5ed` | 10 team acceptance cases, trace restructure | See Session 6 |
 | 12 Team feedback | `b968194`, `7caa578`, `7ba31e2`, `0e5ac3d`, `88a8e71` | "Writing your scenario" screen, mastery variety (R-MAST-01), shuffled options, structured feedback with per-tile reasons, "Let Claude play" flag | Kunj's feedback of 12/1 and 12/14 (Session 7) |
-| 13 XP store, sprites, cutscenes | `02e39a6`, `cad32cc`, `bc24528`, `5326cc9`, `5000108`, `23b19fb`, `d55a9ee`, `5691243`, `DOCS_HASH`; branch `build/xp-store`, not yet merged | Hand-drawn pixel sprite engine and scenario cast; Store tab with avatars, hats, glasses, held items, backdrops and earned rewards; cutscenes before high-stakes, branching and meeting challenges, with the timer starting on Start; dev watcher fix | "We want to spice up the app, and add an XP store…" (Session 8) |
+| 13 XP store, sprites, cutscenes | `02e39a6`, `cad32cc`, `bc24528`, `5326cc9`, `5000108`, `23b19fb`, `d55a9ee`, `5691243`, `80bc19a`; branch `build/xp-store`, not yet merged | Hand-drawn pixel sprite engine and scenario cast; Store tab with avatars, hats, glasses, held items, backdrops and earned rewards; cutscenes before high-stakes, branching and meeting challenges, with the timer starting on Start; dev watcher fix | "We want to spice up the app, and add an XP store…" (Session 8) |
 
 ## 3. Session entries
 
@@ -125,7 +125,7 @@ Format: prompt, response, commits, then **Steering** and **Verification**, which
   - Found and fixed a timer loophole: a reload replayed the cutscene, and each Start reset the timer (see §5).
   - Moved the branch from a separate worktree into the main folder, so it can be published from there.
   - Updated CLAUDE.md §10 (Store tab) and §14 (new "XP store, avatars and cutscenes" section).
-- **Commits:** `02e39a6` (sprites), `cad32cc` (store), `bc24528` (cutscenes and sprites in scenarios), `5326cc9` (dev watcher), `5000108` (tests), `23b19fb` (CLAUDE.md §10 and §14), `d55a9ee` (cutscene timer fix and its tests), `5691243` (§14 wording for the fix), `DOCS_HASH` (this file). 37 files changed before this entry; see `git show --stat` for each.
+- **Commits:** `02e39a6` (sprites), `cad32cc` (store), `bc24528` (cutscenes and sprites in scenarios), `5326cc9` (dev watcher), `5000108` (tests), `23b19fb` (CLAUDE.md §10 and §14), `d55a9ee` (cutscene timer fix and its tests), `5691243` (§14 wording for the fix), `80bc19a` (this file). 37 files changed before this entry; see `git show --stat` for each.
 - **Open for the team:**
   - Approve, reword or reject proposed rule R-STORE-01 (CLAUDE.md §14). If approved, add it to §8.
   - Review the prices, the 3 reward conditions and the cutscene trigger (high stakes, branching or a Meeting channel).
