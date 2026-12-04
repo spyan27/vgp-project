@@ -268,7 +268,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
   - Correct feedback `#E5F4EA` with `#236448` text, icons and border. Incorrect feedback `#FCEBED` with `#A13746`.
 - Answer states: before selection, white with navy text and a steel-gray outline; selected, pale aqua with navy text and a teal outline, never hinting at right or wrong; after Check, the correct or incorrect colors.
 - Disabled buttons are gray (`#D5DDE5` with `#526176` text), clearly unlike teal.
-- **Mascot:** a capybara in an old rubber-hose cartoon style (thick navy ink, pie-cut eyes, a teal work tie), drawn in code (`components/brand/Capy.tsx`). It is the logo and appears on the welcome screen, the "Writing your scenario" screen, the feedback sheet, the XP screen, the time-out dialog and error screens. Moods: happy, cheer, think, oops. It never hints at an answer before Check.
+- **Mascot:** a capybara sitting in its loaf pose in a teal work tie, hand-drawn as pixel art in the same style and on the same sprite engine as the store avatars (`lib/sprites/capy.ts`, rendered by `components/brand/Capy.tsx`). It is the logo and appears on the welcome screen, the "Writing your scenario" screen, the feedback sheet, the XP screen, the time-out dialog and error screens. Moods: happy, cheer, think, oops. It never hints at an answer before Check.
 - Font: Nunito (rounded sans), bold weights for headings and buttons.
 - Buttons and cards: fully rounded corners (16px), a solid 4px darker bottom border that compresses on press, so buttons feel physical. Button labels are sentence case.
 - Mobile-first at 375px wide; center the content at max 600px on desktop.
