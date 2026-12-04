@@ -44,6 +44,7 @@ One row per unit of work. "Prompt" is what the team asked; where the earlier tra
 | 13 XP store, sprites, cutscenes | `02e39a6`, `cad32cc`, `bc24528`, `5326cc9`, `5000108`, `23b19fb`, `d55a9ee`, `5691243`, `80bc19a`; branch `build/xp-store`, not yet merged | Hand-drawn pixel sprite engine and scenario cast; Store tab with avatars, hats, glasses, held items, backdrops and earned rewards; cutscenes before high-stakes, branching and meeting challenges, with the timer starting on Start; dev watcher fix | "We want to spice up the app, and add an XP store…" (Session 8) |
 | 14 Two demo learners | `136c298`, `8a7b7d7`, `2dd1c01`, `2a2b952`, `5759f93`; branch `build/two-demo-learners`, not yet merged | Daniel and Sofia seeded learners replace Alex; sign-up and setup retired behind `SETUP_ENABLED`; Tone (C7) and Professional Language (C8) draft templates; "Next challenge" button; TC-DAN/SOF and RT-DAN/SOF tests | "make a plan for how to best implement this. I have another batch of test cases… two user profiles… create two demo users that can be assumed and retire the account setup logic for now" (Session 9) |
 | 15 Brand refresh | `f11d3c6`, `c2b4efc`, `ea32f9c`, `c90fd3c`; branch `build/module-15-brand`, not yet merged | Team palette applied by function, one light theme, capybara mascot (logo and four moods), Gen Z reaction lines, white path banners with skill icons, neutral stakes meter, shared answer and feedback states | "now work on ehancing the UI of the app to make it more unified and fit the brand message of our app…" with the palette spec (Session 10) |
+| 15 Loaf mascot | `6836688`, `1f8f1e9`, `8de5830`; branch `build/module-15-brand`, not yet merged | The mascot redrawn as pixel art in the store avatars' style: a capybara in its loaf pose with the teal tie, four moods, on the sprite engine (`lib/sprites/capy.ts`) | "for the capybara logo can you follow the same illustration style as the store avatars, hand draw 3 options to pick from", then "for now just apply the loaf capy change" (Session 11) |
 
 ## 3. Session entries
 
@@ -184,6 +185,25 @@ Signing in using both apps and comparing experiences.
 - **Steering:**
 - **Verification:**
 
+### Session 11 · 2026-12-04 · Module 15 follow-up: pixel-art loaf mascot
+- **Prompt 1:** "for the capybara logo can you follow the same illustration style as the store avatars, hand draw 3 options to pick from"
+- **Response:** Drew three pixel capybaras on the sprite engine (one character per pixel, K outline, lowercase shade), each in the four moods: A "Desk buddy" (front-facing head and tie), B "Note taker" (side profile with a pencil behind the ear), C "Loaf" (the whole capybara in its loaf pose, with a tie). The first front-facing draft read as a bear, so its face was lengthened (eyes high, long bridge, nose low) after a screenshot check. The three were shared as a private comparison canvas (moods, app sizes, wordmark on light and navy, beside a store avatar). No repo change.
+- **Prompt 2:** "I like the the loaf style, but what to riff the app name off of "re:[subject]" on email. can you provide me app names that will reasonate with gen z users?"
+- **Response:** A ranked list of "re:" names (top picks re:cap, re:quest, re:spawn, re:al), names to avoid (re:work is Google's, re:act clashes with React), and notes on search, trademarks and pronunciation. Availability was not checked. No repo change; the rename is waiting on the team.
+- **Prompt 3:** "i will await my teammates decision on the app name, for now just apply the loaf capy change"
+- **Response:**
+  - `lib/sprites/capy.ts`: the loaf as pure pixel art (body, tie and four mood faces as parts), 28 × 19.
+  - `components/brand/Capy.tsx`: renders it as crisp SVG. `Capy`, `Logo` and `CapySays` keep their props, so screens only change the size they pass. The loaf is wider and shorter than the old head, so call sites grew by about 1.4× (for example 96 to 132 px on the welcome screen), and the wordmark sizes the loaf to the old head's height.
+  - The wordmark now keeps the tie (the old head dropped it), since the tie is the loaf's brand color.
+  - Checked by screenshots at 375 px and 1280 px: welcome, path, "Writing your scenario" (think), feedback sheet (oops), XP screen. Daniel was reset after the walkthrough.
+  - Updated CLAUDE.md §10's mascot line.
+- **Commits:** `6836688` (mascot), `1f8f1e9` (tests and Vitest JSX runtime), `8de5830` (CLAUDE.md), and this file.
+- **Open for the team:**
+  - The app name ("re:" ideas from Prompt 2). Renaming changes CLAUDE.md §2 and the wordmark text.
+  - TC-SOF-01 is flaky (see §5). It isn't caused by this change.
+- **Steering:**
+- **Verification:**
+
 ## 4. Rule and prompt changes (before and after)
 
 | Date | Rule | Before | After | Reason | Commit |
@@ -210,6 +230,7 @@ Signing in using both apps and comparing experiences.
 | 2026-12-04 | Spec §10 buttons | "Buttons and cards: fully rounded corners (16px), a solid 4px darker bottom border that compresses on press, so buttons feel physical." | Same, plus "Button labels are sentence case." | §10 Voice already asked for sentence case; buttons were all caps | `c90fd3c` |
 | 2026-12-04 | Spec §10 voice | "**Voice:** short, warm, second person, sentence case, encouraging without being childish. Errors say what happened and what to do next." | Same, plus: Gen Z slang only in the mascot's one-line reactions beside a plain label; never in instructions, scenarios, options, the key's rationale or the AI explanation; at most 6 words, no emoji, never shames, a miss points to the fix; lines in `lib/brand/voice.ts` | Session 10: "fun saying… but not too much" | `c90fd3c` |
 | 2026-12-04 | Spec §14 | none | New entry "Brand refresh: palette, capybara mascot, Gen Z voice" | Spec must describe what the app does (course rule). No §8 rule changed | `c90fd3c` |
+| 2026-12-04 | Spec §10 mascot | "- **Mascot:** a capybara in an old rubber-hose cartoon style (thick navy ink, pie-cut eyes, a teal work tie), drawn in code (`components/brand/Capy.tsx`)." | "- **Mascot:** a capybara sitting in its loaf pose in a teal work tie, hand-drawn as pixel art in the same style and on the same sprite engine as the store avatars (`lib/sprites/capy.ts`, rendered by `components/brand/Capy.tsx`)." (the rest of the bullet is unchanged) | Session 11: team picked the loaf of three pixel options. No §8 rule changed | `8de5830` |
 
 **Old rules, copied in full** (the whole old file is in `reference/CLAUDE-v1.md`), with the new rule that replaced each:
 
@@ -228,7 +249,7 @@ Signing in using both apps and comparing experiences.
 
 ## 5. Test log
 
-Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Session 10, 2026-12-04, at `c2b4efc` plus the voice test `ea32f9c`): **171 of 171 unit tests pass**, `tsc --noEmit` is clean, and **15 of 15 Playwright tests pass**, including every axe WCAG 2.2 AA scan on the new palette. Before that (Session 9 follow-up, 2026-12-04): **165 of 165 unit tests pass** and **15 of 15 Playwright tests pass** (the axe scan of the feedback sheet was added). Before that (Session 9, 2026-12-04): **159 of 159 unit tests pass** and `tsc --noEmit` is clean, run at `2a2b952`. **14 of 14 Playwright tests pass** (the 12 earlier ones, updated for the two demo learners, plus 2 new). Session 8: **144 of 144 unit tests pass** (113 before this session) and `tsc --noEmit` is clean, run at `d55a9ee`. **12 of 12 Playwright tests pass** (9 before), run on the same code before the reload check was added to the cutscene test; after it was added, the 3 store tests were re-run and pass. Earlier: 113 of 113 unit and 9 of 9 Playwright at `0e5ac3d` (Session 7); 87 of 87 unit tests, then 10 of 10 acceptance cases ([TEST-RESULTS.md](TEST-RESULTS.md)).
+Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Session 11, 2026-12-04, at `1f8f1e9`): **177 of 177 unit tests pass**, `tsc --noEmit` is clean, and **14 of 15 Playwright tests pass**, including every axe scan. The failure is TC-SOF-01, which is flaky: re-run alone 4 times, it passed 3 and failed 1 (see "What broke"). Before that (Session 10, 2026-12-04, at `c2b4efc` plus the voice test `ea32f9c`): **171 of 171 unit tests pass**, `tsc --noEmit` is clean, and **15 of 15 Playwright tests pass**, including every axe WCAG 2.2 AA scan on the new palette. Before that (Session 9 follow-up, 2026-12-04): **165 of 165 unit tests pass** and **15 of 15 Playwright tests pass** (the axe scan of the feedback sheet was added). Before that (Session 9, 2026-12-04): **159 of 159 unit tests pass** and `tsc --noEmit` is clean, run at `2a2b952`. **14 of 14 Playwright tests pass** (the 12 earlier ones, updated for the two demo learners, plus 2 new). Session 8: **144 of 144 unit tests pass** (113 before this session) and `tsc --noEmit` is clean, run at `d55a9ee`. **12 of 12 Playwright tests pass** (9 before), run on the same code before the reload check was added to the cutscene test; after it was added, the 3 store tests were re-run and pass. Earlier: 113 of 113 unit and 9 of 9 Playwright at `0e5ac3d` (Session 7); 87 of 87 unit tests, then 10 of 10 acceptance cases ([TEST-RESULTS.md](TEST-RESULTS.md)).
 
 | Test ID | Rule | Result | Added in | Notes |
 |---|---|---|---|---|
@@ -259,6 +280,7 @@ Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Se
 | Cutscenes: the timer restarts only once; the scene doesn't replay after a reload or a timeout retry | R-RESP-01 | Pass | `d55a9ee` | `store.test.ts`, 2 tests |
 | Playwright: buy and wear an avatar; cutscene skip, timer at 2:00 on Start, and a reload that neither replays the scene nor resets the timer; axe scan of store, dialog and cutscene (light and dark) | R-STORE-01, R-XP-01, R-RESP-01, R-A11Y-01 | Pass | `5000108`; reload check `d55a9ee` | `store.spec.ts`, 3 tests. The other 9 e2e tests now pass a cutscene first when one plays |
 | Brand voice: every band has lines; at most 6 words, no emoji, no shaming words; miss lines point to the fix; "fired" always walked back; stable pick; lines never in the model prompts | R-EXPL-01 (tone), R-GEN-01, R-PRIV-01 | Pass | `ea32f9c` | `brand-voice.test.ts`, 6 tests |
+| Loaf mascot: every part is a rectangle of known pixel characters inside 28 × 19; every mood draws to valid colors, deterministically; four distinct faces; only "oops" sweats; the tie is teal and can be left off; decorative by default, named with a label, the logo shows "Unwritten" as text | R-A11Y-01 | Pass | `1f8f1e9` | `capy.test.ts`, 6 tests |
 | Brand refresh, visual: palette, answer states, feedback, mascot at 375 px and 1280 px | R-A11Y-01 | Pass (axe); screenshots checked by Claude | `c2b4efc` | Contrast computed for every pair used (lowest text pair 4.60:1, the disabled label; steel outline 3.67:1 on white, above the 3:1 for controls). The axe scans in `a11y.spec.ts` and `store.spec.ts` pass |
 
 **What broke and how it was fixed**
@@ -282,6 +304,8 @@ Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Se
 | 2026-12-04 | Tests assumed the old demo learner (zero XP, Communication unseeded): the store test expected "Need 300 XP", the cutscene tests used Communication, and the sign-in text changed | Priciest avatar for the "Need XP" check, Meetings (M5, branching) for cutscenes, "Sign in as Daniel" everywhere | `2a2b952` |
 | 2026-12-04 | A seeded Prioritization history could not average 8 on P2 (options are worth 10, 4, 3, 0): the "closest score" search kept returning 10 | Seed P2 as 4, 10, 10 | `8a7b7d7` |
 | 2026-12-04 | The first mascot draft read as a bear (round head, big round ears) in the screenshot check | Reshaped: boxy flat-topped head, small ears set high at the corners, long blunt snout | `f11d3c6` |
+| 2026-12-04 | The mascot render test failed with "React is not defined": Vitest compiled TSX with the classic JSX runtime | Vitest uses the automatic runtime, as Next.js does | `1f8f1e9` |
+| 2026-12-04 | TC-SOF-01 (e2e) failed 1 run in 4: it expects the last 3 scenarios of the re-served template to have 3 different slot signatures. R-SEL-02 only requires a signature different from the latest one, so seeded A, answered B, next A is legal and fails the test | Not fixed yet, waiting on the team: the test should compare the new signature with the previous one only | none |
 
 ## 6. Example test prompts with expected answers
 
@@ -348,5 +372,9 @@ Session 10 assumptions, pending team review:
 - Stakes chips went neutral, so red and green mean only "incorrect" and "correct".
 - Store rarity colors for rare (blue) and epic (purple) were kept as game categories outside the palette, as were the cutscenes' dark night scenes.
 - Initials avatars use six identity colors (teal, navy, burnt orange, slate, deep teal, plum), none of them the feedback colors.
+
+Session 11 assumptions, pending team review:
+- "Apply the loaf capy change" was read as replacing the mascot everywhere it appears (logo, welcome, path, generating, feedback, XP, time-out and error screens), keeping its four moods.
+- The wordmark keeps the tie, and each screen's mascot is about 1.4× wider than before so the shorter loaf keeps a similar presence.
 
 Earlier assumptions: Still open: whether the live demo needs typed free-form input beyond writing goals; and a proposed rule R-CONT-01, "Only approved content is served to learners" (currently tested under R-SEL-03).
