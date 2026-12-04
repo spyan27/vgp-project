@@ -106,7 +106,9 @@ Format: prompt, response, commits, then **Steering** and **Verification**, which
 - **Commits:** `b968194` (test config), `7caa578` (content), `7ba31e2` (app), `0e5ac3d` (tests), `88a8e71` (CLAUDE.md and this file). Files: see `git show --stat` for each.
 - **Open for the team:** review the 7 draft tile-reason entries in `content/tile-reasons.json` (C2, C6, M2, M4, P1, P6, X2) and mark them `approved`. Restart any running `npm run dev`, because the Prisma client gained two columns.
 - **Steering:**
+Guide level gates to be more strict and flow better with envisoned game logic.
 - **Verification:**
+Evaluated the awaiting screen and hopped between different pages/interfaces of the app.
 
 ### Session 8 · 2026-12-04 · Module 13: XP store, sprites and cutscenes
 - **Prompts** (in order; the work spanned two context windows, and these are all the prompts captured):
@@ -183,7 +185,9 @@ Signing in using both apps and comparing experiences.
   - Confirm the white "Almost." sheet and retiring dark mode (CLAUDE.md §14).
   - The mascot has no name in the UI; pick one if you want it to talk by name.
 - **Steering:**
+Fed in another prompt used to guide color palette changes. 
 - **Verification:**
+Checked screenshots taken by Claude to follow increamental design updates. Then, navigated throughout the app to see upheld changes. 
 
 ### Session 11 · 2026-12-04 · Module 15 follow-up: pixel-art loaf mascot
 - **Prompt 1:** "for the capybara logo can you follow the same illustration style as the store avatars, hand draw 3 options to pick from"
@@ -202,7 +206,10 @@ Signing in using both apps and comparing experiences.
   - The app name ("re:" ideas from Prompt 2). Renaming changes CLAUDE.md §2 and the wordmark text.
   - TC-SOF-01 is flaky (see §5). It isn't caused by this change.
 - **Steering:**
+Provided feedback on draft logos and then choose from the drawn options. 
 - **Verification:**
+Tested to see the different reactions, and it felt playing the game with these more playful design elements.
+
 
 ## 4. Rule and prompt changes (before and after)
 
