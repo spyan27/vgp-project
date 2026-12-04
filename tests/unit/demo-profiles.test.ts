@@ -12,7 +12,10 @@ import { getContent } from "@/lib/content/load";
 import { average, rankSkills } from "@/lib/engine/selection";
 import { fromJson } from "@/lib/json";
 import { fillTemplate, type SlotValues } from "@/lib/engine/slots";
+import { buildReview } from "@/lib/engine/review";
+import { lookFor, parseEquipped } from "@/lib/engine/store";
 import { setupEnabled } from "@/lib/setup-flag";
+import { DEFAULT_AVATAR, FREE_ITEM_IDS } from "@/lib/store/catalog";
 import { submitAttempt } from "@/lib/services/attempt";
 import { startChallenge } from "@/lib/services/game";
 import { loadLearner, snapshots } from "@/lib/services/plan";
@@ -226,4 +229,93 @@ describe("R-SEL-02: after the retry, the learner moves on", () => {
 
 beforeAll(() => {
   expect(content.templates.filter((t) => t.skill === "comm" && t.level === 1).map((t) => t.id)).toEqual(expect.arrayContaining(["C3", "C5", "C7", "C8"]));
+});
+
+describe("persona coaching notes and avatars (CLAUDE.md §14)", () => {
+  const opts = (id: string) => (tpl(id) as { options: { id: string; why: string; coach?: { direct?: string; warm?: string } }[] }).options;
+
+  it("R-SCORE-01 R-QC-01: C7 and C8 carry a direct and a warm note on every option, and the key's points and rationale are untouched", () => {
+    for (const id of ["C7", "C8"]) for (const o of opts(id)) {
+      expect(o.coach?.direct, `${id}${o.id} direct`).toBeTruthy();
+      expect(o.coach?.warm, `${id}${o.id} warm`).toBeTruthy();
+      expect(o.coach!.direct).not.toBe(o.coach!.warm);
+    }
+    expect(pts("C7")).toEqual({ a: 10, b: 8, c: 4, d: 2 });
+    expect(pts("C8")).toEqual({ a: 10, b: 8, c: 4, d: 2 });
+  });
+
+  it("each demo learner is stored with their writing style", async () => {
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: await fresh("daniel") } })).writingStyle).toBe("direct");
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: await fresh("sofia") } })).writingStyle).toBe("warm");
+  });
+
+  it("R-EXPL-01: each learner sees their own note after the same kind of miss, with the key's score and rationale unchanged", async () => {
+    // Each learner's first challenge is the template they last missed: Daniel's Tone (C7), Sofia's Professional Language (C8).
+    const d = await playNext(await fresh("daniel"), "c", "C7"); // blaming reply
+    const s = await playNext(await fresh("sofia"), "c", "C8"); // texting reply
+    if (d.review.format !== "mc" || s.review.format !== "mc") throw new Error("expected mc review");
+    expect(d.score).toBe(pts("C7").c);
+    expect(s.score).toBe(pts("C8").c);
+    expect(d.review.yours.coach).toMatch(/clarity is the strength/i);
+    expect(s.review.yours.coach).toMatch(/your pattern to watch/i);
+    // The best answer, when missed, carries the note too.
+    expect(d.review.best?.coach).toMatch(/clear style/i);
+    expect(s.review.best?.coach).toMatch(/register to aim for/);
+  });
+
+  it("the same miss on the same template reads differently for the two styles, with identical score and rationale", () => {
+    for (const id of ["C7", "C8"]) {
+      const t = tpl(id);
+      const f = fillTemplate(t, { manager: "Hannah Cho", coworker: "Ava Patel", client: "Grace Lin", project: "sprint demo" }, content.slots, "Ana").filled;
+      for (const choice of ["a", "b", "c", "d"]) {
+        const d = buildReview(f, choice, null, "direct");
+        const w = buildReview(f, choice, null, "warm");
+        const n = buildReview(f, choice, null, null);
+        if (d.format !== "mc" || w.format !== "mc" || n.format !== "mc") throw new Error("expected mc review");
+        expect(d.yours.pts).toBe(w.yours.pts);
+        expect(d.yours.why).toBe(w.yours.why);
+        expect(d.yours.coach).toBeTruthy();
+        expect(d.yours.coach).not.toBe(w.yours.coach);
+        expect(n.yours.coach).toBeUndefined();
+      }
+    }
+  });
+
+  it("R-GEN-01 R-PRIV-01: a learner without a style, and templates without notes, get no note; the note never reaches the model", async () => {
+    const id = await fresh("daniel");
+    await prisma.user.update({ where: { id }, data: { writingStyle: null } });
+    const r = await playNext(id, "c", "C7");
+    if (r.review.format !== "mc") throw new Error("expected mc review");
+    expect(r.review.yours.coach).toBeUndefined();
+    // Explanation requests are built from the key's `why`, never from `coach`.
+    const { model, requests } = validValuesModel();
+    const id2 = await fresh("sofia");
+    const s = await startChallenge(id2, undefined, deps({ model }));
+    if (!s.ok) throw new Error(s.error);
+    await submitAttempt(id2, s.scenarioId, "c", deps({ model }));
+    expect(requests.length).toBeGreaterThan(0);
+    for (const q of requests) expect(JSON.stringify(q)).not.toMatch(/For your writing|your pattern to watch|clarity is the strength|coach/i);
+  });
+
+  it("R-STORE-01: the avatars differ, are worn from the start, and seeding spends no XP", async () => {
+    const looks: Record<string, unknown> = {};
+    for (const k of DEMO_KEYS) {
+      const id = await fresh(k);
+      const u = await prisma.user.findUniqueOrThrow({ where: { id } });
+      looks[k] = JSON.parse(u.look);
+      expect(u.xpSpent).toBe(0);
+      const e = DEMO_PROFILES[k].look;
+      // Everything worn is owned, so Profile and Store can show and change it.
+      const owned = new Set((await prisma.purchase.findMany({ where: { userId: id } })).map((p) => p.itemId));
+      for (const item of [e.hat, e.glasses, e.held, e.backdrop, e.avatar]) if (item && !FREE_ITEM_IDS.includes(item)) expect(owned.has(item), item).toBe(true);
+      expect((await prisma.purchase.findMany({ where: { userId: id } })).every((p) => p.price === 0)).toBe(true);
+    }
+    expect(looks.daniel).not.toEqual(looks.sofia);
+    expect(parseEquipped(JSON.stringify(looks.daniel)).avatar).toBe("av-dayone");
+    expect(parseEquipped(JSON.stringify(looks.sofia)).avatar).toBe("av-fresh");
+    expect(lookFor(parseEquipped(JSON.stringify(looks.daniel)))).not.toEqual(lookFor(parseEquipped(JSON.stringify(looks.sofia))));
+    // Not the default avatar.
+    expect(parseEquipped(JSON.stringify(looks.daniel)).avatar).not.toBe(DEFAULT_AVATAR);
+    expect(parseEquipped(JSON.stringify(looks.sofia)).avatar).not.toBe(DEFAULT_AVATAR);
+  });
 });
