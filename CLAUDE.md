@@ -14,7 +14,7 @@ Your job:
 2. Before writing any code, confirm your understanding by (a) outlining the architecture as an input → processing → output flow, (b) listing the modules in the build order from section 4, and (c) listing any questions about the spec.
 3. Build one module at a time, in the order in section 4.
 4. After each module, stop. Summarize what you built, show how to run it, list the tests you ran and their results, and wait for my approval before starting the next module.
-5. Automatically log every user prompt, system response, rule update, and test result in a project trace file for future reference and debugging (details in section 12).
+5. Automatically log every user prompt, system response, rule update, and test result in a project trace file for future reference and debugging (details in section 12). Tie each log entry to the git commit hashes it produced.
 6. Never delete, weaken or ignore a rule in section 8. If a rule seems wrong or blocks you, stop and ask.
 7. If something in this spec is ambiguous, ask instead of guessing. If you make a small assumption to keep moving, write it in `TRACE.md` and tell me at the next pause.
 8. Write tests alongside code. Every rule in section 8 must be covered by at least one automated test.
@@ -307,16 +307,22 @@ Implement each test below as an automated test and add more as you build. Report
 
 Automatically log every user prompt, system response, rule update, and test result in a project trace file for future reference and debugging.
 
-**Build trace: `TRACE.md` in the repo root.** Append an entry for every working session with:
+**Build trace: `TRACE.md` in the repo root.** It is the project's memory file, so the system does not forget decisions or repeat mistakes. Keep it short and scannable, in this order:
 
-- Date and module being worked on.
-- Each prompt I gave you, and a short summary of your response and the files you changed.
-- Any rule added or changed, with the before and after text copied in full.
-- Test results by test ID, including what broke and how it was fixed.
-- Assumptions you made.
-- Empty **Steering** and **Verification** headings at the end of each entry, for our team to fill in: what we rejected or changed in your output and why, and what we checked ourselves before accepting it. Never fill these in yourself.
+1. **Current system prompt and key rules.** A pointer to this file and the list of rule IDs. Update it whenever this file changes.
+2. **Build log by commit.** A table: module, commit hashes, what was built, the prompt that asked for it.
+3. **Session entries.** For every working session: date and module; each prompt I gave you, with a short summary of your response; the commit hashes and files changed.
+4. **Rule and prompt changes.** Each time a rule or this prompt changes, a row with the before and after text copied in full, the reason, and the commit.
+5. **Test log.** Results by test ID, with the commit that added each test. Record what worked, what broke and how it was fixed. Never mark a test as passing unless it was run.
+6. **Example test prompts with expected answers**, one row per case from section 11.
+7. **Assumptions** you made.
 
-Read `TRACE.md` at the start of every session so you don't repeat past mistakes.
+Rules for the log:
+
+- Link entries to commits with short hashes. Commit before logging, so the hash exists.
+- Do not reconstruct prompts you did not see. Write "exact prompt not captured".
+- End each session entry with empty **Steering** and **Verification** lines for our team to fill in, in our own words. Steering: what we rejected or changed in your output, and why. Verification: what we checked ourselves before accepting it, and how. Never fill these in yourself.
+- Read `TRACE.md` at the start of every session so you don't repeat past mistakes.
 
 **App trace: the `Event` table.** Every step in section 5 writes an event with its step key, tag, rule ID and a JSON payload (for example the chosen skill and the scores compared, the slot values, quality-check results, score, fallback use, model latency). In development, add a hidden `/debug` page listing a learner's recent events, like the prototype's Trace tab; disable it in production.
 
