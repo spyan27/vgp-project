@@ -20,7 +20,7 @@ test("R-A11Y-01: WCAG 2.2 AA automated scan of the main screens (light and dark)
   }
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
@@ -44,7 +44,7 @@ test("R-A11Y-01: WCAG 2.2 AA automated scan of the main screens (light and dark)
 test("R-A11Y-01: no horizontal scroll at 375px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   for (const path of ["/learn", "/progress", "/store", "/profile"]) {
     await page.goto(path);

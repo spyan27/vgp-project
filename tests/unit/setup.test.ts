@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db";
 import { getContent } from "@/lib/content/load";
-import { ensureDemoLearner, resetDemoLearner } from "@/lib/demo";
 import { saveRatings, saveSkills, signIn, signUp } from "@/lib/services/setup";
 import { eventsFor, makeLearner } from "../helpers/db";
 
@@ -55,15 +54,5 @@ describe("sign-up and setup (Module 2)", () => {
     const u = await prisma.user.findUniqueOrThrow({ where: { id }, include: { skills: true } });
     expect(u).toMatchObject({ dailyTime: 15, preferredFormat: "order", setupStage: "baseline" });
     expect(Object.fromEntries(u.skills.map((s) => [s.skill, s.confidence]))).toEqual({ comm: 4, meet: 2 });
-  });
-
-  it("R-BASE-01: the demo learner is set up through the real baseline rules", async () => {
-    const id = await resetDemoLearner(prisma, getContent());
-    expect(await ensureDemoLearner(prisma, getContent())).toBe(id);
-    const states = await prisma.skillState.findMany({ where: { userId: id } });
-    const by = Object.fromEntries(states.map((s) => [s.skill, s]));
-    expect(by.comm).toMatchObject({ baselineScore: 10, startLevel: 1, currentLevel: 1, unlockedLevel: 1, confidenceGap: -2 });
-    expect(by.mist).toMatchObject({ baselineScore: 3, startLevel: 0, confidenceGap: 5 });
-    expect(await prisma.attempt.count({ where: { userId: id, kind: "baseline" } })).toBe(4);
   });
 });
