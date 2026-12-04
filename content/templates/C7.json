@@ -16,25 +16,41 @@
       "id": "a",
       "text": "“Slide 4 still shows the earlier figures. Please update slide 4 by 3 p.m.”",
       "pts": 10,
-      "why": "It names what is wrong with the slide, asks for one clear action, and gives a deadline, without criticizing {coworker}."
+      "why": "It names what is wrong with the slide, asks for one clear action, and gives a deadline, without criticizing {coworker}.",
+      "coach": {
+        "direct": "This is your clear style with the blame taken out. Keep the action and the deadline exactly this plain.",
+        "warm": "It’s direct without being cold. Your ask lands kindly without extra softening."
+      }
     },
     {
       "id": "b",
       "text": "“Hi {coworker}, could you take a look at slide 4 when you get a chance? It may still have the earlier figures. I’d love to have it updated by 3 p.m. if possible.”",
       "pts": 8,
-      "why": "Kind and it includes the deadline, but “may” and “if possible” soften the request. Say what needs to change and by when."
+      "why": "Kind and it includes the deadline, but “may” and “if possible” soften the request. Say what needs to change and by when.",
+      "coach": {
+        "direct": "You can be as direct as you naturally are here. “Update slide 4 by 3 p.m.” is polite on its own.",
+        "warm": "This is your warm voice working. Trim “may” and “if possible” so the request is unmistakable."
+      }
     },
     {
       "id": "c",
       "text": "“You used the wrong figures again. Please update slide 4 by 3 p.m.”",
       "pts": 4,
-      "why": "The action and deadline are clear, but “you used the wrong figures again” blames {coworker} and implies a pattern. Describe the slide, not the person."
+      "why": "The action and deadline are clear, but “you used the wrong figures again” blames {coworker} and implies a pattern. Describe the slide, not the person.",
+      "coach": {
+        "direct": "Your clarity is the strength: the action and deadline are exactly right. Change only “you used the wrong figures again” so it describes the slide, not the person.",
+        "warm": "Blame isn’t your usual risk, so notice what happened: “again” judged the person. Describe the slide instead."
+      }
     },
     {
       "id": "d",
       "text": "“Thanks so much for all your work on this!”",
       "pts": 2,
-      "why": "Friendly, but it never asks {coworker} to update slide 4, so nothing changes. Add the request and the 3 p.m. deadline."
+      "why": "Friendly, but it never asks {coworker} to update slide 4, so nothing changes. Add the request and the 3 p.m. deadline.",
+      "coach": {
+        "direct": "This isn’t your usual miss, since you normally name the action. Here the thanks replaced the request. Put your clear ask back in.",
+        "warm": "Watch for this one: warmth can crowd out the request. Keep the thanks, then add the action and the 3 p.m. deadline."
+      }
     }
   ]
 }

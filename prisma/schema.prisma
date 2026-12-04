@@ -26,6 +26,7 @@ model User {
   xp              Int      @default(0) // earned XP, never lowered by spending (R-XP-01, R-STORE-01)
   xpSpent         Int      @default(0) // XP spent in the store; balance = xp - xpSpent
   look            String   @default("{}") // JSON: equipped avatar, skin tone, hat, glasses, held item, backdrop
+  writingStyle    String? // direct | warm: picks the short coaching note on a keyed option (CLAUDE.md §14); null = no note
   cutscenes       Boolean  @default(true) // play the short scene before high-stakes and branching challenges
   setupStage      String   @default("skills") // skills | rate | baseline | done
   isDemo          Boolean  @default(false) // seeded demo learner (CLAUDE.md §14)

@@ -5,7 +5,7 @@
  */
 import { prisma } from "../db";
 import { getContent, servedTemplates, servedTileReasons } from "../content/load";
-import { LEVEL_NAMES, type Level, type Skill } from "../content/schema";
+import { LEVEL_NAMES, type Level, type Skill, type WritingStyle } from "../content/schema";
 import { explainScore } from "../ai/explain";
 import { evaluateMastery, chooseLevel, growthVsBaseline, recentAverage, type MasteryOutcome } from "../engine/progress";
 import { band, parseResponse, scoreResponse, type Band } from "../engine/scoring";
@@ -160,7 +160,7 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
     await deps.log({ userId, step: "s10", tag: "RULE", ruleId: "R-MAST-01", payload: { skill, unlocked: LEVEL_NAMES[outcome.unlockedLevel], currentLevel: state.currentLevel, awaitingLearnerChoice: true } });
 
   const reasons = servedTileReasons(getContent(), template.id);
-  const review = buildReview(display.filled, response, reasons ? fillStrings(reasons, values, user.firstName) : null);
+  const review = buildReview(display.filled, response, reasons ? fillStrings(reasons, values, user.firstName) : null, (user.writingStyle as WritingStyle | null) ?? null);
 
   return {
     status: "scored",
