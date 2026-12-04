@@ -381,10 +381,10 @@ Rules for the log:
   - The learner's avatar also stands by the current node on the lesson path and cheers on the celebration screen.
 - **Cutscenes.** A short scene plays before a fresh challenge when its template is high stakes, branching, or set in a meeting. It has three variants: a desk with a pinging monitor, a meeting room, and a video-call grid.
   - It shows the learner's avatar in their backdrop, the scenario's sender and a one-line teaser from the scenario text. It never shows options or the key.
-  - It can be skipped.
+  - It can be skipped. It plays once per scenario: not again on a reload or on a retry.
   - Under reduced motion it shows only the final frame (R-A11Y-01).
   - Profile has a toggle to turn cutscenes off.
-  - **Timer (R-RESP-01):** the 120-second timer starts when the learner taps Start, not while the scene plays. The server resets the scenario's start time then, as it does for a retry. Events use step `scene`.
+  - **Timer (R-RESP-01):** the 120-second timer starts when the learner taps Start, not while the scene plays. The server resets the scenario's start time then, as it does for a retry, but only once per scenario (stored as `sceneDoneAt`) and never after it's scored, so replaying the scene can't add time. A scene shows only while at least 100 seconds are left, so turning scenes on mid-challenge doesn't add time either. Events use step `scene`.
 - **Demo credit.** Profile's "Demo tools" has "Add 1,500 store XP", for the demo learner or in development. It lowers `xpSpent` and leaves earned XP alone, so no rule or metric moves.
 - **Dev server.** In development, webpack ignores `prisma/*.db`, build folders and test output. Before this change, every SQLite write triggered a rebuild and a hot refresh of the open page, which could break mid-challenge.
 
