@@ -70,7 +70,8 @@ export async function playOne(page: Page) {
   await expect(sheet.getByLabel(/^Score \d+ out of 10$/)).toBeVisible();
   await sheet.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(/\+\d+ XP/)).toBeVisible();
-  await page.getByRole("button", { name: "Continue" }).click();
+  // The XP screen offers "Next challenge" and "Back to the path"; the celebration (a level-up) has only "Continue".
+  await page.getByRole("button", { name: /^(Back to the path|Continue)$/ }).click();
   const keep = page.getByRole("button", { name: "Keep practicing" });
   const proDone = page.getByRole("heading", { name: "Pro mastered!" });
   await Promise.race([page.waitForURL(/\/learn/), keep.waitFor(), proDone.waitFor()]);

@@ -1,14 +1,17 @@
 import { redirect } from "next/navigation";
-import { demoLearnerAction } from "@/app/actions/auth";
+import { DemoPicker } from "@/components/DemoPicker";
 import { LinkButton } from "@/components/ui";
 import { currentUser, STAGE_PATH } from "@/lib/session";
+import { setupEnabled } from "@/lib/setup-flag";
 import type { SetupStage } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function Welcome() {
   const u = await currentUser();
-  if (u) redirect(STAGE_PATH[u.setupStage as SetupStage] ?? "/learn");
+  const setup = setupEnabled();
+  // With setup retired, anyone not finished stays here and picks a demo learner.
+  if (u && (setup || u.setupStage === "done")) redirect(STAGE_PATH[u.setupStage as SetupStage] ?? "/learn");
   return (
     <main className="flex min-h-dvh flex-col justify-between py-10">
       <div>
@@ -22,12 +25,14 @@ export default async function Welcome() {
         </p>
       </div>
       <div className="mt-10 grid gap-3">
-        <LinkButton href="/signup">Get started</LinkButton>
-        <LinkButton href="/signin" variant="secondary">I already have an account</LinkButton>
-        <form action={demoLearnerAction}>
-          <button className="btn btn-secondary" type="submit">Skip setup: use the demo learner</button>
-        </form>
-        <p className="text-center text-xs text-muted">The demo learner has already finished setup and the quick test.</p>
+        <p className="text-center text-sm font-bold text-muted">Choose a learner to practice as</p>
+        <DemoPicker />
+        {setup && (
+          <>
+            <LinkButton href="/signup">Get started</LinkButton>
+            <LinkButton href="/signin" variant="secondary">I already have an account</LinkButton>
+          </>
+        )}
       </div>
     </main>
   );

@@ -3,16 +3,16 @@ import { db } from "./helpers";
 
 test("R-STORE-01 R-XP-01: buy and wear an avatar in the XP store; earned XP and levels stay the same", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   const prisma = db();
-  const demo = await prisma.user.findUniqueOrThrow({ where: { email: "demo@unwritten.local" }, include: { skills: true } });
+  const demo = await prisma.user.findUniqueOrThrow({ where: { email: "daniel@unwritten.local" }, include: { skills: true } });
 
   await page.getByRole("link", { name: "Store" }).click();
   await expect(page.getByRole("heading", { name: "Store" })).toBeVisible();
-  // Not enough XP yet: the buy button says how much more is needed.
-  await page.getByRole("button", { name: /^Coffee Run/ }).click();
-  await expect(page.getByRole("button", { name: /Need 300 XP/ })).toBeDisabled();
+  // Not enough XP yet for the priciest avatar: the buy button says how much more is needed.
+  await page.getByRole("button", { name: /^Astro Intern/ }).click();
+  await expect(page.getByRole("button", { name: /Need [\d,]+ XP/ })).toBeDisabled();
 
   await page.goto("/profile");
   await page.getByRole("button", { name: "Add 1,500 store XP" }).click();
@@ -35,10 +35,10 @@ test("R-STORE-01 R-XP-01: buy and wear an avatar in the XP store; earned XP and 
 
 test("cutscene: plays before a high-stakes challenge, can be skipped, the timer starts at 2:00 on Start, and a reload neither replays it nor resets the timer", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
-  // The demo learner starts Communication at Applied: C3 (high stakes) and C5 (branching) both get a scene.
-  await page.goto("/play/start?skill=comm&level=1");
+  // Meetings at Applied has M5 (branching) unused, so the planner serves it and it gets a scene.
+  await page.goto("/play/start?skill=meet&level=1");
   await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Skip", exact: true }).click();
@@ -51,7 +51,7 @@ test("cutscene: plays before a high-stakes challenge, can be skipped, the timer 
   // R-RESP-01: a reload goes straight back to the question, with no scene and no fresh 2:00.
   await page.waitForTimeout(2500);
   await page.reload();
-  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("timer")).not.toHaveText("2:00");
 });
@@ -63,7 +63,7 @@ test("R-A11Y-01: WCAG 2.2 AA scan of the store, a purchase dialog and a cutscene
     expect(r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), `${name} axe violations`).toEqual([]);
   };
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   await page.goto("/profile");
   await page.getByRole("button", { name: "Add 1,500 store XP" }).click();
@@ -81,7 +81,7 @@ test("R-A11Y-01: WCAG 2.2 AA scan of the store, a purchase dialog and a cutscene
     await expect(page.getByRole("heading", { name: /Get Rooftop Sunset/ })).toBeVisible();
     await scan(`${scheme} buy dialog`);
     await page.getByRole("button", { name: "Not now" }).click();
-    await page.goto("/play/start?skill=comm&level=1");
+    await page.goto("/play/start?skill=meet&level=1");
     await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
     await expect(page.getByRole("button", { name: "Start", exact: true })).toBeEnabled();
     await scan(`${scheme} cutscene`);

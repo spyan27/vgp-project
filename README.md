@@ -8,11 +8,11 @@ Requires Node 20.11 or newer (Node 22 LTS recommended; there's an `.nvmrc`).
 
 ```bash
 cp .env.example .env        # then fill in the values (see below)
-npm run setup               # install, create the SQLite db, seed the demo learner
+npm run setup               # install, create the SQLite db, seed the two demo learners
 npm run dev                 # validates /content, then serves http://localhost:3000
 ```
 
-On the welcome screen, **Skip setup: use the demo learner** signs in as "Alex", a learner who has already finished setup and the quick test. **Profile → Demo tools** can reset Alex, or jump to week four so the check-in opens.
+Sign-up and setup are retired for now. The welcome screen has two buttons, **Sign in as Daniel** (clear and concise, can sound too blunt) and **Sign in as Sofia** (warm and empathetic, can sound too informal). Each is a learner who has already finished setup and the quick test, with a short practice history at Applied. **Profile → Demo tools** can reset the learner you are signed in as, or jump to week four so the check-in opens. Set `SETUP_ENABLED=true` in `.env` to bring the sign-up screens back. The new Tone and Professional Language templates (C7, C8) are drafts, so run with `SERVE_DRAFT_CONTENT=true` in development.
 
 ### `.env`
 
@@ -33,7 +33,7 @@ On the welcome screen, **Skip setup: use the demo learner** signs in as "Alex", 
 | `npm test` | Unit and service tests (Vitest, with a throwaway `prisma/test.db`). Test names include rule IDs. |
 | `npm run test:e2e` | End-to-end and accessibility tests (Playwright on port 3100, with a throwaway `prisma/e2e.db`) |
 | `npm run validate:content` | Checks every JSON file in `/content` and exits 1 if anything is invalid |
-| `npm run db:seed` | Creates or resets the demo learner |
+| `npm run db:seed` | Creates or resets both demo learners, Daniel and Sofia |
 | `npm run metrics` | Team-only success metrics. Writes CSV files to `metrics-out/<date>/` and leaves out demo learners unless you add `-- --include-demo`. |
 | `npm run typecheck` | Runs the TypeScript compiler without emitting |
 

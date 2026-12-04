@@ -5,7 +5,7 @@
  * the best answer. Pure; no I/O. The AI explanation (at most 3 sentences)
  * sits above this and is validated separately.
  */
-import type { Template } from "../content/schema";
+import type { Template, WritingStyle } from "../content/schema";
 import type { LearnerResponse } from "./scoring";
 
 export interface ChoiceReview {
@@ -13,6 +13,8 @@ export interface ChoiceReview {
   pts: number;
   max: number;
   why: string;
+  /** Short note for this learner's writing style, from the key (CLAUDE.md §14). Absent when the option has none. */
+  coach?: string;
 }
 
 export type Review =
@@ -31,11 +33,11 @@ export type Review =
 const strip = (s: string) => s.replace(/^[“"]|[”"]$/g, "");
 
 /** `t` must be the filled template the learner saw; `tileReasons` must be filled too. */
-export function buildReview(t: Template, r: LearnerResponse, tileReasons: Record<string, string> | null): Review {
+export function buildReview(t: Template, r: LearnerResponse, tileReasons: Record<string, string> | null, style: WritingStyle | null = null): Review {
   if (t.format === "mc") {
     const mine = t.options.find((o) => o.id === r)!;
     const best = t.options.find((o) => o.id === t.best)!;
-    const c = (o: typeof mine): ChoiceReview => ({ text: strip(o.text), pts: o.pts, max: 10, why: o.why });
+    const c = (o: typeof mine): ChoiceReview => ({ text: strip(o.text), pts: o.pts, max: 10, why: o.why, ...(style && o.coach?.[style] ? { coach: o.coach[style] } : {}) });
     return { format: "mc", correct: mine.id === best.id, yours: c(mine), best: mine.id === best.id ? null : c(best) };
   }
   if (t.format === "branch") {

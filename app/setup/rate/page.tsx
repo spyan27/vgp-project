@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { setupEnabled } from "@/lib/setup-flag";
 import { RateForm } from "@/components/forms/RateForm";
 import { SetupProgress } from "@/components/ui";
 import { SKILL_NAMES, SKILLS, type Skill } from "@/lib/content/schema";
@@ -7,6 +9,7 @@ import { requireStage } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export default async function RateYourself() {
+  if (!setupEnabled()) redirect("/");
   const u = await requireStage("rate");
   const skills = SKILLS.filter((s) => u.skills.some((x) => x.skill === s)).map((s: Skill) => ({ id: s, name: SKILL_NAMES[s] }));
   return (

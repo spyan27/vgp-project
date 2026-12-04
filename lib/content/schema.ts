@@ -47,11 +47,17 @@ const stakes = z.enum(["Low", "Medium", "High"]);
 const optId = z.string().regex(/^[a-z]$/, "option ids are single lowercase letters");
 const text = z.string().trim().min(1);
 
+/** Who a coaching note is written for: learners whose writing leans direct (clear but blunt) or warm (kind but informal). */
+export const WRITING_STYLES = ["direct", "warm"] as const;
+export type WritingStyle = (typeof WRITING_STYLES)[number];
+
 const mcOption = z.object({
   id: optId,
   text,
   pts: z.number().int().min(0).max(10),
   why: text,
+  /** Optional extra line shown under `why` for one kind of learner. Never scored, never sent to the model. */
+  coach: z.object({ direct: text.optional(), warm: text.optional() }).strict().optional(),
 });
 
 const branchOption = z.object({

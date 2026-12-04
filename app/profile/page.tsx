@@ -68,7 +68,7 @@ export default async function ProfilePage() {
               </form>
               {u.isDemo && (
                 <form action={resetDemoAction}>
-                  <button className="btn btn-secondary">Reset the demo learner</button>
+                  <button className="btn btn-secondary">Reset this demo learner</button>
                 </form>
               )}
             </div>

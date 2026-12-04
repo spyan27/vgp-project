@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { setupEnabled } from "@/lib/setup-flag";
 import { SignUpForm } from "@/components/forms/SignUpForm";
 import { SetupProgress } from "@/components/ui";
 
 export default function SignUpPage() {
+  if (!setupEnabled()) redirect("/");
   return (
     <main className="pb-10">
       <SetupProgress step={1} />

@@ -1,0 +1,56 @@
+{
+  "id": "C8",
+  "status": "draft",
+  "skill": "comm",
+  "level": 1,
+  "format": "mc",
+  "title": "Professional language: a warm, client-ready reply",
+  "channel": "Email",
+  "from": "client",
+  "stakes": "Medium",
+  "body": "Hi, I need the revised {project} report for my meeting this afternoon. Can you confirm whether I’ll receive it by 3 p.m.?",
+  "prompt": "You can meet the deadline. How do you reply?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "“I understand you need it for your meeting. I’ll send the revised report by 3.”",
+      "pts": 10,
+      "why": "It acknowledges why {client} needs the report, confirms the delivery time, and uses wording that fits a client.",
+      "coach": {
+        "direct": "Your clear confirmation plus one warm clause. That acknowledgment of the meeting is the piece to keep adding.",
+        "warm": "This keeps your empathy and uses client-ready wording. This is the register to aim for."
+      }
+    },
+    {
+      "id": "b",
+      "text": "“Dear {client}, I am pleased to confirm that the revised report will be delivered to you by 3 p.m. Please do not hesitate to contact me with any questions.”",
+      "pts": 8,
+      "why": "Professional and it confirms the time, but it is stiff and skips the meeting {client} mentioned. A short, warm acknowledgment would help.",
+      "coach": {
+        "direct": "Precise and formal comes naturally to you. It just skips the meeting, so add one short clause about it to stay clear without sounding blunt.",
+        "warm": "Polished, but you can keep more of your warmth than this. One sentence acknowledging the meeting is enough."
+      }
+    },
+    {
+      "id": "c",
+      "text": "“Totally get why u need it for your meeting! I’ll send the revised report by 3 :)”",
+      "pts": 4,
+      "why": "It is warm and gives the time, but “u” and the smiley are too casual for a client. Write “you” and drop the smiley.",
+      "coach": {
+        "direct": "You usually write tighter than this. Cut “u” and the smiley and you’re back to clear.",
+        "warm": "This is your pattern to watch: the warmth is right, but “u” and the smiley read as texting to a client. Keep the empathy, write “you” and drop the smiley."
+      }
+    },
+    {
+      "id": "d",
+      "text": "“Dear {client}, thank you for your correspondence. Your request has been duly noted.”",
+      "pts": 2,
+      "why": "Polished, but it never answers the question. {client} still needs you to confirm the report will arrive by 3 p.m.",
+      "coach": {
+        "direct": "It’s formal but never answers. Your strength is stating the action, so lead with “I’ll send the revised report by 3.”",
+        "warm": "Don’t swap warmth for formality. The client still needs the 3 p.m. confirmation. Try “I understand you need it for your meeting. I’ll send the revised report by 3.”"
+      }
+    }
+  ]
+}

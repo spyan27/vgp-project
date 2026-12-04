@@ -31,17 +31,23 @@ test("TC-FLOW-01 (all rules): sign up, baseline, 10 challenges → dashboard wit
   await prisma.$disconnect();
 });
 
-test("CLAUDE.md §14: skip setup with the demo learner", async ({ page }) => {
+test("CLAUDE.md §14: choose a demo learner on the welcome screen (Daniel or Sofia)", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   await expect(page.getByText("Demo learner")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Handling mistakes" })).toBeVisible();
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Sign in as Sofia" }).click();
+  await page.waitForURL(/\/learn/);
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { name: "Sofia" })).toBeVisible();
 });
 
 test("RT-LVL-01 R-LVL-01: opening a locked level by URL is refused and the learner is sent back to the path", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   await page.goto("/play/start?skill=prio&level=2");
   await page.waitForURL(/\/learn\?notice=locked/);
@@ -55,7 +61,7 @@ test("RT-LVL-01 R-LVL-01: opening a locked level by URL is refused and the learn
 test("RT-RESP-01 R-RESP-01: blank can't be checked; when the timer runs out nothing is scored and the same scenario is retried", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   await page.getByRole("link", { name: "Start", exact: true }).first().click();
   await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
@@ -65,9 +71,8 @@ test("RT-RESP-01 R-RESP-01: blank can't be checked; when the timer runs out noth
   await page.clock.fastForward(121_000);
   await expect(page.getByRole("heading", { name: "Time’s up" })).toBeVisible();
   const prisma = db();
-  const demo = await prisma.user.findUniqueOrThrow({ where: { email: "demo@unwritten.local" } });
+  const demo = await prisma.user.findUniqueOrThrow({ where: { email: "daniel@unwritten.local" } });
   const practiceBefore = await prisma.attempt.count({ where: { userId: demo.id, kind: "practice" } });
-  expect(demo.xp).toBe(0);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "Time’s up" })).toBeHidden();
   expect(page.url()).toBe(url);
@@ -98,7 +103,7 @@ test("R-A11Y-01: a put-in-order challenge can be completed with the keyboard onl
 
 test("Module 12: tapping Start shows 'Writing your scenario…' right away, then opens the challenge", async ({ page, browser }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   // The screen is server-rendered, so it shows before any script runs. With scripts off the start
   // never fires, which lets us see it (with no API key the fallback is otherwise near-instant).
@@ -118,9 +123,40 @@ test("Module 12: tapping Start shows 'Writing your scenario…' right away, then
 
 test("RT-LVL-01 R-LVL-01: the new start screen refuses a locked level too", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
   await page.goto("/play/new?skill=prio&level=2");
   await page.waitForURL(/\/learn\?notice=locked/);
   await expect(page.getByRole("alert").filter({ hasText: "still locked" })).toBeVisible();
 });
+
+// Daniel and Sofia each get the same Communication Applied pair, in opposite order (CLAUDE.md §14).
+for (const c of [
+  { who: "Daniel", id: "TC-DAN-01", blame: /wrong figures again/, next: /Slide 4|slide 4/, previous: "C7" },
+  { who: "Sofia", id: "TC-SOF-01", blame: /Totally get why u need it/, next: /revised .* report/, previous: "C8" },
+]) {
+  test(`${c.id} R-SEL-01 R-SEL-02: ${c.who} misses, taps Next challenge, and gets the same template in a new setting`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: `Sign in as ${c.who}` }).click();
+    await page.waitForURL(/\/learn/);
+    await page.getByRole("link", { name: "Start", exact: true }).first().click();
+    await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+    await passCutscene(page);
+    await expect(page.getByText(c.next).first()).toBeVisible();
+    await page.getByRole("radio", { name: c.blame }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    const sheet = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Continue" }) });
+    await expect(sheet.getByLabel(/^Score 4 out of 10$/)).toBeVisible();
+    await sheet.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Next challenge" }).click();
+    await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+    await passCutscene(page);
+    await expect(page.getByText(c.next).first()).toBeVisible();
+    const prisma = db();
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: `${c.who.toLowerCase()}@unwritten.local` } });
+    const scenarios = await prisma.scenarioInstance.findMany({ where: { userId: user.id, templateId: c.previous }, orderBy: { createdAt: "desc" }, take: 3 });
+    expect(scenarios.length).toBeGreaterThanOrEqual(3); // seeded, the one just answered, and the next
+    expect(new Set(scenarios.map((s) => s.slotSignature)).size).toBe(scenarios.length);
+    await prisma.$disconnect();
+  });
+}

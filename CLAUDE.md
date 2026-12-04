@@ -388,6 +388,21 @@ Rules for the log:
 - **Demo credit.** Profile's "Demo tools" has "Add 1,500 store XP", for the demo learner or in development. It lowers `xpSpent` and leaves earned XP alone, so no rule or metric moves.
 - **Dev server.** In development, webpack ignores `prisma/*.db`, build folders and test output. Before this change, every SQLite write triggered a rebuild and a hot refresh of the open page, which could break mid-challenge.
 
+### Two demo learners; sign-up and setup retired (added 2026-12-04, pending team approval; logged in TRACE.md)
+
+This replaces the single demo learner "Alex" from the first §14 entry above. None of it changes a rule in §8.
+
+- **Welcome screen.** It shows two buttons, "Sign in as Daniel" and "Sign in as Sofia". The "Skip setup: use the demo learner" button is gone. Each learner is chosen on this screen only; Sign out returns to it.
+- **Sign-up and setup retired.** `/signup`, `/signin` and `/setup/*` redirect to the welcome screen, and the sign-up, sign-in, skills and ratings actions refuse. The code, services and tests stay in the repo. `SETUP_ENABLED=true` turns the screens back on (the Playwright suite sets it so those flows stay covered).
+- **The learners.** Both are normal learner records (every §8 rule applies) who finished the baseline with every skill starting at Applied. `npm run db:seed` creates both and removes the old `demo@unwritten.local`. Profile → "Reset this demo learner" resets whichever one is signed in.
+  - **Daniel** (Intern, Marketing): clear, concise writing that can sound too blunt. Communication history: Professional Language 8, then Tone 4 (a correction that blamed a teammate).
+  - **Sofia** (Entry-level, Operations): empathetic writing that can sound too informal. Communication history: Tone 8, then Professional Language 4 (a warm client email with texting abbreviations).
+  - Both have Prioritization, Meetings and Handling mistakes at an average of 8 (three tries on one Applied template, so no unit is mastered under R-MAST-01). Communication's last-3 average is 6, the lowest, so R-SEL-01 picks it. The latest try scored 4, so R-SEL-02 re-serves that template with a new slot signature. Seeded scores come from the real answer keys and the seeded XP from R-XP-01.
+- **New content (drafts, content v3).** `C7` "Tone: ask for a correction without blame" (Applied, Communication, Teams) and `C8` "Professional language: a warm, client-ready reply" (Applied, Communication, Email). Both are pick-a-reply templates marked `"status": "draft"` until the team reviews them. The "3 p.m." in the options is fixed text; the people and project are slots.
+- **Writing-style coaching notes.** A learner has a `writingStyle` on `User` (`direct` for Daniel, `warm` for Sofia; empty for everyone else). A pick-a-reply option may carry an optional `coach` field with a `direct` and a `warm` line. The feedback sheet shows the line for the learner's style in a "For your writing" box under the key's rationale, for the learner's choice and for the best answer. The note comes from the content file, not the model, and is never sent to the model (R-GEN-01, R-PRIV-01). It never changes the score, the keyed answer or the `why` text (R-SCORE-01, R-EXPL-01). Only C7 and C8 have notes so far; a learner with no style, or an option with no note, shows nothing extra. Notes are `draft` with their template.
+- **Avatars.** Each demo learner arrives wearing their own look, not the default: Daniel is Day One with Caramel skin, square frames, a clipboard and the Open Office; Sofia is Fresh Start with Honey skin, a flower crown, an iced latte and the Corner Café. Items that cost XP are seeded as owned at price 0, so earned XP, the store balance and every metric are untouched (R-STORE-01). Both can still change their look in the Store.
+- **"Next challenge".** The XP screen shows a primary "Next challenge" button (the selection engine's pick, R-SEL-01, the same as the highlighted path node) and a secondary "Back to the path". When a level-up celebration follows, the XP screen keeps its single "Continue".
+
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 
 These fill gaps in sections 3–12. None of them changes a rule in section 8.
