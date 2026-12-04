@@ -151,6 +151,18 @@ export const slotsFile = z
   .strict();
 export type Slots = z.infer<typeof slotsFile>;
 
+/**
+ * Per-tile reasons for "Put in order" templates, shown on the feedback sheet.
+ * Kept in their own file (content/tile-reasons.json) so the ported prototype
+ * templates stay verbatim; each entry has its own review status.
+ */
+export const tileReasonsFile = z
+  .object({
+    templates: z.record(z.string(), z.object({ status, items: z.record(optId, text) }).strict()),
+  })
+  .strict();
+export type TileReasons = z.infer<typeof tileReasonsFile>["templates"];
+
 // ---------------------------------------------------------------------------
 // Cross-field checks
 // ---------------------------------------------------------------------------
@@ -205,7 +217,7 @@ export function answerKeyProblems(t: Template): string[] {
 }
 
 /** Slot names that a template uses but that are not defined (CLAUDE.md §7). */
-export function unknownSlots(t: Template, slots: Slots): string[] {
+export function unknownSlots(t: unknown, slots: Slots): string[] {
   const defined = new Set<string>([
     ...Object.keys(slots.people),
     "project",

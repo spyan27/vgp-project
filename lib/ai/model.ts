@@ -87,6 +87,6 @@ export const anthropicCaller: ModelCaller = async (req) => {
 };
 
 /** Read a prompt file from /prompts (the team edits these, CLAUDE.md §9). */
-export function readPrompt(name: "write-scenario" | "explain-score"): string {
+export function readPrompt(name: "write-scenario" | "explain-score" | "play-challenge"): string {
   return fs.readFileSync(path.join(process.cwd(), "prompts", `${name}.md`), "utf8").trim();
 }

@@ -1,24 +1,52 @@
 import { describe, expect, it } from "vitest";
-import { chooseLevel, evaluateMastery, growthVsBaseline, isMastered } from "@/lib/engine/progress";
+import { chooseLevel, evaluateMastery, growthVsBaseline, meetsMasteryAverage, requiredTemplates } from "@/lib/engine/progress";
+
+/** Unit attempts across two templates (A, B alternating), so the variety half of R-MAST-01 is met unless a test says otherwise. */
+const mixed = (scores: number[], servedTemplates = 2) => ({ scores, templateIds: scores.map((_, i) => (i % 2 ? "B" : "A")), servedTemplates });
 import { awardXp, localDate, streak } from "@/lib/engine/xp";
 
 describe("progress engine (steps 8–11)", () => {
   it("TC-MAST-01 R-MAST-01 R-LVL-01: last three at Foundations 8, 9, 7 → average 8.0, Applied unlocked, current level still Foundations", () => {
-    const { outcome, next } = evaluateMastery({ currentLevel: 0, unlockedLevel: 0, proMastered: false }, 0, [8, 9, 7]);
+    const { outcome, next } = evaluateMastery({ currentLevel: 0, unlockedLevel: 0, proMastered: false }, 0, mixed([8, 9, 7]));
     expect(outcome).toMatchObject({ status: "unlocked", average: 8, unlockedLevel: 1 });
     expect(next).toEqual({ currentLevel: 0, unlockedLevel: 1, proMastered: false });
   });
 
   it("R-MAST-01: needs 3 attempts and uses only the last 3", () => {
-    expect(isMastered([10, 10])).toBe(false);
-    expect(isMastered([2, 8, 8, 8])).toBe(true);
-    expect(isMastered([10, 10, 3])).toBe(false);
-    expect(evaluateMastery({ currentLevel: 0, unlockedLevel: 0, proMastered: false }, 0, [9, 9]).outcome.status).toBe("not-yet");
+    expect(meetsMasteryAverage([10, 10])).toBe(false);
+    expect(meetsMasteryAverage([2, 8, 8, 8])).toBe(true);
+    expect(meetsMasteryAverage([10, 10, 3])).toBe(false);
+    expect(evaluateMastery({ currentLevel: 0, unlockedLevel: 0, proMastered: false }, 0, mixed([9, 9])).outcome).toMatchObject({ status: "not-yet", reason: "attempts" });
+    expect(evaluateMastery({ currentLevel: 0, unlockedLevel: 0, proMastered: false }, 0, mixed([10, 10, 3])).outcome).toMatchObject({ status: "not-yet", reason: "average" });
   });
 
   it("R-MAST-01: mastering Pro marks it; mastering an already-unlocked level unlocks nothing new", () => {
-    expect(evaluateMastery({ currentLevel: 2, unlockedLevel: 2, proMastered: false }, 2, [9, 9, 9])).toMatchObject({ outcome: { status: "pro-mastered", first: true }, next: { proMastered: true } });
-    expect(evaluateMastery({ currentLevel: 0, unlockedLevel: 2, proMastered: false }, 0, [9, 9, 9]).outcome.status).toBe("already-unlocked");
+    expect(evaluateMastery({ currentLevel: 2, unlockedLevel: 2, proMastered: false }, 2, mixed([9, 9, 9]))).toMatchObject({ outcome: { status: "pro-mastered", first: true }, next: { proMastered: true } });
+    expect(evaluateMastery({ currentLevel: 0, unlockedLevel: 2, proMastered: false }, 0, mixed([9, 9, 9])).outcome.status).toBe("already-unlocked");
+  });
+
+  it("R-MAST-01: the last 3 must cover 2 different templates; a re-served template can't carry a unit alone", () => {
+    const fresh = { currentLevel: 0, unlockedLevel: 0, proMastered: false };
+    // 4, then the same template re-served (R-SEL-02) three times at 10: average 10, but one template.
+    const same = evaluateMastery(fresh, 0, { scores: [4, 10, 10, 10], templateIds: ["P2", "P2", "P2", "P2"], servedTemplates: 2 });
+    expect(same.outcome).toMatchObject({ status: "not-yet", reason: "variety", distinctTemplates: 1, requiredTemplates: 2, average: 10 });
+    expect(same.next.unlockedLevel).toBe(0);
+    // One different template in the last 3 is enough.
+    const varied = evaluateMastery(fresh, 0, { scores: [10, 9, 8], templateIds: ["P2", "P5", "P2"], servedTemplates: 2 });
+    expect(varied.outcome).toMatchObject({ status: "unlocked", unlockedLevel: 1 });
+    // Only the last 3 count: an older different template doesn't help.
+    const old = evaluateMastery(fresh, 0, { scores: [9, 9, 9, 9], templateIds: ["P5", "P2", "P2", "P2"], servedTemplates: 2 });
+    expect(old.outcome).toMatchObject({ status: "not-yet", reason: "variety" });
+    // Pro is held to the same rule.
+    expect(evaluateMastery({ currentLevel: 2, unlockedLevel: 2, proMastered: false }, 2, { scores: [9, 9, 9], templateIds: ["X3", "X3", "X3"], servedTemplates: 2 }).outcome.status).toBe("not-yet");
+  });
+
+  it("R-MAST-01: a unit that serves only one template needs only that one", () => {
+    expect(requiredTemplates(1)).toBe(1);
+    expect(requiredTemplates(2)).toBe(2);
+    expect(requiredTemplates(5)).toBe(2);
+    const r = evaluateMastery({ currentLevel: 0, unlockedLevel: 0, proMastered: false }, 0, { scores: [8, 8, 8], templateIds: ["C3", "C3", "C3"], servedTemplates: 1 });
+    expect(r.outcome).toMatchObject({ status: "unlocked", unlockedLevel: 1 });
   });
 
   it("R-LVL-01: the learner chooses; locked levels are refused; unlocked levels stay unlocked", () => {
@@ -29,7 +57,7 @@ describe("progress engine (steps 8–11)", () => {
     const down = chooseLevel({ ...s, currentLevel: 1 }, 0);
     expect(down.ok && down.next.unlockedLevel).toBe(1);
     // a poor run after unlocking never re-locks
-    expect(evaluateMastery({ currentLevel: 1, unlockedLevel: 1, proMastered: false }, 0, [1, 1, 1]).next.unlockedLevel).toBe(1);
+    expect(evaluateMastery({ currentLevel: 1, unlockedLevel: 1, proMastered: false }, 0, mixed([1, 1, 1])).next.unlockedLevel).toBe(1);
   });
 
   it("TC-XP-01 R-XP-01: daily goal 2; scores 7 then 9 on the same day → +70, then +90 and +50 once; streak 1", () => {

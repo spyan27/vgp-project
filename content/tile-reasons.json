@@ -1,0 +1,71 @@
+{
+  "templates": {
+    "C2": {
+      "status": "draft",
+      "items": {
+        "s": "The subject line carries the ask, so {manager} knows what this is before opening it.",
+        "a": "The ask comes first in the body, so {manager} can answer it before reading anything else.",
+        "r": "The reason follows the ask. It explains the request without burying it.",
+        "d": "Showing what’s already done tells {manager} the work is moving and offers an early look.",
+        "c": "The offer goes last: it respects {deadline} if the date can’t move, and closes on a helpful note."
+      }
+    },
+    "C6": {
+      "status": "draft",
+      "items": {
+        "s": "The subject line gives {director} the status and the decision before they open the email.",
+        "h": "The bottom line comes first, so a two-minute read starts with what matters.",
+        "d": "The decision and your recommendation come next, because that is what {director} has to act on.",
+        "w": "The reason backs up your recommendation, right after the decision it supports.",
+        "l": "Details go last and stay optional, so {director} opens them only if needed."
+      }
+    },
+    "M2": {
+      "status": "draft",
+      "items": {
+        "h": "The headline first tells everyone the status in one breath.",
+        "d": "Progress since last week comes second, as evidence for the headline.",
+        "b": "The blocker comes with a specific ask of {coworker}, after the group knows where things stand.",
+        "n": "What’s next closes the update, so the group knows what to expect from you."
+      }
+    },
+    "M4": {
+      "status": "draft",
+      "items": {
+        "g": "Reading the agenda first tells you what the meeting is for.",
+        "q": "Your question comes after the agenda, so it’s about what will actually be discussed.",
+        "j": "Joining early means tech trouble doesn’t eat the start of the call.",
+        "n": "During the call, capture the action items with your name on them.",
+        "f": "Confirming with {manager} afterward makes sure nothing slips."
+      }
+    },
+    "P1": {
+      "status": "draft",
+      "items": {
+        "a": "{client}’s 11:00 call is a fixed outside deadline, so it comes first.",
+        "b": "{manager}’s request is due today, so it’s next once the client is covered.",
+        "c": "{coworker}’s question is about next week, so it can wait a little.",
+        "d": "Reorganizing the folder is housekeeping. It fills the gaps."
+      }
+    },
+    "P6": {
+      "status": "draft",
+      "items": {
+        "m": "A one-line heads-up to {manager} goes first, while there’s still time for them to weigh in.",
+        "s": "The slides are due at 1:00, the hardest deadline of the day.",
+        "u": "You promised {client} an update by end of day, so it comes after the 1:00 deadline.",
+        "d": "{director} said “no rush,” so it can wait, even though it’s from a director.",
+        "h": "Cleaning up files has no deadline, so it goes last."
+      }
+    },
+    "X2": {
+      "status": "draft",
+      "items": {
+        "o": "Owning it plainly comes first, so {manager} hears it from you without hedging.",
+        "i": "Sizing the impact next tells {manager} how big the problem is.",
+        "f": "Then the fix, letting {manager} decide who sends it to {client}.",
+        "p": "Prevention goes last: it shows this won’t happen again, once the problem is handled."
+      }
+    }
+  }
+}

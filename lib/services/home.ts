@@ -66,11 +66,11 @@ function sections(l: Learner): PathSection[] {
       const mastered = level < s.unlockedLevel || (level === 2 && s.proMastered);
       const nextIdx = Math.min(attempts, NODES_PER_UNIT - 1);
       const isPick = pick?.skill === skill && pick.level === level;
-      const href = `/play/start?skill=${skill}&level=${level}`;
+      const href = `/play/new?skill=${skill}&level=${level}`;
       const nodes = Array.from({ length: NODES_PER_UNIT }, (_, index) => {
         if (!unlocked) return { index, state: "locked" as const, href: null };
         if (index === nextIdx && !(mastered && attempts >= NODES_PER_UNIT))
-          return { index, state: (isPick ? "current" : "available") as NodeState, href: isPick ? "/play/start" : href };
+          return { index, state: (isPick ? "current" : "available") as NodeState, href: isPick ? "/play/new" : href };
         if (index < attempts) return { index, state: "completed" as const, href };
         return { index, state: "upcoming" as const, href: null };
       });

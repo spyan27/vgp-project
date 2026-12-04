@@ -63,6 +63,7 @@ model ScenarioInstance {
   source         String // model | fallback
   qcPassed       Boolean
   servedAt       DateTime @default(now()) // reset on retry; the 120 s timer counts from here (R-RESP-01)
+  claudeAssisted Boolean  @default(false) // "Let Claude play" was used on this scenario (demo flag, CLAUDE.md §14)
   createdAt      DateTime @default(now())
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -86,6 +87,7 @@ model Attempt {
   explanation       String?
   explanationSource String? // model | fallback
   kind              String // practice | baseline | assessment
+  answeredBy        String   @default("learner") // learner | claude ("Let Claude play"; excluded from pilot metrics)
   createdAt         DateTime @default(now())
 
   user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)

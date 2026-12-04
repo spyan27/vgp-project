@@ -11,6 +11,8 @@ import {
   standardItemProblems,
   standardSet,
   template,
+  tileReasonsFile,
+  type TileReasons,
   unknownSlots,
   type Level,
   type Skill,
@@ -32,6 +34,8 @@ export interface Content {
   baseline: StandardItem[];
   assessment: StandardItem[];
   slots: Slots;
+  /** Per-tile reasons for order templates (feedback sheet). */
+  tileReasons: TileReasons;
 }
 
 function readJson(file: string, problems: string[]): unknown {
@@ -121,8 +125,34 @@ export function loadContentFrom(dir: string): Content {
     .filter((id, i) => allIds.indexOf(id) !== i)
     .forEach((id) => problems.push(`content: id ${id} is used more than once across files`));
 
+  // tile-reasons.json (optional file): every entry must match an order template's items exactly.
+  let tileReasons: TileReasons = {};
+  const trFile = path.join(dir, "tile-reasons.json");
+  if (fs.existsSync(trFile)) {
+    const raw = readJson(trFile, problems);
+    if (raw !== undefined) {
+      const r = tileReasonsFile.safeParse(raw);
+      if (!r.success) problems.push(...zodProblems("tile-reasons.json", r.error));
+      else tileReasons = r.data.templates;
+    }
+  }
+  for (const [id, entry] of Object.entries(tileReasons)) {
+    const t = templates.find((x) => x.id === id);
+    if (!t) problems.push(`tile-reasons.json: ${id} is not a template`);
+    else if (t.format !== "order") problems.push(`tile-reasons.json: ${id} is not a "Put in order" template`);
+    else {
+      const want = t.items.map((i) => i.id).sort().join(",");
+      const got = Object.keys(entry.items).sort().join(",");
+      if (want !== got) problems.push(`tile-reasons.json: ${id} needs a reason for exactly items ${want}, got ${got}`);
+    }
+    if (slots) {
+      const unknown = unknownSlots(entry.items, slots);
+      if (unknown.length) problems.push(`tile-reasons.json: ${id}: unknown slot(s) {${unknown.join("}, {")}}`);
+    }
+  }
+
   if (problems.length || !slots) throw new ContentError(problems);
-  return { version, templates, baseline, assessment, slots };
+  return { version, templates, baseline, assessment, slots, tileReasons };
 }
 
 export const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -158,4 +188,10 @@ export function servedBaseline(content: Content, skills: Skill[], env?: NodeJS.P
 
 export function servedAssessment(content: Content, skills: Skill[], env?: NodeJS.ProcessEnv): StandardItem[] {
   return servable(content.assessment, env).filter((a) => skills.includes(a.skill));
+}
+
+/** Per-tile reasons for an order template, if any may be served (approved, or drafts in development). */
+export function servedTileReasons(content: Content, templateId: string, env?: NodeJS.ProcessEnv): Record<string, string> | null {
+  const entry = content.tileReasons[templateId];
+  return entry && (entry.status === "approved" || draftsAllowed(env)) ? entry.items : null;
 }

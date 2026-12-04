@@ -118,7 +118,7 @@ The flow follows the team's workflow diagram. Each step is tagged by who decides
 - **Step 8, update skills (RULE):** save the attempt; recompute last-3 average and growth versus baseline.
 - **Step 9, award XP (RULE, R-XP-01):** points, streak, daily goal.
 - **Progress dashboard (output):** level, skills, streak, growth versus baseline.
-- **Mastered? (RULE, R-MAST-01):** last 3 attempts at this skill and level average 8 or higher. If no, return to step 3.
+- **Mastered? (RULE, R-MAST-01):** last 3 attempts at this skill and level average 8 or higher and include at least 2 different templates. If no, return to step 3.
 - **Step 10, unlock levels (RULE):** Foundations, then Applied, then Pro.
 - **Step 11, choose level (PERSON, R-LVL-01):** move up or keep practicing this unit, then return to step 3.
 
@@ -153,6 +153,7 @@ The app has 4 skills × 3 levels = 12 units. Each unit is a skill at a level, fo
 
 - `/content/templates/*.json`: challenge templates.
 - `/content/baseline.json` and `/content/assessment.json`: standard items, no slots, the same for everyone.
+- `/content/tile-reasons.json`: per-tile reasons for "Put in order" templates, shown on the feedback sheet. Each entry has its own `status`; kept apart from the templates so ported prototype wording stays verbatim.
 - `/content/slots.json`: people (manager, second manager, coworker, director, client, each with name and role), projects by team type, deadlines.
 - `/content/VERSION`: bump on every content change.
 
@@ -201,7 +202,7 @@ Every rule below must be enforced in code and covered by at least one test named
 | R-RESP-01 | A blank or timed-out response (120 seconds per challenge) is not scored and creates no attempt. The learner is offered a retry of the same scenario. | Scoring |
 | R-SCORE-01 | Score only from the answer key, 0 to 10. Pick a reply: the option's points. Put in order: round(10 × pairs in the correct relative order ÷ total pairs). Branching: sum of two steps, 0 to 5 each. | Scoring |
 | R-EXPL-01 | Feedback is plain and friendly, at most 3 sentences, names the scenario's people, never shames, and never contradicts the key. If it fails validation, show the key's own rationale instead. | UX tone |
-| R-MAST-01 | A unit is mastered when the last 3 attempts at that skill and level average 8.0 or higher. Mastery unlocks the next level. | Progression |
+| R-MAST-01 | A unit is mastered when the last 3 attempts at that skill and level average 8.0 or higher and include at least 2 different templates (or every template the unit serves, if it has fewer). Mastery unlocks the next level, and the celebration screen shows the 3 attempts that earned it. | Progression |
 | R-LVL-01 | The learner chooses whether to move up or keep practicing. The app never changes a level on its own. Unlocked levels stay unlocked. | Progression |
 | R-XP-01 | XP = score × 10. +50 XP once per local day when the daily goal is met. The streak counts consecutive local days with at least one scored challenge. | Gamification |
 | R-PRIV-01 | Never send the learner's email, writing goals, or any free text they typed to the model. The learner's first name may appear only in the final rendered text, inserted by our code after the model returns. | Privacy |
@@ -252,7 +253,7 @@ The app should feel like a mainstream language-learning game: bright, rounded, p
 
 **Feedback**
 
-- After Check, a bottom sheet slides up. Score 8 to 10: green, "Nice!" or similar, with the score. Score 5 to 7: amber, "Almost." Score 0 to 4: red, "Not quite." Each sheet shows the explanation (R-EXPL-01), the best answer when it wasn't chosen, a "This answer seems wrong" link, and a big **Continue** button.
+- After Check, a bottom sheet slides up. Score 8 to 10: green, "Nice!" or similar, with the score. Score 5 to 7: amber, "Almost." Score 0 to 4: red, "Not quite." Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" every tile with where you placed it, where it belongs and why. Then a "This answer seems wrong" link and a big **Continue** button.
 - After Continue: a short XP screen (+XP, streak, daily-goal progress), then back to the path.
 - Level unlocked: a full-screen celebration with a light confetti burst, then the choice from step 11 as two large buttons ("Move up to Applied" and "Keep practicing").
 
@@ -350,6 +351,14 @@ Rules for the log:
 ## 14. Spec additions (approved by the team; each is logged in TRACE.md)
 
 - **Demo user (added 2026-12-01).** The sign-in screen has a "Skip setup: use the demo learner" button. It signs in as a seeded demo learner who has already finished setup and the baseline, so the live demo can go straight to the lesson path. The seed is `npm run db:seed`. The demo learner is a normal learner record: every rule in section 8 applies to it, and its events are logged like any other learner's.
+
+### Team feedback, Module 12 (added 2026-12-04; Kunj's feedback of 12/1 and 12/14; logged in TRACE.md)
+
+- **"Writing your scenario" screen.** Tapping a lesson node opens `/play/new`, which shows right away that the AI is writing the scenario (picking the challenge, writing it, checking the key), then opens the challenge. Locked units are refused there as well (RT-LVL-01). `GET /play/start` still works.
+- **Harder level gates (R-MAST-01).** The last 3 attempts must include at least 2 different templates, so a template re-served after a low score (R-SEL-02), whose answer the learner has already seen, can't master a unit by itself. The average-8 rule and the R-SEL-02 re-serve are unchanged. The XP screen says when variety is what's missing, and the celebration lists the 3 tries that earned mastery.
+- **Shuffled option display.** In the content files the keyed answer is almost always option `a`. Practice scenarios show reply options in an order seeded by the scenario id (stable on reload). Baseline and assessment items use one fixed order seeded by the item id, the same for everyone (R-BASE-01). Ids, points and keys are unchanged. Our code shuffles, never the model (R-GEN-01).
+- **Feedback sheet.** See §10. The 3-sentence limit in R-EXPL-01 applies to the AI explanation paragraph. The key's own rationale is shown below it under labelled headings. When the explanation falls back to the key's rationale, the paragraph is hidden so the same text isn't shown twice. Per-tile reasons live in `/content/tile-reasons.json`, all `draft` until the team approves them.
+- **"Let Claude play" (feature flag).** `CLAUDE_PLAYER=true` adds a "Let Claude play" button to challenges. Claude gets only what the learner sees (situation, question, choices with ids, in display order). It never gets points, the key, the rationale or learner data, and the learner's name is sent as `{name}` (R-GEN-01, R-PRIV-01). Its pick fills in the answer, and the presenter taps Check, so the key scores it like any answer (R-SCORE-01). The prompt is in `/prompts/play-challenge.md`. In production the flag works only for the demo learner. A scenario where Claude was used is stored as `claudeAssisted`, its attempt as `answeredBy: "claude"`, and `npm run metrics` leaves those attempts out. Events use step `claude-play`.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 

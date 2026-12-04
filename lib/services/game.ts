@@ -12,7 +12,11 @@ import { fromJson, toJson } from "../json";
 import { TIME_LIMIT_SECONDS } from "../types";
 import { anthropicCaller, type ModelCaller } from "../ai/model";
 import { writeScenario } from "../ai/write-scenario";
+import { claudePlay, type PlayResult, type PlayView } from "../ai/play";
 import { planNext, type PlanResult } from "./plan";
+import { optionOrder, seededShuffle } from "../engine/shuffle";
+
+export { optionOrder, seededShuffle };
 
 export interface Deps {
   model: ModelCaller;
@@ -61,18 +65,7 @@ export async function startChallenge(userId: string, requested?: { skill?: strin
 
 /** Deterministic shuffle seeded by the scenario id, never equal to the correct order. */
 export function tileOrder(ids: string[], correct: string[], seed: string): string[] {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  const rnd = () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return ((h ^= h >>> 16) >>> 0) / 4294967296;
-  };
-  const a = [...ids];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
+  const a = seededShuffle(ids, seed);
   if (a.join() === correct.join()) [a[0], a[1]] = [a[1], a[0]];
   return a;
 }
@@ -96,6 +89,16 @@ export interface ScenarioView {
   secondsLeft: number;
   timeLimit: number;
   scored: boolean;
+  /** "Let Claude play" button (demo feature flag). */
+  claudePlayer: boolean;
+}
+
+/**
+ * Demo feature flag: CLAUDE_PLAYER=true shows "Let Claude play". In production
+ * it is limited to the demo learner, so real pilot learners never see it.
+ */
+export function claudePlayerEnabled(user: { isDemo: boolean }, env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.CLAUDE_PLAYER === "true" && (env.NODE_ENV !== "production" || user.isDemo);
 }
 
 export async function loadScenario(userId: string, scenarioId: string) {
@@ -128,14 +131,15 @@ export async function getScenarioView(userId: string, scenarioId: string, now = 
     secondsLeft: Math.max(0, Math.round(TIME_LIMIT_SECONDS - elapsed)),
     timeLimit: TIME_LIMIT_SECONDS,
     scored: l.si.attempts.length > 0,
+    claudePlayer: claudePlayerEnabled(l.user),
   };
-  if (t.format === "mc") Object.assign(view, { prompt: t.prompt, options: t.options.map((o) => ({ id: o.id, text: o.text })) });
+  if (t.format === "mc") Object.assign(view, { prompt: t.prompt, options: optionOrder(t.options, scenarioId).map((o) => ({ id: o.id, text: o.text })) });
   if (t.format === "order") {
     const byId = new Map(t.items.map((i) => [i.id, i]));
     view.prompt = t.prompt;
     view.items = tileOrder(t.items.map((i) => i.id), t.correct, scenarioId).map((id) => ({ id, text: byId.get(id)!.text }));
   }
-  if (t.format === "branch") view.steps = t.steps.map((s) => ({ prompt: s.prompt, options: s.options.map((o) => ({ id: o.id, text: o.text })) }));
+  if (t.format === "branch") view.steps = t.steps.map((s, i) => ({ prompt: s.prompt, options: optionOrder(s.options, `${scenarioId}:${i}`).map((o) => ({ id: o.id, text: o.text })) }));
   return view;
 }
 
@@ -166,4 +170,38 @@ export async function retryScenario(userId: string, scenarioId: string, now = ne
   await prisma.scenarioInstance.update({ where: { id: si.id }, data: { servedAt: now } });
   await logEvent({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, retry: true, sameScenario: true } });
   return true;
+}
+
+/**
+ * "Let Claude play": Claude answers one step from the learner's view only.
+ * The scenario is marked claudeAssisted so the attempt is recorded as
+ * answeredBy "claude" and left out of the pilot metrics.
+ */
+export async function claudePick(userId: string, scenarioId: string, step1Choice: string | null, deps: Deps = defaultDeps()): Promise<PlayResult> {
+  const l = await loadScenario(userId, scenarioId);
+  if (!l || l.si.attempts.length) return { ok: false, message: "That challenge isn’t available. Head back to the path." };
+  if (!claudePlayerEnabled(l.user)) return { ok: false, message: "Claude can’t play here." };
+  // The model gets the scenario with the learner's name as {name} (R-PRIV-01), in the same order the learner sees.
+  const { filled: t, sender } = fillTemplate(l.template, l.values, getContent().slots, "{name}");
+  const common = { templateId: t.id, title: t.title, channel: t.channel, stakes: t.stakes, sender, body: t.body };
+  let view: PlayView;
+  if (t.format === "mc") {
+    view = { ...common, kind: "pick", question: t.prompt, choices: optionOrder(t.options, scenarioId).map((o) => ({ id: o.id, text: o.text })) };
+  } else if (t.format === "order") {
+    const byId = new Map(t.items.map((i) => [i.id, i]));
+    view = { ...common, kind: "order", question: t.prompt, choices: tileOrder(t.items.map((i) => i.id), t.correct, scenarioId).map((id) => ({ id, text: byId.get(id)!.text })) };
+  } else {
+    const n = step1Choice ? 1 : 0;
+    const after = step1Choice ? t.steps[0].options.find((o) => o.id === step1Choice)?.after : undefined;
+    if (step1Choice && after === undefined) return { ok: false, message: "Pick step 1 first." };
+    view = {
+      ...common,
+      kind: "pick",
+      question: t.steps[n].prompt,
+      choices: optionOrder(t.steps[n].options, `${scenarioId}:${n}`).map((o) => ({ id: o.id, text: o.text })),
+      step: { number: (n + 1) as 1 | 2, ...(after ? { after } : {}) },
+    };
+  }
+  if (!l.si.claudeAssisted) await prisma.scenarioInstance.update({ where: { id: l.si.id }, data: { claudeAssisted: true } });
+  return claudePlay({ userId, scenarioId, view, learnerName: l.user.firstName, model: deps.model, log: deps.log });
 }

@@ -96,7 +96,8 @@ export interface Sender {
  * `{name}`: pass the learner's first name for display, or "{name}" to keep the
  * placeholder (for anything sent to the model, R-PRIV-01).
  */
-export function fillTemplate(t: Template, values: SlotValues, slots: Slots, learnerName: string): { filled: Template; sender: Sender } {
+/** Fill `{slot}` placeholders in every string of a value (strings, arrays, objects). People slots use first names. */
+export function fillStrings<T>(value: T, values: SlotValues, learnerName: string): T {
   const map: Record<string, string> = { name: learnerName };
   for (const [k, v] of Object.entries(values)) map[k] = isPeople(k) ? firstName(v) : v;
   const fill = (v: unknown): unknown => {
@@ -105,8 +106,12 @@ export function fillTemplate(t: Template, values: SlotValues, slots: Slots, lear
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]));
     return v;
   };
+  return fill(structuredClone(value)) as T;
+}
+
+export function fillTemplate(t: Template, values: SlotValues, slots: Slots, learnerName: string): { filled: Template; sender: Sender } {
   // Only text fields are filled; ids, points, best and order are copied untouched.
-  const filled = fill(structuredClone(t)) as Template;
+  const filled = fillStrings(t, values, learnerName);
   let sender: Sender = { name: "You", role: "Note to self" };
   if (t.from !== "self") {
     const full = values[t.from];

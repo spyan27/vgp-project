@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { branchNextAction, chooseLevelAction, reportAction, retryAction, submitAction, timeoutAction } from "@/app/actions/play";
+import { branchNextAction, chooseLevelAction, claudePickAction, reportAction, retryAction, submitAction, timeoutAction } from "@/app/actions/play";
 import { ErrorText } from "@/components/ui";
 import { Flame, GoalRing } from "@/components/progress";
 import type { ScoredResult } from "@/lib/services/attempt";
@@ -35,6 +35,9 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   const [after, setAfter] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   const [result, setResult] = useState<ScoredResult | null>(null);
+  const [claude, setClaude] = useState<{ reason: string } | null>(null);
+  const [claudeUsed, setClaudeUsed] = useState(false);
+  const [thinking, startThinking] = useTransition();
   const [pending, start] = useTransition();
   const [left, setLeft] = useState(view.secondsLeft);
   const deadline = useRef(Date.now() + view.secondsLeft * 1000);
@@ -63,6 +66,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   }, [phase, view.scenarioId]);
 
   const reset = useCallback(() => {
+    setClaude(null);
     setChoice(null);
     setPlaced([]);
     setStep1(null);
@@ -81,6 +85,18 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
       setPhase("answer");
     });
 
+  /** "Let Claude play" (demo flag): fill in Claude's answer; the presenter taps Check to score it from the key. */
+  const letClaudePlay = () =>
+    startThinking(async () => {
+      setError(undefined);
+      const r = await claudePickAction(view.scenarioId, onBranchStep2 ? step1 : null);
+      if (!r.ok) return setError(r.message);
+      setClaudeUsed(true);
+      if (Array.isArray(r.answer)) setPlaced(r.answer);
+      else setChoice(r.answer);
+      setClaude({ reason: r.reason });
+    });
+
   const check = () => {
     if (!answered || pending) return;
     if (view.format === "branch" && !onBranchStep2) {
@@ -91,6 +107,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         setStep1(picked);
         setAfter(r.after);
         setChoice(null);
+        setClaude(null);
         setError(undefined);
         window.scrollTo(0, 0);
       });
@@ -164,12 +181,27 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         {view.format === "branch" && (
           <OptionCards key={onBranchStep2 ? "s2" : "s1"} label={view.steps![onBranchStep2 ? 1 : 0].prompt} options={view.steps![onBranchStep2 ? 1 : 0].options} value={choice} onChange={setChoice} />
         )}
+        {claude && (
+          <div className="pop-in flex items-start gap-3" role="status">
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#8e3fb0] text-sm font-extrabold text-white">AI</span>
+            <div className="rounded-[16px] border-2 border-line bg-surface px-4 py-3">
+              <p className="text-xs font-extrabold tracking-wide text-muted uppercase">Claude’s pick</p>
+              <p className="mt-1">{claude.reason || "Here’s my answer."}</p>
+              <p className="mt-1 text-sm text-muted">Tap Check to score it against the answer key.</p>
+            </div>
+          </div>
+        )}
         <ErrorText>{error}</ErrorText>
       </main>
 
       {phase === "answer" && (
         <div className="sticky bottom-0 border-t-2 border-line bg-bg py-4">
-          <button type="button" className="btn btn-primary" disabled={!answered || pending} onClick={check}>
+          {view.claudePlayer && (
+            <button type="button" className="btn btn-secondary mb-3" disabled={thinking || pending} onClick={letClaudePlay}>
+              {thinking ? "Claude is thinking…" : "Let Claude play"}
+            </button>
+          )}
+          <button type="button" className="btn btn-primary" disabled={!answered || pending || thinking} onClick={check}>
             {pending ? "Checking…" : view.format === "branch" && !onBranchStep2 ? "Continue" : "Check"}
           </button>
         </div>
@@ -190,7 +222,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         </div>
       )}
 
-      {phase === "feedback" && result && <FeedbackSheet result={result} onContinue={() => setPhase("xp")} />}
+      {phase === "feedback" && result && <FeedbackSheet result={result} byClaude={claudeUsed} onContinue={() => setPhase("xp")} />}
       {phase === "xp" && result && (
         <XpScreen
           result={result}
@@ -211,7 +243,7 @@ const BANDS = {
   notyet: { cls: "bg-bad-soft text-bad-ink", head: ["Not quite."] },
 } as const;
 
-function FeedbackSheet({ result, onContinue }: { result: ScoredResult; onContinue: () => void }) {
+function FeedbackSheet({ result, byClaude, onContinue }: { result: ScoredResult; byClaude: boolean; onContinue: () => void }) {
   const b = BANDS[result.band];
   const head = result.score === 10 ? b.head[b.head.length - 1] : b.head[0];
   const [reporting, setReporting] = useState(false);
@@ -233,22 +265,11 @@ function FeedbackSheet({ result, onContinue }: { result: ScoredResult; onContinu
             <span className="text-lg">/10</span>
           </span>
         </div>
-        <p className="mt-2 leading-relaxed">{result.explanation}</p>
-        {result.bestAnswer && (
-          <div className="mt-3 rounded-xl bg-bg/60 p-3 text-ink">
-            <p className="text-xs font-extrabold tracking-wide uppercase">Best answer</p>
-            <p className="mt-1">{result.bestAnswer}</p>
-          </div>
-        )}
-        {result.orderReview && result.score < 10 && (
-          <ol className="mt-3 grid gap-1 text-sm">
-            {result.orderReview.map((r) => (
-              <li key={r.correctPos}>
-                <strong>{r.correctPos}.</strong> {r.text} {r.yourPos !== r.correctPos && <span className="opacity-80">(you had it at {r.yourPos})</span>}
-              </li>
-            ))}
-          </ol>
-        )}
+        {byClaude && <p className="mt-1 inline-block rounded-full bg-bg/70 px-3 py-0.5 text-xs font-extrabold tracking-wide text-ink uppercase">Answered by Claude</p>}
+        <p className="mt-1 text-lg font-extrabold">{verdictLine(result.review)}</p>
+        {/* The AI's explanation (R-EXPL-01). When it fell back, the key's rationale below already says the same thing. */}
+        {result.explanationSource === "model" && <p className="mt-2 leading-relaxed">{result.explanation}</p>}
+        <ReviewDetails review={result.review} />
         <div className="mt-3 text-sm">
           {reported ? (
             <p role="status" className="font-bold">{reported}</p>
@@ -280,6 +301,95 @@ function FeedbackSheet({ result, onContinue }: { result: ScoredResult; onContinu
   );
 }
 
+/** Where the learner stands on R-MAST-01, in one line. */
+function masteryNote(result: ScoredResult): string {
+  const m = result.mastery;
+  const lv = LEVELS[result.level];
+  if (m.status === "not-yet" && m.reason === "attempts") {
+    const n = 3 - m.attempts;
+    return `${n} more ${n === 1 ? "try" : "tries"} at ${lv} before mastery can count`;
+  }
+  if (m.status === "not-yet" && m.reason === "variety")
+    return `Last 3 at ${lv}: ${m.average?.toFixed(1)}. To master it, show it on a different situation too: your next one will mix it up.`;
+  return `Last 3 at ${lv}: ${result.unit.recentAverage?.toFixed(1)} (8.0 to master)`;
+}
+
+/** One direct line: right or wrong, before any nuance. */
+function verdictLine(r: ScoredResult["review"]): string {
+  if (r.format === "mc") return r.correct ? "Right: you picked the best reply." : `Not the best reply. Yours earned ${r.yours.pts} of 10.`;
+  if (r.format === "order") return r.correct ? "Right: every part is in the best order." : `${r.rightSpots} of ${r.total} parts in the right spot.`;
+  const right = r.steps.filter((s) => s.correct).length;
+  return right === 2 ? "Right: both steps were the best call." : right === 1 ? `One of two steps was the best call.` : "Neither step was the best call.";
+}
+
+function Mark({ ok }: { ok: boolean }) {
+  return (
+    <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-on-color ${ok ? "bg-primary" : "bg-error"}`} aria-hidden="true">
+      {ok ? "✓" : "✗"}
+    </span>
+  );
+}
+
+function Choice({ label, c, ok }: { label: string; c: { text: string; pts: number; max: number; why: string }; ok: boolean }) {
+  return (
+    <div className="rounded-xl bg-bg/70 p-3 text-ink">
+      <p className="flex items-center gap-2 text-xs font-extrabold tracking-wide uppercase">
+        <Mark ok={ok} />
+        {label} <span className="ml-auto tabular-nums normal-case">{c.pts}/{c.max}</span>
+        <span className="sr-only">{ok ? "(right)" : "(not the best)"}</span>
+      </p>
+      <p className="mt-1 font-bold">{c.text}</p>
+      <p className="mt-1 text-sm leading-relaxed">{c.why}</p>
+    </div>
+  );
+}
+
+/** Direct right/wrong for each part, with the key's own reasoning (CLAUDE.md §10). */
+function ReviewDetails({ review }: { review: ScoredResult["review"] }) {
+  if (review.format === "mc")
+    return (
+      <div className="mt-3 grid gap-2">
+        <Choice label="Your answer" c={review.yours} ok={review.correct} />
+        {review.best && <Choice label="Best answer" c={review.best} ok />}
+      </div>
+    );
+  if (review.format === "branch")
+    return (
+      <div className="mt-3 grid gap-3">
+        {review.steps.map((s, i) => (
+          <div key={i} className="grid gap-2">
+            <p className="text-sm font-extrabold">Step {i + 1}: {s.prompt}</p>
+            <Choice label="Your pick" c={s.yours} ok={s.correct} />
+            {s.best && <Choice label="Best pick" c={s.best} ok />}
+          </div>
+        ))}
+      </div>
+    );
+  return (
+    <div className="mt-3 grid gap-2">
+      <ol className="grid gap-2" aria-label="The best order, part by part">
+        {review.tiles.map((t) => (
+          <li key={t.correctPos} className="rounded-xl bg-bg/70 p-3 text-ink">
+            <p className="flex items-start gap-2">
+              <Mark ok={t.correct} />
+              <span>
+                <strong>{t.correctPos}.</strong> {t.text}
+                <span className="sr-only">{t.correct ? " (you had this in the right spot)" : ""}</span>
+              </span>
+            </p>
+            {!t.correct && <p className="mt-1 pl-8 text-sm font-bold">You had it at {t.yourPos}. It belongs at {t.correctPos}.</p>}
+            {t.why && <p className="mt-1 pl-8 text-sm leading-relaxed">{t.why}</p>}
+          </li>
+        ))}
+      </ol>
+      <div className="rounded-xl bg-bg/70 p-3 text-ink">
+        <p className="text-xs font-extrabold tracking-wide uppercase">The pattern</p>
+        <p className="mt-1 text-sm leading-relaxed">{review.whyOrder}</p>
+      </div>
+    </div>
+  );
+}
+
 function XpScreen({ result, onContinue }: { result: ScoredResult; onContinue: () => void }) {
   const total = result.xp.earned + result.xp.bonus;
   return (
@@ -297,15 +407,33 @@ function XpScreen({ result, onContinue }: { result: ScoredResult; onContinue: ()
             <p className="mt-1 text-sm text-muted">today’s goal</p>
           </div>
         </div>
-        <p className="mt-6 text-sm text-muted">
-          {result.unit.attemptsAtLevel >= 3
-            ? `Last 3 at ${LEVELS[result.level]}: ${result.unit.recentAverage?.toFixed(1)} (8.0 to master)`
-            : `${3 - result.unit.attemptsAtLevel} more ${3 - result.unit.attemptsAtLevel === 1 ? "try" : "tries"} at ${LEVELS[result.level]} before mastery can count`}
-        </p>
+        <p className="mt-6 text-sm text-muted">{masteryNote(result)}</p>
         <button type="button" className="btn btn-primary mt-8" onClick={onContinue} autoFocus>
           Continue
         </button>
       </div>
+    </div>
+  );
+}
+
+/** What earned mastery: the last 3 tries, by situation and score (R-MAST-01). */
+function Evidence({ result }: { result: ScoredResult }) {
+  const ev = result.mastery.evidence;
+  if (!ev?.length) return null;
+  const situations = new Set(ev.map((e) => e.title)).size;
+  return (
+    <div className="card mt-6 text-left">
+      <p className="text-xs font-extrabold tracking-wide text-muted uppercase">
+        What you proved: {ev.length} tries, {situations} different {situations === 1 ? "situation" : "situations"}
+      </p>
+      <ul className="mt-2 grid gap-1">
+        {ev.map((e, i) => (
+          <li key={i} className="flex justify-between gap-3">
+            <span>{e.title}</span>
+            <strong className="tabular-nums">{e.score}/10</strong>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -333,6 +461,7 @@ function LevelUp({ result, onDone }: { result: ScoredResult; onDone: () => void 
             <p className="mt-2 text-muted">
               You mastered {SKILLS[result.skill]} at {LEVELS[result.level]}: your last three tries averaged {m.average.toFixed(1)}. Move up now, or keep practicing a little longer. It’s your call.
             </p>
+            <Evidence result={result} />
             <div className="mt-8 grid gap-3">
               <button type="button" className="btn btn-primary" disabled={pending} onClick={() => choose(m.unlockedLevel)} autoFocus>
                 Move up to {LEVELS[m.unlockedLevel]}
@@ -346,6 +475,7 @@ function LevelUp({ result, onDone }: { result: ScoredResult; onDone: () => void 
           <>
             <h2 id="lv-h" className="mt-4 text-3xl font-extrabold">Pro mastered!</h2>
             <p className="mt-2 text-muted">You’ve mastered every level of {SKILLS[result.skill]}. It stays in your rotation so it sticks.</p>
+            <Evidence result={result} />
             <button type="button" className="btn btn-primary mt-8" onClick={onDone} autoFocus>
               Continue
             </button>

@@ -1,0 +1,66 @@
+/**
+ * The structured part of the feedback sheet (CLAUDE.md §10, R-EXPL-01).
+ * Built only from the answer key: a direct right/wrong verdict for each part
+ * of the answer, plus the key's own reasoning for the learner's choice and for
+ * the best answer. Pure; no I/O. The AI explanation (at most 3 sentences)
+ * sits above this and is validated separately.
+ */
+import type { Template } from "../content/schema";
+import type { LearnerResponse } from "./scoring";
+
+export interface ChoiceReview {
+  text: string;
+  pts: number;
+  max: number;
+  why: string;
+}
+
+export type Review =
+  | { format: "mc"; correct: boolean; yours: ChoiceReview; best: ChoiceReview | null }
+  | { format: "branch"; steps: { prompt: string; correct: boolean; yours: ChoiceReview; best: ChoiceReview | null }[] }
+  | {
+      format: "order";
+      correct: boolean;
+      rightSpots: number;
+      total: number;
+      /** In the correct order. `why` is present when tile reasons may be served. */
+      tiles: { text: string; correctPos: number; yourPos: number; correct: boolean; why?: string }[];
+      whyOrder: string;
+    };
+
+const strip = (s: string) => s.replace(/^[“"]|[”"]$/g, "");
+
+/** `t` must be the filled template the learner saw; `tileReasons` must be filled too. */
+export function buildReview(t: Template, r: LearnerResponse, tileReasons: Record<string, string> | null): Review {
+  if (t.format === "mc") {
+    const mine = t.options.find((o) => o.id === r)!;
+    const best = t.options.find((o) => o.id === t.best)!;
+    const c = (o: typeof mine): ChoiceReview => ({ text: strip(o.text), pts: o.pts, max: 10, why: o.why });
+    return { format: "mc", correct: mine.id === best.id, yours: c(mine), best: mine.id === best.id ? null : c(best) };
+  }
+  if (t.format === "branch") {
+    const picks = r as [string, string];
+    return {
+      format: "branch",
+      steps: t.steps.map((s, i) => {
+        const mine = s.options.find((o) => o.id === picks[i])!;
+        const best = s.options.find((o) => o.id === s.best)!;
+        const c = (o: typeof mine): ChoiceReview => ({ text: strip(o.text), pts: o.pts, max: 5, why: o.why });
+        return { prompt: s.prompt, correct: mine.id === best.id, yours: c(mine), best: mine.id === best.id ? null : c(best) };
+      }),
+    };
+  }
+  const order = r as string[];
+  const tiles = t.correct.map((id, i) => {
+    const yourPos = order.indexOf(id) + 1;
+    return {
+      text: strip(t.items.find((x) => x.id === id)!.text),
+      correctPos: i + 1,
+      yourPos,
+      correct: yourPos === i + 1,
+      ...(tileReasons?.[id] ? { why: tileReasons[id] } : {}),
+    };
+  });
+  const rightSpots = tiles.filter((x) => x.correct).length;
+  return { format: "order", correct: rightSpots === tiles.length, rightSpots, total: tiles.length, tiles, whyOrder: t.whyOrder };
+}

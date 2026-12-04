@@ -53,9 +53,9 @@ export async function playOne(page: Page) {
   } else {
     await page.getByRole("radio").first().click();
   }
-  await page.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   const sheet = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Continue" }) });
-  await expect(sheet.getByText(/\/10/)).toBeVisible();
+  await expect(sheet.getByLabel(/^Score \d+ out of 10$/)).toBeVisible();
   await sheet.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(/\+\d+ XP/)).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
