@@ -15,7 +15,7 @@ export function TileOrder({ items, placed, onChange }: { items: { id: string; te
           const id = placed[i];
           return (
             <li key={i} className="flex items-stretch gap-2">
-              <span aria-hidden="true" className="flex w-8 shrink-0 items-center justify-center rounded-xl bg-surface font-extrabold text-muted">
+              <span aria-hidden="true" className="flex w-8 shrink-0 items-center justify-center rounded-xl border-2 border-line bg-card font-extrabold text-muted">
                 {i + 1}
               </span>
               {id ? (
@@ -23,19 +23,19 @@ export function TileOrder({ items, placed, onChange }: { items: { id: string; te
                   type="button"
                   onClick={() => onChange(placed.filter((x) => x !== id))}
                   aria-label={`Position ${i + 1}: ${byId.get(id)!.text}. Tap to send it back.`}
-                  className="grow rounded-[16px] border-2 border-b-4 border-secondary bg-surface px-3 py-2 text-left font-bold focus-visible:outline-3 focus-visible:outline-secondary"
+                  className="choice is-selected grow px-3 py-2 text-left"
                 >
                   {byId.get(id)!.text}
                 </button>
               ) : (
-                <span className="grow rounded-[16px] border-2 border-dashed border-line px-3 py-3 text-sm text-muted">Empty</span>
+                <span className="grow rounded-[16px] border-2 border-dashed border-steel px-3 py-3 text-sm text-muted">Empty</span>
               )}
             </li>
           );
         })}
       </ol>
       <div>
-        <p className="mb-2 text-xs font-bold tracking-wide text-muted uppercase" id="bank-label">
+        <p className="eyebrow mb-2" id="bank-label">
           {bank.length ? "Tap to place next" : "All placed. Tap a placed tile to change it."}
         </p>
         <div className="flex flex-wrap gap-2" role="group" aria-labelledby="bank-label">
@@ -44,7 +44,7 @@ export function TileOrder({ items, placed, onChange }: { items: { id: string; te
               key={i.id}
               type="button"
               onClick={() => onChange([...placed, i.id])}
-              className="rounded-[16px] border-2 border-b-4 border-line bg-bg px-3 py-2 text-left font-bold transition-transform focus-visible:outline-3 focus-visible:outline-secondary active:translate-y-0.5"
+              className="choice px-3 py-2 text-left"
             >
               {i.text}
             </button>

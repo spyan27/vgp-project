@@ -13,7 +13,7 @@ export default function SignUpPage() {
       <p className="mt-2 mb-6 text-muted">A few details so practice fits your role.</p>
       <SignUpForm />
       <p className="mt-6 text-center text-sm">
-        Already signed up? <Link className="font-bold text-secondary underline" href="/signin">Sign in</Link>
+        Already signed up? <Link className="font-bold text-primary underline" href="/signin">Sign in</Link>
       </p>
     </main>
   );

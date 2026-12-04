@@ -16,7 +16,7 @@ function Segmented({ name, label, options, value, onChange }: { name: string; la
           return (
             <label
               key={o.value}
-              className={`flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-[16px] border-2 border-b-4 px-3 font-extrabold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-secondary ${on ? "border-secondary bg-surface text-secondary" : "border-line"}`}
+              className="choice flex min-h-12 min-w-12 cursor-pointer items-center justify-center px-3 font-extrabold"
             >
               <input type="radio" name={name} value={o.value} checked={on} onChange={() => onChange(o.value)} className="sr-only" />
               {o.label}
@@ -75,7 +75,7 @@ export function RateForm({ skills }: { skills: { id: string; name: string }[] })
       />
       <div>
         <ErrorText>{state?.error}</ErrorText>
-        <div className="sticky bottom-0 bg-bg py-4">
+        <div className="sticky bottom-0 bg-page py-4">
           <button className="btn btn-primary" disabled={pending || !ready}>
             Start the quick test
           </button>

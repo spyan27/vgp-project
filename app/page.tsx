@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Capy, Logo } from "@/components/brand/Capy";
 import { DemoPicker } from "@/components/DemoPicker";
 import { LinkButton } from "@/components/ui";
 import { currentUser, STAGE_PATH } from "@/lib/session";
@@ -15,11 +16,11 @@ export default async function Welcome() {
   return (
     <main className="flex min-h-dvh flex-col justify-between py-10">
       <div>
-        <div className="flex items-center gap-2 text-xl font-extrabold text-primary">
-          <span aria-hidden="true" className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-color">U</span>
-          Unwritten
+        <Logo size={40} nameClass="text-xl" />
+        <div className="mt-10 flex items-end gap-4">
+          <h1 className="grow text-4xl leading-tight font-extrabold">Learn the rules nobody writes down.</h1>
+          <Capy mood="happy" size={132} className="capy-bob shrink-0" />
         </div>
-        <h1 className="mt-12 text-4xl leading-tight font-extrabold">Learn the rules nobody writes down.</h1>
         <p className="mt-4 text-lg text-muted">
           Two-minute challenges built on real workplace moments: picking the right channel, juggling deadlines, speaking up in meetings, and owning mistakes.
         </p>

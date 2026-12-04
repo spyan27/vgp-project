@@ -33,7 +33,7 @@ export function SignUpForm() {
           suppressHydrationWarning
           maxLength={500}
           rows={3}
-          className="rounded-[16px] border-2 border-line bg-bg px-3 py-2"
+          className="rounded-[16px] border-2 border-steel bg-card px-3 py-2"
           placeholder="For example: writing emails to senior people without overthinking them"
         />
         <span className="text-xs text-muted">Only you see this. It’s never sent to the AI.</span>
@@ -56,7 +56,7 @@ function Field(p: { label: string; name: string; type?: string; autoComplete?: s
         autoComplete={p.autoComplete}
         aria-invalid={!!p.describedBy}
         aria-describedby={p.describedBy}
-        className="min-h-12 rounded-[16px] border-2 border-line bg-bg px-3"
+        className="min-h-12 rounded-[16px] border-2 border-steel bg-card px-3"
         required
         suppressHydrationWarning
       />
@@ -69,7 +69,7 @@ function Select({ label, name, options }: { label: string; name: string; options
   return (
     <label className="grid gap-1">
       <span className="font-bold">{label}</span>
-      <select name={name} suppressHydrationWarning className="min-h-12 rounded-[16px] border-2 border-line bg-bg px-3" defaultValue={options[0]}>
+      <select name={name} suppressHydrationWarning className="min-h-12 rounded-[16px] border-2 border-steel bg-card px-3" defaultValue={options[0]}>
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}

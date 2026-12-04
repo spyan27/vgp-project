@@ -14,7 +14,7 @@ import { castFor } from "@/lib/sprites/cast";
 export function SenderPortrait({ name, size = 52 }: { name: string; size?: number }) {
   const me = useLearnerLook();
   const cast = castFor(name);
-  if (name === "You") return <Portrait look={me.look} size={size} bg="var(--good-soft)" />;
+  if (name === "You") return <Portrait look={me.look} size={size} bg="var(--selected)" />;
   if (cast) return <Portrait look={cast.look} size={size} />;
   return <Avatar name={name} size={size} />;
 }
@@ -29,7 +29,7 @@ export function ScenarioBubble(p: { sender: { name: string; role: string }; chan
           <strong>{p.sender.name}</strong>
           <span className="text-muted">{p.sender.role}</span>
         </figcaption>
-        <blockquote className="relative mt-1 rounded-[16px] rounded-tl-sm border-2 border-b-4 border-line bg-bg px-4 py-3 text-lg leading-snug">
+        <blockquote className="relative mt-1 rounded-[16px] rounded-tl-sm border-2 border-b-4 border-line bg-card px-4 py-3 text-lg leading-snug text-ink">
           {p.body}
         </blockquote>
         <div className="mt-2 flex flex-wrap gap-2">

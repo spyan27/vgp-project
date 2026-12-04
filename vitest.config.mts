@@ -9,6 +9,8 @@ export default defineConfig({
     },
   },
   css: { postcss: {} },
+  // Same JSX runtime as Next.js, so components can render in unit tests.
+  esbuild: { jsx: "automatic" },
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",

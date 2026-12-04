@@ -47,7 +47,7 @@ export function Sprite({ look, pose, label, className, style }: { look: Look; po
 /** Head-and-shoulders crop for chat bubbles and small avatars. */
 export const PORTRAIT_CROP = { x: 3, y: 2, w: 18, h: 18 };
 
-export function Portrait({ look, size = 48, label, bg = "var(--surface)", className }: { look: Look; size?: number; label?: string; bg?: string; className?: string }) {
+export function Portrait({ look, size = 48, label, bg = "var(--page)", className }: { look: Look; size?: number; label?: string; bg?: string; className?: string }) {
   const paths = cached(`p|${JSON.stringify(look)}`, () => toPaths(drawLook(look), PORTRAIT_CROP));
   return (
     <span className={`inline-flex shrink-0 items-end justify-center overflow-hidden rounded-[14px] border-2 border-b-4 border-line ${className ?? ""}`} style={{ width: size, height: size, background: bg }}>

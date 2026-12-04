@@ -3,13 +3,18 @@ import { Portrait, SceneArt, Sprite } from "@/components/sprites/Sprite";
 import { RARITY_PIPS, earnLabel, type Rarity, type StoreItem } from "@/lib/store/catalog";
 import type { Look } from "@/lib/sprites/look";
 
+/*
+ * Rarity is a game category, so rare and epic keep their own blue and purple.
+ * Common uses brand teal (not the "correct" green); legendary and earned
+ * rewards use the reward apricot and burnt orange.
+ */
 export const RARITY: Record<Rarity, { label: string; pill: string; pip: string }> = {
-  starter: { label: "Starter", pill: "bg-surface text-ink", pip: "#8d95a8" },
-  common: { label: "Common", pill: "bg-good-soft text-good-ink", pip: "#13803f" },
+  starter: { label: "Starter", pill: "bg-page text-muted", pip: "#798797" },
+  common: { label: "Common", pill: "bg-selected text-primary-strong", pip: "#006d73" },
   rare: { label: "Rare", pill: "bg-[#dbe8ff] text-[#15449a]", pip: "#1d5fd1" },
   epic: { label: "Epic", pill: "bg-[#f0e2fb] text-[#5b1f7a]", pip: "#8e3fb0" },
-  legendary: { label: "Legendary", pill: "bg-mastery text-mastery-ink", pip: "#c48a00" },
-  reward: { label: "Reward", pill: "bg-almost-soft text-almost-ink", pip: "#c2410c" },
+  legendary: { label: "Legendary", pill: "bg-reward text-reward-ink", pip: "#c48a00" },
+  reward: { label: "Reward", pill: "bg-reward-ink text-card", pip: "#874218" },
 };
 
 /** How an item looks on the learner: avatars with the learner's skin tone, add-ons on the learner's current look. */
@@ -55,8 +60,8 @@ export function Pips({ rarity }: { rarity: Rarity }) {
 }
 
 export function PriceTag({ item, owned, equipped, progress }: { item: StoreItem; owned: boolean; equipped: boolean; progress?: { have: number; need: number } }) {
-  if (equipped) return <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-extrabold text-on-color">Wearing</span>;
-  if (owned) return <span className="rounded-full bg-good-soft px-2 py-0.5 text-xs font-extrabold text-good-ink">Owned</span>;
+  if (equipped) return <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-extrabold text-on-primary">Wearing</span>;
+  if (owned) return <span className="rounded-full bg-selected px-2 py-0.5 text-xs font-extrabold text-primary-strong">Owned</span>;
   if (item.price === null && item.earn)
     return (
       <span className="text-xs font-bold text-muted">
@@ -65,7 +70,7 @@ export function PriceTag({ item, owned, equipped, progress }: { item: StoreItem;
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 text-sm font-extrabold text-secondary">
+    <span className="inline-flex items-center gap-1 text-sm font-extrabold text-reward-ink">
       <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
         <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
       </svg>
@@ -82,8 +87,8 @@ export function ItemCard(p: { item: StoreItem; base: Look; owned: boolean; equip
       type="button"
       onClick={p.onSelect}
       aria-pressed={p.selected}
-      className={`flex flex-col overflow-hidden rounded-[16px] border-2 border-b-4 bg-bg text-left transition-transform active:translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
-        p.selected ? "border-secondary" : "border-line"
+      className={`flex flex-col overflow-hidden rounded-[16px] border-2 border-b-4 bg-card text-left transition-transform active:translate-y-0.5 ${
+        p.selected ? "border-primary" : "border-line hover:border-steel"
       }`}
     >
       <div className="order-first flex items-center justify-between gap-2 px-2.5 pt-2" aria-hidden="true">

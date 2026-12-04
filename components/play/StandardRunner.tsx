@@ -38,10 +38,10 @@ export function StandardRunner({ kind, items }: { kind: "baseline" | "assessment
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="pt-6">
-        <div className="h-4 w-full overflow-hidden rounded-full bg-surface" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={idx}>
+        <div className="h-4 w-full overflow-hidden rounded-full bg-selected" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={idx}>
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(idx / items.length) * 100}%` }} />
         </div>
-        <p className="mt-2 text-xs font-bold tracking-wide text-muted uppercase">
+        <p className="eyebrow mt-2">
           {kind === "baseline" ? "Quick test" : "Week-four check-in"} · {idx + 1} of {items.length} · {SKILL_NAMES[item.skill]}
         </p>
         <p className="mt-1 text-sm text-muted">Everyone gets the same questions here. Results come at the end.</p>
@@ -52,7 +52,7 @@ export function StandardRunner({ kind, items }: { kind: "baseline" | "assessment
         <OptionCards key={item.id} label={item.prompt} options={item.options} value={sel} onChange={(id) => setAnswers((a) => ({ ...a, [item.id]: id }))} />
         <ErrorText>{error}</ErrorText>
       </div>
-      <div className="sticky bottom-0 mt-6 border-t-2 border-line bg-bg py-4">
+      <div className="sticky bottom-0 mt-6 border-t-2 border-line bg-page py-4">
         <button type="button" className="btn btn-primary" disabled={!sel || pending} onClick={next}>
           {pending ? "Scoring…" : last ? "See my results" : "Next question"}
         </button>

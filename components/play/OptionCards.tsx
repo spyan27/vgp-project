@@ -13,9 +13,8 @@ export function OptionCards({ options, value, onChange, label }: { options: { id
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.id)}
-            className={`min-h-14 rounded-[16px] border-2 border-b-4 px-4 py-3 text-left text-base leading-snug font-bold transition-transform focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary active:translate-y-0.5 ${
-              on ? "border-secondary bg-surface text-secondary" : "border-line bg-bg"
-            }`}
+            // .choice: white with a steel outline; aria-checked turns it pale aqua with a teal outline. No right/wrong hint.
+            className="choice min-h-14 px-4 py-3 text-left text-base leading-snug"
           >
             {o.text}
           </button>

@@ -10,11 +10,11 @@ export function SignInForm() {
     <form action={action} className="grid gap-4" noValidate>
       <label className="grid gap-1">
         <span className="font-bold">Work email</span>
-        <input name="email" type="email" autoComplete="email" suppressHydrationWarning className="min-h-12 rounded-[16px] border-2 border-line bg-bg px-3" aria-invalid={state?.field === "email"} />
+        <input name="email" type="email" autoComplete="email" suppressHydrationWarning className="min-h-12 rounded-[16px] border-2 border-steel bg-card px-3" aria-invalid={state?.field === "email"} />
       </label>
       <label className="grid gap-1">
         <span className="font-bold">Pilot access code</span>
-        <input name="accessCode" autoComplete="off" suppressHydrationWarning className="min-h-12 rounded-[16px] border-2 border-line bg-bg px-3" aria-invalid={state?.field === "accessCode"} />
+        <input name="accessCode" autoComplete="off" suppressHydrationWarning className="min-h-12 rounded-[16px] border-2 border-steel bg-card px-3" aria-invalid={state?.field === "accessCode"} />
       </label>
       <ErrorText>{state?.error}</ErrorText>
       <button className="btn btn-primary" disabled={pending}>

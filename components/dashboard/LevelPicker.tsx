@@ -30,7 +30,7 @@ export function LevelPicker({ skill, name, current, unlocked }: { skill: string;
               })
             }
             className={`min-h-10 rounded-full border-2 border-b-4 px-3 text-sm font-extrabold disabled:cursor-not-allowed ${
-              on ? "border-secondary bg-secondary text-on-color" : locked ? "border-locked bg-surface text-muted" : "border-line bg-bg"
+              on ? "border-primary-strong bg-primary text-on-primary" : locked ? "border-line bg-page text-muted" : "border-steel bg-card text-ink hover:border-primary"
             }`}
           >
             {l}
