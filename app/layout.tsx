@@ -3,6 +3,7 @@ import "@fontsource/nunito/400.css";
 import "@fontsource/nunito/700.css";
 import "@fontsource/nunito/800.css";
 import "./globals.css";
+import "@/components/sprites/sprites.css";
 
 export const metadata: Metadata = {
   title: "Unwritten",
