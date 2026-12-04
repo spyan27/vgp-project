@@ -23,7 +23,10 @@ model User {
   preferredFormat String   @default("mixed") // mixed | mc | order | branch
   pilotStartDate  DateTime @default(now())
   timezone        String   @default("UTC")
-  xp              Int      @default(0)
+  xp              Int      @default(0) // earned XP, never lowered by spending (R-XP-01, R-STORE-01)
+  xpSpent         Int      @default(0) // XP spent in the store; balance = xp - xpSpent
+  look            String   @default("{}") // JSON: equipped avatar, skin tone, hat, glasses, held item, backdrop
+  cutscenes       Boolean  @default(true) // play the short scene before high-stakes and branching challenges
   setupStage      String   @default("skills") // skills | rate | baseline | done
   isDemo          Boolean  @default(false) // seeded demo learner (CLAUDE.md §14)
   createdAt       DateTime @default(now())
@@ -34,6 +37,7 @@ model User {
   days      DailyActivity[]
   events    Event[]
   reports   Report[]
+  purchases Purchase[]
 }
 
 model SkillState {
@@ -136,4 +140,17 @@ model Report {
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   attempt Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+}
+
+// XP store purchases and earned rewards (CLAUDE.md §14). Cosmetic only (R-STORE-01).
+model Purchase {
+  id        String   @id @default(cuid())
+  userId    String
+  itemId    String // lib/store/catalog.ts
+  price     Int // XP spent; 0 for earned rewards
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
 }
