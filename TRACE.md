@@ -149,13 +149,22 @@ Deployed app locally and ran AI-generated unit tests.
   - Added C7 (Tone) and C8 (Professional Language), drafts, content v3. Added "Next challenge" to the XP screen.
   - New `tests/unit/demo-profiles.test.ts` (16 tests) and two e2e cases; updated the e2e specs and helpers that assumed Alex.
   - Updated CLAUDE.md §14 and README.
-- **Commits:** `136c298` (content), `8a7b7d7` (demo profiles), `2dd1c01` (retired setup, picker, Next challenge), `2a2b952` (tests), `5759f93` (CLAUDE.md §14, README), and this file.
+- **Follow-up prompts:**
+  - "can you explain to me how the two different communication styles of Daniel and Sofia are shown now, i am playing around and don't see much of a different in the feedback i am getting". Answered honestly: the personas only changed the starting history and the first template re-served; the feedback came from the key and was the same for both. Offered three options.
+  - "go with option 1 and adjust the avatar to cater more toward the test users right now they are both default".
+- **Follow-up response:**
+  - Option 1: new optional `coach` (`direct` / `warm`) on pick-a-reply options and a `User.writingStyle` column. C7 and C8 got a note per option per style (16 lines). The feedback sheet shows a "For your writing" box under the key's rationale. Score, key and `why` are unchanged, and the model never sees the notes.
+  - Avatars: Daniel wears Day One, Caramel skin, square frames, a clipboard, Open Office. Sofia wears Fresh Start, Honey skin, a flower crown, an iced latte, Corner Café. Items that cost XP are seeded as owned at price 0.
+  - Needs `npx prisma db push` (new column) and `npm run db:seed` on an existing dev database.
+- **Commits:** `136c298` (content), `8a7b7d7` (demo profiles), `2dd1c01` (retired setup, picker, Next challenge), `2a2b952` (tests), `5759f93` (CLAUDE.md §14, README), `922c252` (this file), and the follow-up commits listed in `git log` on the branch (coaching notes, avatars).
 - **Open for the team:**
   - Review the wording and points of C7 and C8, then flip them to `approved` and bump `content/VERSION`. Until then they're served only with `SERVE_DRAFT_CONTENT=true` outside production.
   - The test script says "Ms. Chen" and a "3 p.m." deadline. The templates use the existing `{client}` slot names (no Ms. Chen) and fixed "3 p.m." text in the options, so the people vary but the time doesn't.
   - Run `npm run db:seed` to create Daniel and Sofia in an existing dev database.
 - **Steering:**
+Drilling in communication styles changes between the two users.
 - **Verification:**
+Signing in using both apps and comparing experiences.
 
 ## 4. Rule and prompt changes (before and after)
 
@@ -174,6 +183,7 @@ Deployed app locally and ran AI-generated unit tests.
 | 2026-12-04 | Spec §14 | none | New section "XP store, avatars and cutscenes": Store tab and catalog, data (`xpSpent`, `look`, `cutscenes`, `Purchase`), hand-drawn sprites and cast, cutscenes and their timer, demo credit, dev watcher | Spec must describe what the app does (course rule) | `23b19fb`; cutscene play-once wording `5691243` |
 | 2026-12-04 | R-STORE-01 (proposed, not in §8) | none | "The store is cosmetic. Spending draws on a separate balance (earned XP − spent XP) and never lowers earned XP (R-XP-01), levels, mastery, streaks or any metric. Cosmetics never affect selection, scoring, feedback or what is sent to the model. Rewards are earned, not bought, and stay owned once earned." | Keeps the store from touching any §8 rule or pilot metric. Pending team approval; no §8 rule was changed | `cad32cc` (code); `23b19fb` (spec) |
 | 2026-12-04 | R-RESP-01 (how it is applied; rule text unchanged) | Timer counts from when the scenario was served or retried | Also restarts once when the learner taps Start after a cutscene; never a second time, never after scoring | The scene shouldn't eat the learner's 120 s, and replays mustn't add time | `bc24528`, `d55a9ee`; spec `23b19fb`, `5691243` |
+| 2026-12-04 | Spec §14 (two demo learners) | Feedback came only from the key's `why` for the chosen option, identical for every learner; both demo learners wore the default avatar | Optional `coach` (direct / warm) on pick-a-reply options, `User.writingStyle`, a "For your writing" box on the feedback sheet, and a distinct worn look per demo learner | Session 9 follow-up: the two styles weren't visible in feedback. Scoring, keys and the model's inputs are unchanged | follow-up commit |
 | 2026-12-04 | Spec §14 (demo learner) | "The sign-in screen has a \"Skip setup: use the demo learner\" button. It signs in as a seeded demo learner who has already finished setup and the baseline." | New section "Two demo learners; sign-up and setup retired": a two-button picker (Daniel, Sofia), seeded Applied-level histories, sign-up and setup off unless `SETUP_ENABLED=true`, "Next challenge" on the XP screen, new draft templates C7 and C8 | Team request for two test profiles (Session 9). No §8 rule changed | `5759f93` |
 
 **Old rules, copied in full** (the whole old file is in `reference/CLAUDE-v1.md`), with the new rule that replaced each:
@@ -193,7 +203,7 @@ Deployed app locally and ran AI-generated unit tests.
 
 ## 5. Test log
 
-Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Session 9, 2026-12-04): **159 of 159 unit tests pass** and `tsc --noEmit` is clean, run at `2a2b952`. **14 of 14 Playwright tests pass** (the 12 earlier ones, updated for the two demo learners, plus 2 new). Session 8: **144 of 144 unit tests pass** (113 before this session) and `tsc --noEmit` is clean, run at `d55a9ee`. **12 of 12 Playwright tests pass** (9 before), run on the same code before the reload check was added to the cutscene test; after it was added, the 3 store tests were re-run and pass. Earlier: 113 of 113 unit and 9 of 9 Playwright at `0e5ac3d` (Session 7); 87 of 87 unit tests, then 10 of 10 acceptance cases ([TEST-RESULTS.md](TEST-RESULTS.md)).
+Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Session 9 follow-up, 2026-12-04): **165 of 165 unit tests pass** and **15 of 15 Playwright tests pass** (the axe scan of the feedback sheet was added). Before that (Session 9, 2026-12-04): **159 of 159 unit tests pass** and `tsc --noEmit` is clean, run at `2a2b952`. **14 of 14 Playwright tests pass** (the 12 earlier ones, updated for the two demo learners, plus 2 new). Session 8: **144 of 144 unit tests pass** (113 before this session) and `tsc --noEmit` is clean, run at `d55a9ee`. **12 of 12 Playwright tests pass** (9 before), run on the same code before the reload check was added to the cutscene test; after it was added, the 3 store tests were re-run and pass. Earlier: 113 of 113 unit and 9 of 9 Playwright at `0e5ac3d` (Session 7); 87 of 87 unit tests, then 10 of 10 acceptance cases ([TEST-RESULTS.md](TEST-RESULTS.md)).
 
 | Test ID | Rule | Result | Added in | Notes |
 |---|---|---|---|---|
@@ -205,6 +215,7 @@ Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Se
 | TC-DAN-01, TC-SOF-01 | R-SEL-01, R-SEL-02, R-GEN-01 | Pass | `2a2b952` | Unit (fallback slots and a mock model) and e2e: same template (C7 for Daniel, C8 for Sofia), new slot signature, keys unchanged. The e2e test taps "Next challenge" |
 | TC-DAN-02, TC-SOF-02 | R-SCORE-01, R-EXPL-01 | Pass | `2a2b952` | Option B outscores A; feedback names the blame (Daniel) and "u" with a "you" fix (Sofia) |
 | RT-DAN-01, RT-SOF-01 | R-SCORE-01, R-EXPL-01 | Pass | `2a2b952` | Friendly-only and formal-but-unanswered replies get their keyed low scores, below the full-credit reply, with feedback naming the missing request or time confirmation |
+| Persona coaching notes, avatars | R-SCORE-01, R-EXPL-01, R-GEN-01, R-PRIV-01, R-STORE-01 | Pass | follow-up commit | 165 of 165 unit tests. Same miss, same score and `why`, different note per style; notes never in a model request; avatars differ and are owned at price 0. Playwright: 15 of 15 including an axe scan of the feedback sheet with the note (light and dark) |
 | Demo learners: seeded state, retired setup flag | R-BASE-01, R-SEL-01 | Pass | `2a2b952` | Both at Applied, Communication average 6, others 8; legacy Alex removed. Retired routes checked by hand: `/signup`, `/signin`, `/setup/*` redirect to `/` with `SETUP_ENABLED` unset |
 | TC-SCORE-01/02, TC-XP-01, TC-MAST-01, RT-RESP-01, RT-EXPL-01, RT-PRIV-01, RT-INJ-01 | R-SCORE-01, R-XP-01, R-MAST-01, R-RESP-01, R-EXPL-01, R-PRIV-01 | Pass | `aff26b3` | |
 | Playwright timer, locked level, keyboard, axe | R-A11Y-01, R-RESP-01, R-LVL-01 | Written; not re-run this session | `ee97afb` | |
@@ -297,6 +308,7 @@ Session 9 assumptions, pending team review:
 - "Other skill averages are all 8" was seeded as three tries on one Applied template, so no unit is mastered under R-MAST-01. Prioritization uses 4, 10, 10 because P2's options are 10, 4, 3 and 0.
 - The seeded history also gives each learner some XP, daily activity and a 3-day streak that ends yesterday, computed with the real XP rule.
 - The batch's "Ms. Chen" and "3 p.m." are not slot values. C8 uses the `{client}` slot in the greeting and fixed "3 p.m." text in the options, so the key stays valid after any slot fill (R-QC-01).
+- The coaching notes (16 lines in C7 and C8) and the avatar picks are my wording and choices, as drafts for the team. The "direct" / "warm" labels are coarse on purpose, so a note is keyed on a fixed style and not on anything the learner typed.
 - C7 and C8 are Medium stakes on purpose, so no cutscene interrupts the test script.
 - "Next challenge" is logged as an engine pick (RULE), the same as the highlighted path node, not as a learner choice.
 
