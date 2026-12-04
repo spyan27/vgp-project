@@ -3,6 +3,7 @@
  * week-four assessment (R-ASMT-01). Same items for everyone, no slots, no
  * feedback until the whole set is done.
  */
+import { optionOrder } from "../engine/shuffle";
 import { prisma } from "../db";
 import { getContent, servedAssessment, servedBaseline } from "../content/load";
 import { SKILLS, type Skill, type StandardItem } from "../content/schema";
@@ -35,7 +36,8 @@ export const toStandardView = (i: StandardItem): StandardItemView => ({
   sender: i.sender,
   body: i.body,
   prompt: i.prompt,
-  options: i.options.map((o) => ({ id: o.id, text: o.text })),
+  // Fixed order seeded by the item id, so the keyed "a" isn't always first and everyone still sees the same item (R-BASE-01).
+  options: optionOrder(i.options, i.id).map((o) => ({ id: o.id, text: o.text })),
 });
 
 /** The items a learner gets, in a fixed skill order: identical for everyone with the same skills. */

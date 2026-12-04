@@ -1,0 +1,82 @@
+"use client";
+
+/**
+ * Shown while the server picks the unit, writes the scenario and runs the
+ * quality check (steps 3 to 4c, up to about 3 seconds with R-PERF-01's
+ * fallback). It tells the learner what is happening so the wait doesn't look
+ * like lag. The stage labels advance on a timer: they describe the real
+ * steps, but the timing is cosmetic.
+ */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { startChallengeAction } from "@/app/actions/play";
+
+export const STAGES = [
+  { at: 0, label: "Picking your next challenge" },
+  { at: 700, label: "Writing your scenario" },
+  { at: 1900, label: "Checking the answer key still fits" },
+] as const;
+
+export function GeneratingScreen({ skill, level }: { skill: string | null; level: string | null }) {
+  const router = useRouter();
+  const [stage, setStage] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const timers = STAGES.slice(1).map((s, i) => setTimeout(() => setStage((cur) => Math.max(cur, i + 1)), s.at));
+    // Guard against React's double-invoked effects in development: start exactly once.
+    if (!started.current) {
+      started.current = true;
+      startChallengeAction(skill, level)
+        .then((r) => {
+          if (r.ok) router.replace(`/play/${r.scenarioId}`);
+          else if (r.code === "error") setFailed(true);
+          else router.replace(`/learn?notice=${r.code}`);
+        })
+        .catch(() => setFailed(true));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [router, skill, level]);
+
+  if (failed)
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center text-center">
+        <h1 className="text-2xl font-extrabold">We couldn’t start that challenge</h1>
+        <p className="mt-2 text-muted">Check your connection, then try again.</p>
+        <div className="mt-6 grid w-full max-w-sm gap-3">
+          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()} autoFocus>
+            Try again
+          </button>
+          <Link href="/learn" className="btn btn-secondary">Back to the path</Link>
+        </div>
+      </main>
+    );
+
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center text-center" aria-busy="true">
+      <div className="gen-dots flex gap-2" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <h1 className="mt-6 text-2xl font-extrabold">Writing your scenario…</h1>
+      <p className="mt-2 text-muted">Our AI is tailoring a workplace situation for you. This takes a few seconds.</p>
+      <ol className="mt-8 grid w-full max-w-sm gap-2 text-left" aria-label="Progress">
+        {STAGES.map((s, i) => (
+          <li key={s.label} className={`flex items-center gap-3 rounded-[16px] border-2 px-4 py-3 font-bold ${i <= stage ? "border-line text-ink" : "border-transparent text-muted"}`}>
+            <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm ${i < stage ? "bg-primary text-on-color" : i === stage ? "border-2 border-primary" : "border-2 border-line"}`}>
+              {i < stage ? "✓" : ""}
+            </span>
+            {s.label}
+            <span className="sr-only">{i < stage ? " (done)" : i === stage ? " (in progress)" : ""}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="sr-only" role="status" aria-live="polite">
+        {STAGES[stage].label}
+      </p>
+    </main>
+  );
+}

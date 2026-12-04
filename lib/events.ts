@@ -32,6 +32,7 @@ export const STEPS = {
   s10: "10 · Unlock levels",
   s11: "11 · Choose level",
   asmt: "Week-four assessment",
+  "claude-play": "Let Claude play (demo flag)",
   report: "This answer seems wrong",
   system: "System",
 } as const;

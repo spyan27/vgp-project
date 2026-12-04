@@ -5,7 +5,7 @@ import { assessmentStatus, getPath, topBar, type NodeState, type PathSection } f
 export const dynamic = "force-dynamic";
 
 const NOTICES: Record<string, string> = {
-  locked: "That level is still locked. Average 8 on your last three tries at the level below to unlock it.",
+  locked: "That level is still locked. Average 8 on your last three tries at the level below, across at least two different situations, to unlock it.",
   "not-chosen": "That skill isn’t in your plan. Pick one of your skills below.",
   "no-content": "There’s no practice ready for that unit yet. Try another one.",
   error: "Something went wrong starting that challenge. Try again in a moment.",
@@ -57,7 +57,7 @@ function Section({ s }: { s: PathSection }) {
     <section aria-labelledby={`sec-${s.skill}`} className="mt-8">
       <div className={`flex items-center justify-between rounded-[16px] border-b-4 border-black/20 px-4 py-3 ${SECTION_COLORS[s.skill]}`}>
         <div>
-          <p className="text-xs font-extrabold tracking-wide uppercase opacity-90">Current level · {s.currentLevelName}</p>
+          <p className="text-xs font-extrabold tracking-wide uppercase">Current level · {s.currentLevelName}</p>
           <h2 id={`sec-${s.skill}`} className="text-xl font-extrabold">{s.name}</h2>
         </div>
       </div>
@@ -119,7 +119,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
                 {path.pick.name} · {path.pick.levelName}
               </p>
             </div>
-            <a href="/play/start" className="btn btn-primary w-auto shrink-0 px-6">Start</a>
+            <a href="/play/new" className="btn btn-primary w-auto shrink-0 px-6">Start</a>
           </div>
         )}
         {path.sections.map((s) => (

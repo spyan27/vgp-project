@@ -60,7 +60,7 @@ export async function planNext(userId: string, requested?: { skill?: string; lev
     // RT-LVL-01: a locked level can't be opened, even by URL.
     if (!canOpenUnit(state, lv)) {
       await logEvent({ userId, step: "s3", tag: "PERSON", ruleId: "R-LVL-01", payload: { refused: true, reason: "level locked", requested, unlockedLevel: state.unlockedLevel } });
-      return { ok: false, error: "That level is still locked. Average 8 on your last three tries at the level below to unlock it.", code: "locked" };
+      return { ok: false, error: "That level is still locked. Average 8 on your last three tries at the level below, across at least two different situations, to unlock it.", code: "locked" };
     }
     skill = state.skill as Skill;
     level = lv as Level;

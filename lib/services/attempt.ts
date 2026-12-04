@@ -4,12 +4,13 @@
  * (choose level) is `chooseLevelFor`.
  */
 import { prisma } from "../db";
-import { getContent } from "../content/load";
-import { LEVEL_NAMES, type Level, type Skill, type Template } from "../content/schema";
-import { describeBest, explainScore } from "../ai/explain";
+import { getContent, servedTemplates, servedTileReasons } from "../content/load";
+import { LEVEL_NAMES, type Level, type Skill } from "../content/schema";
+import { explainScore } from "../ai/explain";
 import { evaluateMastery, chooseLevel, growthVsBaseline, recentAverage, type MasteryOutcome } from "../engine/progress";
-import { band, parseResponse, scoreResponse, type Band, type LearnerResponse } from "../engine/scoring";
-import { fillTemplate, peopleNames } from "../engine/slots";
+import { band, parseResponse, scoreResponse, type Band } from "../engine/scoring";
+import { fillStrings, fillTemplate, peopleNames } from "../engine/slots";
+import { buildReview, type Review } from "../engine/review";
 import { awardXp, localDate, streak } from "../engine/xp";
 import { logEvent } from "../events";
 import { toJson } from "../json";
@@ -25,13 +26,19 @@ export interface ScoredResult {
   band: Band;
   explanation: string;
   explanationSource: "model" | "fallback";
-  bestAnswer: string | null;
-  orderReview?: { text: string; correctPos: number; yourPos: number }[];
+  /** Direct right/wrong per part, with the key's reasoning (feedback sheet). */
+  review: Review;
   xp: { earned: number; bonus: number; total: number };
   streak: number;
   today: { done: number; goal: number };
   unit: { recentAverage: number | null; attemptsAtLevel: number; growth: number | null };
-  mastery: MasteryOutcome & { skill: Skill; level: Level; nextLevelName?: string };
+  mastery: MasteryOutcome & { skill: Skill; level: Level; nextLevelName?: string; evidence?: MasteryEvidence[] };
+}
+
+/** The last 3 attempts that earned mastery, shown on the celebration screen (R-MAST-01). */
+export interface MasteryEvidence {
+  title: string;
+  score: number;
 }
 
 export type SubmitResult =
@@ -39,13 +46,6 @@ export type SubmitResult =
   | { status: "retry"; reason: "blank"; message: string }
   | { status: "timeout"; message: string }
   | { status: "already-scored" | "not-found"; message: string };
-
-function bestAnswerFor(t: Template, r: LearnerResponse): string | null {
-  if (t.format === "mc") return r === t.best ? null : describeBest(t);
-  if (t.format === "order") return (r as string[]).join() === t.correct.join() ? null : describeBest(t);
-  const [a, b] = r as [string, string];
-  return a === t.steps[0].best && b === t.steps[1].best ? null : describeBest(t);
-}
 
 export async function submitAttempt(userId: string, scenarioId: string, raw: unknown, deps: Deps = defaultDeps()): Promise<SubmitResult> {
   const l = await loadScenario(userId, scenarioId);
@@ -105,11 +105,13 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
       explanation: ex.text,
       explanationSource: ex.source,
       kind: "practice",
+      answeredBy: l.si.claudeAssisted ? "claude" : "learner",
       createdAt: now,
     },
   });
   const practice = await prisma.attempt.findMany({ where: { userId, kind: "practice", skill }, orderBy: { createdAt: "asc" } });
-  const atLevel = practice.filter((a) => a.level === level).map((a) => a.score);
+  const atLevelAttempts = practice.filter((a) => a.level === level);
+  const atLevel = atLevelAttempts.map((a) => a.score);
   const atStart = practice.filter((a) => a.level === (state.startLevel ?? 0)).map((a) => a.score);
   const recent = recentAverage(atLevel);
   const growth = growthVsBaseline(state.baselineScore, atStart);
@@ -142,19 +144,23 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
   });
 
   // Mastered? (R-MAST-01) → unlock the next level (step 10). currentLevel never changes here (R-LVL-01).
-  const { outcome, next } = evaluateMastery(state, level, atLevel);
+  const served = servedTemplates(getContent(), skill, level).length;
+  const { outcome, next } = evaluateMastery(state, level, { scores: atLevel, templateIds: atLevelAttempts.map((a) => a.templateId), servedTemplates: served });
   if (next.unlockedLevel !== state.unlockedLevel || next.proMastered !== state.proMastered) {
     await prisma.skillState.update({ where: { id: state.id }, data: { unlockedLevel: Math.max(state.unlockedLevel, next.unlockedLevel), proMastered: next.proMastered } });
   }
-  await deps.log({ userId, step: "mast", tag: "RULE", ruleId: "R-MAST-01", payload: { skill, level, ...outcome } });
+  const last3Templates = atLevelAttempts.slice(-3).map((a) => a.templateId);
+  await deps.log({ userId, step: "mast", tag: "RULE", ruleId: "R-MAST-01", payload: { skill, level, ...outcome, last3Templates, servedTemplates: served } });
+  const titleOf = (id: string) => getContent().templates.find((x) => x.id === id)?.title ?? id;
+  const evidence =
+    outcome.status === "unlocked" || outcome.status === "pro-mastered"
+      ? atLevelAttempts.slice(-3).map((a) => ({ title: titleOf(a.templateId), score: a.score }))
+      : undefined;
   if (outcome.status === "unlocked")
     await deps.log({ userId, step: "s10", tag: "RULE", ruleId: "R-MAST-01", payload: { skill, unlocked: LEVEL_NAMES[outcome.unlockedLevel], currentLevel: state.currentLevel, awaitingLearnerChoice: true } });
 
-  let orderReview: ScoredResult["orderReview"];
-  if (display.filled.format === "order") {
-    const t = display.filled;
-    orderReview = t.correct.map((id, i) => ({ text: t.items.find((x) => x.id === id)!.text, correctPos: i + 1, yourPos: (response as string[]).indexOf(id) + 1 }));
-  }
+  const reasons = servedTileReasons(getContent(), template.id);
+  const review = buildReview(display.filled, response, reasons ? fillStrings(reasons, values, user.firstName) : null);
 
   return {
     status: "scored",
@@ -165,13 +171,12 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
     band: band(score),
     explanation: ex.text,
     explanationSource: ex.source,
-    bestAnswer: bestAnswerFor(display.filled, response),
-    orderReview,
+    review,
     xp: { earned: award.earned, bonus: award.bonus, total: updatedUser.xp },
     streak: streakNow,
     today: { done: award.completedToday, goal },
     unit: { recentAverage: recent, attemptsAtLevel: atLevel.length, growth },
-    mastery: { ...outcome, skill, level, nextLevelName: outcome.status === "unlocked" ? LEVEL_NAMES[outcome.unlockedLevel] : undefined },
+    mastery: { ...outcome, skill, level, nextLevelName: outcome.status === "unlocked" ? LEVEL_NAMES[outcome.unlockedLevel] : undefined, evidence },
   };
 }
 

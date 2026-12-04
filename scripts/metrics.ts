@@ -15,7 +15,8 @@ async function main() {
   const ids = users.map((u) => u.id);
   const [skills, attempts, scenarios, reports, events] = await Promise.all([
     prisma.skillState.findMany({ where: { userId: { in: ids } } }),
-    prisma.attempt.findMany({ where: { userId: { in: ids } } }),
+    // Attempts answered with "Let Claude play" (demo flag) are not learner evidence, so they are left out.
+    prisma.attempt.findMany({ where: { userId: { in: ids }, answeredBy: "learner" } }),
     prisma.scenarioInstance.findMany({ where: { userId: { in: ids } }, select: { source: true } }),
     prisma.report.findMany({ where: { userId: { in: ids } }, select: { attemptId: true } }),
     prisma.event.findMany({ where: { userId: { in: ids }, step: { in: ["s4b", "s7"] } }, select: { step: true, payload: true } }),
