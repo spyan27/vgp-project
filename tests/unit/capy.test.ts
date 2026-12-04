@@ -1,0 +1,65 @@
+/**
+ * The loaf mascot (lib/sprites/capy.ts, components/brand/Capy.tsx): hand-drawn
+ * pixel art on the store avatars' engine, four moods, optional tie.
+ */
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { Capy, Logo } from "@/components/brand/Capy";
+import { CAPY_BODY, CAPY_FACES, CAPY_H, CAPY_MOODS, CAPY_PALETTE, CAPY_TIE, CAPY_W, drawCapy } from "@/lib/sprites/capy";
+import { BASE_PALETTE, type Part } from "@/lib/sprites/compose";
+
+const KEYS = new Set([".", ...Object.keys(CAPY_PALETTE), ...Object.keys(CAPY_PALETTE).map((k) => k.toLowerCase()), ...Object.keys(BASE_PALETTE)]);
+const parts: [string, Part][] = [["body", CAPY_BODY], ["tie", CAPY_TIE], ...CAPY_MOODS.flatMap((m) => CAPY_FACES[m].map((p, i): [string, Part] => [`${m}.${i}`, p]))];
+const isColor = (c: string) => /^#[0-9a-f]{6}$/i.test(c) || /^rgba\(/.test(c);
+const flat = (mood: (typeof CAPY_MOODS)[number], tie = true) => drawCapy(mood, tie).flat();
+
+describe("loaf mascot", () => {
+  it("every part is a rectangle of known pixel characters inside the 28 × 19 canvas", () => {
+    for (const [name, p] of parts) {
+      const w = p.rows[0]?.length ?? 0;
+      for (const r of p.rows) expect(r.length, `${name}: ragged row "${r}"`).toBe(w);
+      for (const ch of p.rows.join("")) expect(KEYS.has(ch), `${name}: unknown pixel "${ch}"`).toBe(true);
+      expect(p.x, name).toBeGreaterThanOrEqual(0);
+      expect(p.y, name).toBeGreaterThanOrEqual(0);
+      expect(p.x + w, name).toBeLessThanOrEqual(CAPY_W);
+      expect(p.y + p.rows.length, name).toBeLessThanOrEqual(CAPY_H);
+    }
+  });
+
+  it("every mood draws to valid colors, the same way every time", () => {
+    for (const mood of CAPY_MOODS) {
+      const px = drawCapy(mood);
+      expect(px.length).toBe(CAPY_H);
+      for (const row of px) {
+        expect(row.length).toBe(CAPY_W);
+        for (const c of row) if (c !== null) expect(isColor(c), `${mood}: ${c}`).toBe(true);
+      }
+      expect(drawCapy(mood)).toEqual(px);
+    }
+  });
+
+  it("the four moods are four different faces", () => {
+    const faces = new Set(CAPY_MOODS.map((m) => JSON.stringify(drawCapy(m))));
+    expect(faces.size).toBe(4);
+  });
+
+  it("only the oops mood sweats", () => {
+    for (const mood of CAPY_MOODS) expect(flat(mood).includes(CAPY_PALETTE.D), mood).toBe(mood === "oops");
+  });
+
+  it("the tie is the brand teal and can be left off", () => {
+    expect(flat("happy").includes(CAPY_PALETTE.A)).toBe(true);
+    expect(flat("happy", false).includes(CAPY_PALETTE.A)).toBe(false);
+  });
+
+  it("R-A11Y-01: decorative by default, named when given a label; the logo shows the name as text", () => {
+    const plain = renderToStaticMarkup(createElement(Capy));
+    expect(plain).toContain('aria-hidden="true"');
+    expect(plain).not.toContain("role=");
+    const named = renderToStaticMarkup(createElement(Capy, { label: "Capybara mascot" }));
+    expect(named).toContain('role="img"');
+    expect(named).toContain('aria-label="Capybara mascot"');
+    expect(renderToStaticMarkup(createElement(Logo))).toContain(">Unwritten<");
+  });
+});
