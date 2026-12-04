@@ -1,92 +1,71 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (CLAUDE.md §10). Own brand values; every text/background pair
- * below was checked for WCAG 2.2 AA (≥ 4.5:1) — see TRACE.md, Module 1.
+ * Brand tokens (CLAUDE.md §10). Each color has one job; components pick a
+ * token by what it means, never by how it looks. Every text/background pair
+ * used in the app meets WCAG 2.2 AA (see TRACE.md, Module 15, for the ratios).
  */
 :root {
-  --bg: #ffffff;
-  --surface: #f4f6fa;
-  --ink: #1b2433;
-  --muted: #5b6678;
-  --line: #dde3ec;
+  color-scheme: light;
 
-  --primary: #13803f; /* action green, white text 5.0:1 */
-  --primary-edge: #0d5c2d;
-  --secondary: #1d5fd1; /* blue, white text 5.8:1 */
-  --secondary-edge: #15449a;
-  --streak: #c2410c; /* orange, 5.2:1 on white */
-  --error: #c62828; /* red, white text 5.6:1 */
-  --mastery: #f2b705; /* gold, dark ink 7.3:1 */
-  --mastery-ink: #3d2e00;
-  --on-color: #ffffff;
+  /* Surfaces */
+  --page: #f5f7fa; /* app background */
+  --card: #ffffff; /* cards, modals, sheets, default answer backgrounds */
 
-  --good-soft: #dcfce7;
-  --good-ink: #14532d;
-  --almost-soft: #ffedd5;
-  --almost-ink: #7c2d12;
-  --bad-soft: #fee2e2;
-  --bad-ink: #7f1d1d;
-  --locked: #c5ccd8;
-}
+  /* Text */
+  --ink: #18283f; /* headings, body, default answer text: 13.8:1 on page */
+  --muted: #526176; /* secondary text, captions, inactive nav: 5.9:1 on page */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1726; /* near-navy */
-    --surface: #17233a;
-    --ink: #e8edf5;
-    --muted: #9aa7bc;
-    --line: #2a3a57;
+  /* Action */
+  --primary: #006d73; /* primary actions, links, active nav, focus rings, progress fills: 6.1:1 on white */
+  --primary-strong: #00565b; /* primary hover and pressed, button edge */
+  --on-primary: #ffffff; /* text and icons on filled teal */
+  --selected: #ddf3f2; /* selected answer background, progress tracks */
 
-    --primary: #4ade80;
-    --primary-edge: #22a058;
-    --secondary: #7ba7ff;
-    --secondary-edge: #4a78d6;
-    --streak: #fb923c;
-    --error: #f87171;
-    --mastery: #f2b705;
-    --mastery-ink: #3d2e00;
-    --on-color: #0e1726;
+  /* Lines */
+  --line: #d5dde5; /* card borders, decorative dividers */
+  --steel: #798797; /* unselected answer outlines, input borders: 3.7:1 on white */
 
-    --good-soft: #123522;
-    --good-ink: #bbf7d0;
-    --almost-soft: #3a2410;
-    --almost-ink: #fed7aa;
-    --bad-soft: #3b1414;
-    --bad-ink: #fecaca;
-    --locked: #3a4a66;
-  }
+  /* Rewards: XP, streak, achievements */
+  --reward: #ffdcb9; /* reward surfaces */
+  --reward-ink: #874218; /* reward text and icons: 5.7:1 on apricot, 7.4:1 on white */
+
+  /* Answer feedback */
+  --good-soft: #e5f4ea;
+  --good-ink: #236448; /* 6.2:1 on its soft */
+  --bad-soft: #fcebed;
+  --bad-ink: #a13746; /* 5.8:1 on its soft */
+
+  /* Mascot illustration only (not UI colors) */
+  --capy-fur: #b9814f;
+  --capy-fur-dark: #8a5a33;
+  --capy-blush: #f2a58e;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
+  --color-page: var(--page);
+  --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-line: var(--line);
   --color-primary: var(--primary);
-  --color-primary-edge: var(--primary-edge);
-  --color-secondary: var(--secondary);
-  --color-secondary-edge: var(--secondary-edge);
-  --color-streak: var(--streak);
-  --color-error: var(--error);
-  --color-mastery: var(--mastery);
-  --color-mastery-ink: var(--mastery-ink);
-  --color-on-color: var(--on-color);
+  --color-primary-strong: var(--primary-strong);
+  --color-on-primary: var(--on-primary);
+  --color-selected: var(--selected);
+  --color-line: var(--line);
+  --color-steel: var(--steel);
+  --color-reward: var(--reward);
+  --color-reward-ink: var(--reward-ink);
   --color-good-soft: var(--good-soft);
   --color-good-ink: var(--good-ink);
-  --color-almost-soft: var(--almost-soft);
-  --color-almost-ink: var(--almost-ink);
   --color-bad-soft: var(--bad-soft);
   --color-bad-ink: var(--bad-ink);
-  --color-locked: var(--locked);
   --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
   --radius-card: 16px;
 }
 
 html,
 body {
-  background: var(--bg);
+  background: var(--page);
   color: var(--ink);
 }
 
@@ -95,10 +74,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Physical buttons: 16px radius, solid 4px darker bottom edge that compresses on press. */
+/* Links and focus default to the primary teal. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
 @layer components {
+  /* Physical buttons: 16px radius and a 4px darker bottom edge that compresses on press. Sentence case. */
   .btn {
-    @apply inline-flex min-h-12 w-full items-center justify-center rounded-[16px] px-5 py-3 text-base font-extrabold tracking-wide uppercase transition-transform select-none;
+    @apply inline-flex min-h-12 w-full items-center justify-center rounded-[16px] px-5 py-3 text-base font-extrabold transition-[transform,background-color,border-color] select-none;
     border-bottom-width: 4px;
   }
   .btn:active:not(:disabled) {
@@ -106,30 +91,102 @@ body {
     border-bottom-width: 2px;
   }
   .btn:focus-visible {
-    outline: 3px solid var(--secondary);
+    outline: 3px solid var(--primary);
     outline-offset: 3px;
   }
   .btn-primary {
     background: var(--primary);
-    color: var(--on-color);
-    border-color: var(--primary-edge);
+    color: var(--on-primary);
+    border-color: var(--primary-strong);
+  }
+  .btn-primary:hover:not(:disabled),
+  .btn-primary:active:not(:disabled) {
+    background: var(--primary-strong);
   }
   .btn-secondary {
-    background: var(--bg);
-    color: var(--secondary);
+    background: var(--card);
+    color: var(--primary);
     border: 2px solid var(--line);
     border-bottom-width: 4px;
   }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--steel);
+    background: var(--page);
+  }
   .btn:disabled {
-    background: var(--locked);
+    background: var(--line);
     color: var(--muted);
-    border-color: var(--locked);
+    border-color: var(--line);
     cursor: not-allowed;
   }
   .card {
     @apply rounded-[16px] border-2 p-4;
+    background: var(--card);
     border-color: var(--line);
     border-bottom-width: 4px;
+  }
+
+  /*
+   * Answer choices (options, tiles, segmented pickers). Before selection:
+   * white, navy text, steel outline. Selected: pale aqua, navy text, teal
+   * outline. Selection never hints at right or wrong.
+   */
+  .choice {
+    @apply rounded-[16px] border-2 font-bold transition-[transform,background-color,border-color];
+    border-bottom-width: 4px;
+    background: var(--card);
+    color: var(--ink);
+    border-color: var(--steel);
+  }
+  .choice:hover:not(:disabled) {
+    border-color: var(--primary);
+  }
+  .choice:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  .choice:focus-visible,
+  .choice:has(input:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .choice[aria-checked="true"],
+  .choice[aria-pressed="true"],
+  .choice.is-selected,
+  .choice:has(input:checked) {
+    background: var(--selected);
+    color: var(--ink);
+    border-color: var(--primary);
+  }
+  .choice:disabled {
+    background: var(--page);
+    color: var(--muted);
+    border-color: var(--line);
+    cursor: not-allowed;
+  }
+
+  /* Answer feedback after Check. */
+  .is-correct {
+    background: var(--good-soft);
+    color: var(--good-ink);
+    border-color: var(--good-ink);
+  }
+  .is-incorrect {
+    background: var(--bad-soft);
+    color: var(--bad-ink);
+    border-color: var(--bad-ink);
+  }
+
+  /* Reward surfaces: XP, streak, achievements. */
+  .reward-pill {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-extrabold;
+    background: var(--reward);
+    color: var(--reward-ink);
+  }
+
+  /* Small all-caps labels above content. */
+  .eyebrow {
+    @apply text-xs font-extrabold tracking-wide uppercase;
+    color: var(--muted);
   }
 }
 
@@ -159,7 +216,7 @@ body {
   100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
 }
 @keyframes ring-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
   100% { box-shadow: 0 0 0 14px transparent; }
 }
 .sheet-in { animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -176,7 +233,23 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
-  .pulse-ring { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 40%, transparent); }
+  .pulse-ring { animation: none; box-shadow: 0 0 0 4px var(--selected); }
+}
+
+/* Mascot: a small bounce when it reacts. Static under reduced motion. */
+@keyframes capy-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-8%) rotate(-4deg); }
+  60% { transform: translateY(0) rotate(3deg); }
+}
+.capy-bob { animation: capy-bob 700ms ease-out 1; transform-origin: 50% 90%; }
+@keyframes capy-think {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.capy-think { animation: capy-think 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) {
+  .capy-bob, .capy-think { animation: none; }
 }
 
 /* "Writing your scenario" dots (GeneratingScreen). Static under reduced motion. */
@@ -184,9 +257,9 @@ body {
   0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
   40% { transform: translateY(-10px); opacity: 1; }
 }
-.gen-dots i { display: block; width: 14px; height: 14px; border-radius: 9999px; background: var(--primary); animation: gen-bounce 1.1s ease-in-out infinite; }
-.gen-dots i:nth-child(2) { background: var(--secondary); animation-delay: 0.15s; }
-.gen-dots i:nth-child(3) { background: var(--streak); animation-delay: 0.3s; }
+.gen-dots i { display: block; width: 12px; height: 12px; border-radius: 9999px; background: var(--primary); animation: gen-bounce 1.1s ease-in-out infinite; }
+.gen-dots i:nth-child(2) { background: var(--steel); animation-delay: 0.15s; }
+.gen-dots i:nth-child(3) { background: var(--reward-ink); animation-delay: 0.3s; }
 @media (prefers-reduced-motion: reduce) {
   .gen-dots i { animation: none; opacity: 1; }
 }

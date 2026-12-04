@@ -37,7 +37,7 @@ export default async function DebugPage({ searchParams }: { searchParams: Promis
           {events.map((e) => (
             <li key={e.id} className="card text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-extrabold">{e.tag}</span>
+                <span className="rounded-md bg-page px-2 py-0.5 text-xs font-extrabold">{e.tag}</span>
                 <strong>{STEPS[e.step as StepKey] ?? e.step}</strong>
                 {e.ruleId && <code className="text-xs">{e.ruleId}</code>}
                 <time className="ml-auto text-xs text-muted">{e.createdAt.toISOString().replace("T", " ").slice(0, 19)}</time>

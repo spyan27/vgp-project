@@ -26,7 +26,7 @@ export function SkillsForm({ initial }: { initial: string[] }) {
             return (
               <label
                 key={s.id}
-                className={`card flex cursor-pointer items-center gap-3 transition-colors ${on ? "border-secondary bg-surface" : ""}`}
+                className="choice flex cursor-pointer items-center gap-3 p-4"
               >
                 <input type="checkbox" name="skills" value={s.id} checked={on} onChange={() => toggle(s.id)} className="peer sr-only" />
                 <span aria-hidden="true" className="text-3xl">{s.icon}</span>
@@ -36,7 +36,7 @@ export function SkillsForm({ initial }: { initial: string[] }) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`flex h-7 w-7 items-center justify-center rounded-lg border-2 font-extrabold ${on ? "border-secondary bg-secondary text-on-color" : "border-line"}`}
+                  className={`flex h-7 w-7 items-center justify-center rounded-lg border-2 font-extrabold ${on ? "border-primary bg-primary text-on-primary" : "border-steel bg-card"}`}
                 >
                   {on ? "✓" : ""}
                 </span>
@@ -46,7 +46,7 @@ export function SkillsForm({ initial }: { initial: string[] }) {
         </div>
       </fieldset>
       <ErrorText>{state?.error}</ErrorText>
-      <div className="sticky bottom-0 mt-6 bg-bg py-4">
+      <div className="sticky bottom-0 mt-6 bg-page py-4">
         <button className="btn btn-primary" disabled={pending || picked.length === 0}>
           Continue
         </button>

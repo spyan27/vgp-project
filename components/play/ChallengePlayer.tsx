@@ -18,6 +18,8 @@ import { ScenarioBubble } from "./ScenarioBubble";
 import { TileOrder } from "./TileOrder";
 import { SenderPortrait } from "./ScenarioBubble";
 import { CelebrationSprite } from "@/components/sprites/Celebration";
+import { Capy, type CapyMood } from "@/components/brand/Capy";
+import { LEVEL_UP_LINES, REACTIONS, XP_LINES, pick } from "@/lib/brand/voice";
 
 const LEVELS = ["Foundations", "Applied", "Pro"];
 const SKILLS: Record<string, string> = { comm: "Communication", prio: "Prioritization", meet: "Meetings", mist: "Handling mistakes" };
@@ -132,8 +134,9 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
 
   if (view.scored && !result) {
     return (
-      <main className="py-16 text-center">
-        <h1 className="text-2xl font-extrabold">You’ve already answered this one.</h1>
+      <main className="flex flex-col items-center py-16 text-center">
+        <Capy mood="happy" size={80} />
+        <h1 className="mt-4 text-2xl font-extrabold">You’ve already answered this one.</h1>
         <p className="mt-2 text-muted">Start a new challenge from your path.</p>
         <div className="mt-6">
           <Link href="/learn" className="btn btn-primary">Back to the path</Link>
@@ -147,33 +150,33 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 flex items-center gap-3 bg-bg pt-4 pb-3">
-        <Link href="/learn" aria-label="Close challenge and go back to the path" className="flex h-10 w-10 items-center justify-center rounded-full text-2xl font-extrabold text-muted hover:bg-surface">
+      <header className="sticky top-0 z-10 flex items-center gap-3 bg-page pt-4 pb-3">
+        <Link href="/learn" aria-label="Close challenge and go back to the path" className="flex h-10 w-10 items-center justify-center rounded-full text-2xl font-extrabold text-muted hover:bg-card hover:text-ink">
           ×
         </Link>
         <div className="flex grow gap-1.5" role="progressbar" aria-label="Challenge progress" aria-valuemin={0} aria-valuemax={segments} aria-valuenow={filled}>
           {Array.from({ length: segments }).map((_, i) => (
-            <div key={i} className="h-4 grow overflow-hidden rounded-full bg-surface">
+            <div key={i} className="h-4 grow overflow-hidden rounded-full bg-selected">
               <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: i < filled ? "100%" : "0%" }} />
             </div>
           ))}
         </div>
-        <span className={`w-12 text-right text-sm font-bold tabular-nums ${left <= 20 && phase === "answer" ? "text-error" : "text-muted"}`} aria-label={`${left} seconds left`} role="timer">
+        <span className={`w-12 text-right text-sm font-bold tabular-nums ${left <= 20 && phase === "answer" ? "text-bad-ink" : "text-muted"}`} aria-label={`${left} seconds left`} role="timer">
           {fmt(left)}
         </span>
       </header>
 
       <main className="grid grow content-start gap-5 pb-4">
-        <p className="text-xs font-bold tracking-wide text-muted uppercase">
+        <p className="eyebrow">
           {SKILLS[view.skill]} · {LEVELS[view.level]} · {view.format === "mc" ? "Pick a reply" : view.format === "order" ? "Put in order" : `Branching, step ${onBranchStep2 ? 2 : 1} of 2`}
         </p>
         <ScenarioBubble sender={view.sender} channel={view.channel} stakes={view.stakes} body={view.body} />
 
         {onBranchStep2 && after && (
-          <div className="pop-in flex items-start gap-3 rounded-[16px] bg-almost-soft px-4 py-3 text-almost-ink" role="status">
+          <div className="pop-in flex items-start gap-3 rounded-[16px] border-2 border-b-4 border-line bg-card px-4 py-3 text-ink" role="status">
             <SenderPortrait name={view.sender.name} size={40} />
             <div>
-              <p className="text-xs font-extrabold tracking-wide uppercase">What happened next</p>
+              <p className="eyebrow">What happened next</p>
               <p className="mt-1">{after}</p>
             </div>
           </div>
@@ -188,9 +191,9 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         )}
         {claude && (
           <div className="pop-in flex items-start gap-3" role="status">
-            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#8e3fb0] text-sm font-extrabold text-white">AI</span>
-            <div className="rounded-[16px] border-2 border-line bg-surface px-4 py-3">
-              <p className="text-xs font-extrabold tracking-wide text-muted uppercase">Claude’s pick</p>
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-extrabold text-card">AI</span>
+            <div className="rounded-[16px] border-2 border-line bg-card px-4 py-3">
+              <p className="eyebrow">Claude’s pick</p>
               <p className="mt-1">{claude.reason || "Here’s my answer."}</p>
               <p className="mt-1 text-sm text-muted">Tap Check to score it against the answer key.</p>
             </div>
@@ -200,7 +203,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
       </main>
 
       {phase === "answer" && (
-        <div className="sticky bottom-0 border-t-2 border-line bg-bg py-4">
+        <div className="sticky bottom-0 border-t-2 border-line bg-page py-4">
           {view.claudePlayer && (
             <button type="button" className="btn btn-secondary mb-3" disabled={thinking || pending} onClick={letClaudePlay}>
               {thinking ? "Claude is thinking…" : "Let Claude play"}
@@ -213,9 +216,12 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
       )}
 
       {phase === "timeout" && (
-        <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="to-h">
-          <div className="w-full max-w-[600px] rounded-t-[24px] bg-bg p-6 sm:rounded-[24px]">
-            <h2 id="to-h" className="text-2xl font-extrabold">Time’s up</h2>
+        <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/50 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="to-h">
+          <div className="w-full max-w-[600px] rounded-t-[24px] bg-card p-6 sm:rounded-[24px]">
+            <div className="flex items-center gap-3">
+              <Capy mood="oops" size={52} className="shrink-0" />
+              <h2 id="to-h" className="text-2xl font-extrabold">Time’s up</h2>
+            </div>
             <p className="mt-2 text-muted">This one wasn’t scored and won’t count. Take another run at the same situation.</p>
             <div className="mt-5 grid gap-3">
               <button type="button" className="btn btn-primary" onClick={retry} disabled={pending} autoFocus>
@@ -241,11 +247,16 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   );
 }
 
-const BANDS = {
-  great: { cls: "bg-good-soft text-good-ink", head: ["Nice!", "Great call!", "Spot on!"] },
-  almost: { cls: "bg-almost-soft text-almost-ink", head: ["Almost."] },
-  notyet: { cls: "bg-bad-soft text-bad-ink", head: ["Not quite."] },
-} as const;
+/*
+ * Feedback bands (CLAUDE.md §10). 8-10 uses the correct colors and 0-4 the
+ * incorrect colors. 5-7 ("Almost.") is a plain white sheet: partly right, so it
+ * borrows neither; the per-part marks below show which parts were right.
+ */
+const BANDS: Record<ScoredResult["band"], { cls: string; mood: CapyMood; head: readonly string[] }> = {
+  great: { cls: "is-correct border-t-4", mood: "cheer", head: ["Nice!", "Great call!", "Spot on!"] },
+  almost: { cls: "bg-card text-ink border-t-4 border-steel", mood: "think", head: ["Almost."] },
+  notyet: { cls: "is-incorrect border-t-4", mood: "oops", head: ["Not quite."] },
+};
 
 function FeedbackSheet({ result, byClaude, onContinue }: { result: ScoredResult; byClaude: boolean; onContinue: () => void }) {
   const b = BANDS[result.band];
@@ -260,16 +271,20 @@ function FeedbackSheet({ result, byClaude, onContinue }: { result: ScoredResult;
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 flex justify-center" role="dialog" aria-modal="false" aria-labelledby="fb-h">
       <section className={`sheet-in max-h-[85dvh] w-full max-w-[600px] overflow-y-auto rounded-t-[24px] p-5 pb-6 shadow-2xl ${b.cls}`}>
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="fb-h" ref={ref} tabIndex={-1} className="text-2xl font-extrabold outline-none">
-            {head}
-          </h2>
-          <span className="text-3xl font-extrabold" aria-label={`Score ${result.score} out of 10`}>
+        <div className="flex items-center gap-3">
+          <Capy mood={b.mood} size={52} className="capy-bob shrink-0" />
+          <div className="min-w-0 grow">
+            <h2 id="fb-h" ref={ref} tabIndex={-1} className="text-2xl font-extrabold outline-none">
+              {head}
+            </h2>
+            <p className="text-sm font-extrabold">{pick(REACTIONS[result.band], result.attemptId)}</p>
+          </div>
+          <span className="shrink-0 text-3xl font-extrabold" aria-label={`Score ${result.score} out of 10`}>
             {result.score}
             <span className="text-lg">/10</span>
           </span>
         </div>
-        {byClaude && <p className="mt-1 inline-block rounded-full bg-bg/70 px-3 py-0.5 text-xs font-extrabold tracking-wide text-ink uppercase">Answered by Claude</p>}
+        {byClaude && <p className="mt-2 inline-block rounded-full border-2 border-line bg-card px-3 py-0.5 text-xs font-extrabold tracking-wide text-ink uppercase">Answered by Claude</p>}
         <p className="mt-1 text-lg font-extrabold">{verdictLine(result.review)}</p>
         {/* The AI's explanation (R-EXPL-01). When it fell back, the key's rationale below already says the same thing. */}
         {result.explanationSource === "model" && <p className="mt-2 leading-relaxed">{result.explanation}</p>}
@@ -287,7 +302,7 @@ function FeedbackSheet({ result, byClaude, onContinue }: { result: ScoredResult;
             >
               <label className="grid gap-1">
                 <span className="font-bold">What seems wrong? (optional)</span>
-                <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} className="rounded-xl border-2 border-line bg-bg px-3 py-2 text-ink" />
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} className="rounded-xl border-2 border-steel bg-card px-3 py-2 text-ink" />
               </label>
               <button className="btn btn-secondary" disabled={pending}>Send report</button>
             </form>
@@ -328,7 +343,7 @@ function verdictLine(r: ScoredResult["review"]): string {
 
 function Mark({ ok }: { ok: boolean }) {
   return (
-    <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-on-color ${ok ? "bg-primary" : "bg-error"}`} aria-hidden="true">
+    <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-on-primary ${ok ? "bg-good-ink" : "bg-bad-ink"}`} aria-hidden="true">
       {ok ? "✓" : "✗"}
     </span>
   );
@@ -336,8 +351,8 @@ function Mark({ ok }: { ok: boolean }) {
 
 function Choice({ label, c, ok }: { label: string; c: { text: string; pts: number; max: number; why: string; coach?: string }; ok: boolean }) {
   return (
-    <div className="rounded-xl bg-bg/70 p-3 text-ink">
-      <p className="flex items-center gap-2 text-xs font-extrabold tracking-wide uppercase">
+    <div className={`rounded-xl border-2 bg-card p-3 text-ink ${ok ? "border-good-ink" : "border-bad-ink"}`}>
+      <p className={`flex items-center gap-2 text-xs font-extrabold tracking-wide uppercase ${ok ? "text-good-ink" : "text-bad-ink"}`}>
         <Mark ok={ok} />
         {label} <span className="ml-auto tabular-nums normal-case">{c.pts}/{c.max}</span>
         <span className="sr-only">{ok ? "(right)" : "(not the best)"}</span>
@@ -345,7 +360,7 @@ function Choice({ label, c, ok }: { label: string; c: { text: string; pts: numbe
       <p className="mt-1 font-bold">{c.text}</p>
       <p className="mt-1 text-sm leading-relaxed">{c.why}</p>
       {c.coach && (
-        <p className="mt-2 rounded-lg border-l-4 border-secondary bg-surface px-3 py-2 text-sm leading-relaxed">
+        <p className="mt-2 rounded-lg border-l-4 border-primary bg-page px-3 py-2 text-sm leading-relaxed">
           <strong>For your writing: </strong>
           {c.coach}
         </p>
@@ -379,7 +394,7 @@ function ReviewDetails({ review }: { review: ScoredResult["review"] }) {
     <div className="mt-3 grid gap-2">
       <ol className="grid gap-2" aria-label="The best order, part by part">
         {review.tiles.map((t) => (
-          <li key={t.correctPos} className="rounded-xl bg-bg/70 p-3 text-ink">
+          <li key={t.correctPos} className={`rounded-xl border-2 bg-card p-3 text-ink ${t.correct ? "border-good-ink" : "border-bad-ink"}`}>
             <p className="flex items-start gap-2">
               <Mark ok={t.correct} />
               <span>
@@ -387,13 +402,13 @@ function ReviewDetails({ review }: { review: ScoredResult["review"] }) {
                 <span className="sr-only">{t.correct ? " (you had this in the right spot)" : ""}</span>
               </span>
             </p>
-            {!t.correct && <p className="mt-1 pl-8 text-sm font-bold">You had it at {t.yourPos}. It belongs at {t.correctPos}.</p>}
+            {!t.correct && <p className="mt-1 pl-8 text-sm font-bold text-bad-ink">You had it at {t.yourPos}. It belongs at {t.correctPos}.</p>}
             {t.why && <p className="mt-1 pl-8 text-sm leading-relaxed">{t.why}</p>}
           </li>
         ))}
       </ol>
-      <div className="rounded-xl bg-bg/70 p-3 text-ink">
-        <p className="text-xs font-extrabold tracking-wide uppercase">The pattern</p>
+      <div className="rounded-xl border-2 border-line bg-card p-3 text-ink">
+        <p className="eyebrow">The pattern</p>
         <p className="mt-1 text-sm leading-relaxed">{review.whyOrder}</p>
       </div>
     </div>
@@ -403,14 +418,17 @@ function ReviewDetails({ review }: { review: ScoredResult["review"] }) {
 function XpScreen({ result, levelUpNext, onContinue, onNext }: { result: ScoredResult; levelUpNext: boolean; onContinue: () => void; onNext: () => void }) {
   const total = result.xp.earned + result.xp.bonus;
   return (
-    <div className="fixed inset-0 z-30 flex flex-col items-center justify-center bg-bg px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="xp-h">
+    <div className="fixed inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto bg-page px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="xp-h">
       <div className="pop-in w-full max-w-[600px]">
-        <p className="text-6xl font-extrabold text-secondary" id="xp-h">+{total} XP</p>
-        {result.xp.bonus > 0 && <p className="mt-2 font-bold text-primary">Includes +{result.xp.bonus} for hitting today’s goal</p>}
+        <Capy mood="cheer" size={84} className="capy-bob mx-auto" />
+        {/* Standalone reward text on the page: burnt orange (CLAUDE.md §10). */}
+        <p className="mt-2 text-6xl font-extrabold text-reward-ink" id="xp-h">+{total} XP</p>
+        <p className="mt-1 text-sm font-extrabold text-muted">{pick(XP_LINES, result.attemptId)}</p>
+        {result.xp.bonus > 0 && <p className="mt-2 font-bold text-reward-ink">Includes +{result.xp.bonus} for hitting today’s goal</p>}
         <div className="mt-8 grid grid-cols-2 gap-3">
-          <div className="card">
+          <div className="card border-reward bg-reward">
             <div className="flex justify-center text-2xl"><Flame count={result.streak} /></div>
-            <p className="mt-1 text-sm text-muted">day streak</p>
+            <p className="mt-1 text-sm font-bold text-reward-ink">day streak</p>
           </div>
           <div className="card">
             <div className="flex justify-center"><GoalRing done={result.today.done} goal={result.today.goal} size={40} /></div>
@@ -445,7 +463,7 @@ function Evidence({ result }: { result: ScoredResult }) {
   const situations = new Set(ev.map((e) => e.title)).size;
   return (
     <div className="card mt-6 text-left">
-      <p className="text-xs font-extrabold tracking-wide text-muted uppercase">
+      <p className="eyebrow">
         What you proved: {ev.length} tries, {situations} different {situations === 1 ? "situation" : "situations"}
       </p>
       <ul className="mt-2 grid gap-1">
@@ -469,17 +487,18 @@ function LevelUp({ result, onDone }: { result: ScoredResult; onDone: () => void 
       onDone();
     });
   return (
-    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-bg px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="lv-h">
+    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-page px-4 text-center" role="dialog" aria-modal="true" aria-labelledby="lv-h">
       <div className="confetti" aria-hidden="true">
         {Array.from({ length: 24 }).map((_, i) => (
-          <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * 0.12}s`, background: ["var(--primary)", "var(--secondary)", "var(--mastery)", "var(--streak)"][i % 4] }} />
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * 0.12}s`, background: ["var(--primary)", "var(--reward)", "var(--reward-ink)", "var(--steel)"][i % 4] }} />
         ))}
       </div>
       <div className="pop-in relative w-full max-w-[600px]">
         <CelebrationSprite />
         {m.status === "unlocked" ? (
           <>
-            <h2 id="lv-h" className="mt-4 text-3xl font-extrabold">{LEVELS[m.unlockedLevel]} unlocked!</h2>
+            <p className="reward-pill mt-4 text-sm">{pick(LEVEL_UP_LINES, result.attemptId)}</p>
+            <h2 id="lv-h" className="mt-2 text-3xl font-extrabold">{LEVELS[m.unlockedLevel]} unlocked!</h2>
             <p className="mt-2 text-muted">
               You mastered {SKILLS[result.skill]} at {LEVELS[result.level]}: your last three tries averaged {m.average.toFixed(1)}. Move up now, or keep practicing a little longer. It’s your call.
             </p>
@@ -495,7 +514,8 @@ function LevelUp({ result, onDone }: { result: ScoredResult; onDone: () => void 
           </>
         ) : (
           <>
-            <h2 id="lv-h" className="mt-4 text-3xl font-extrabold">Pro mastered!</h2>
+            <p className="reward-pill mt-4 text-sm">{pick(LEVEL_UP_LINES, result.attemptId)}</p>
+            <h2 id="lv-h" className="mt-2 text-3xl font-extrabold">Pro mastered!</h2>
             <p className="mt-2 text-muted">You’ve mastered every level of {SKILLS[result.skill]}. It stays in your rotation so it sticks.</p>
             <Evidence result={result} />
             <button type="button" className="btn btn-primary mt-8" onClick={onDone} autoFocus>

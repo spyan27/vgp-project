@@ -8,7 +8,7 @@ export default function SignInPage() {
   if (!setupEnabled()) redirect("/");
   return (
     <main className="py-10">
-      <Link href="/" className="text-sm font-bold text-secondary">← Back</Link>
+      <Link href="/" className="text-sm font-bold text-primary">← Back</Link>
       <h1 className="mt-6 text-3xl font-extrabold">Welcome back</h1>
       <p className="mt-2 mb-6 text-muted">Sign in with your email and the pilot access code.</p>
       <SignInForm />

@@ -124,7 +124,7 @@ export function Cutscene(p: CutsceneProps) {
           {clock(p.seed)} · {p.kind === "desk" ? LOCATION.desk : LOCATION[p.kind]}
         </p>
         {beat < 3 && (
-          <button type="button" onClick={() => ((skipped.current = true), finish())} className="rounded-full border-2 border-[#3a4766] px-3 py-1 text-xs font-extrabold tracking-wide text-[#dfe6f5] uppercase hover:bg-[#1a2440] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#7ba7ff]">
+          <button type="button" onClick={() => ((skipped.current = true), finish())} className="rounded-full border-2 border-[#3a4766] px-3 py-1 text-xs font-extrabold tracking-wide text-[#dfe6f5] uppercase hover:bg-[#1a2440] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#ddf3f2]">
             Skip
           </button>
         )}
@@ -148,11 +148,11 @@ export function Cutscene(p: CutsceneProps) {
               </div>
               <SceneArt scene={p.backdrop} layer="desk" className="absolute inset-0 h-full w-full" />
               {beat >= 1 && (
-                <div className="ping absolute flex items-center gap-[3%] rounded-md bg-white/95 px-[1.5%] py-[1%] text-[#1b2433] shadow-lg" style={{ left: "52%", top: "38%", width: "26%" }}>
-                  {senderLook ? <Portrait look={senderLook} size={22} className="!rounded-md !border" /> : <span className="h-5 w-5 rounded bg-[#1d5fd1]" />}
+                <div className="ping absolute flex items-center gap-[3%] rounded-md bg-white/95 px-[1.5%] py-[1%] text-[#18283f] shadow-lg" style={{ left: "52%", top: "38%", width: "26%" }}>
+                  {senderLook ? <Portrait look={senderLook} size={22} className="!rounded-md !border" /> : <span className="h-5 w-5 rounded bg-[#006d73]" />}
                   <span className="min-w-0 text-[9px] leading-tight font-extrabold sm:text-[11px]">
                     {eventLabel(p.channel, self)}
-                    <span className="block truncate font-bold text-[#5b6678]">{self ? "Reminder" : p.sender.name.split(" ")[0]}</span>
+                    <span className="block truncate font-bold text-[#526176]">{self ? "Reminder" : p.sender.name.split(" ")[0]}</span>
                   </span>
                 </div>
               )}
@@ -210,7 +210,7 @@ export function Cutscene(p: CutsceneProps) {
           <div className="flex items-start gap-3">
             {senderLook && <Portrait look={senderLook} size={44} bg="#22304d" className="!border-[#3a4766]" />}
             <div className="min-w-0">
-              <p className="text-sm font-extrabold text-[#9fd8ff]">
+              <p className="text-sm font-extrabold text-[#ddf3f2]">
                 {self ? `${p.firstName} (you)` : p.sender.name}
                 <span className="ml-2 font-bold text-[#aab6d3]">{p.sender.role}</span>
               </p>
@@ -229,7 +229,7 @@ export function Cutscene(p: CutsceneProps) {
           <p className="text-xs font-extrabold tracking-[0.2em] text-[#aab6d3] uppercase">{p.channel} · stakes {p.stakes.toLowerCase()}</p>
           <h1 id="scene-title" className="mt-1 text-2xl font-extrabold">{p.title}</h1>
           <p className="mt-1 text-sm text-[#aab6d3]">Your {Math.round(p.timeLimit / 60)}:00 timer starts when you tap Start.</p>
-          <button ref={startRef} type="button" className="btn btn-primary mt-4" disabled={p.starting || beat < 3} onClick={() => p.onStart(skipped.current)}>
+          <button ref={startRef} type="button" className="btn btn-primary mt-4 focus-visible:outline-[#ddf3f2]" disabled={p.starting || beat < 3} onClick={() => p.onStart(skipped.current)}>
             {p.starting ? "Starting…" : "Start"}
           </button>
         </div>

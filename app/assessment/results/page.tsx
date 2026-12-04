@@ -26,7 +26,7 @@ export default async function AssessmentResults() {
                   <p className="text-sm text-muted">Quick test {r.baselineScore ?? "–"}/10 → check-in {r.score}/10</p>
                 </div>
                 {diff !== null && (
-                  <span className={`text-2xl font-extrabold ${diff >= 0 ? "text-primary" : "text-error"}`}>
+                  <span className={`text-2xl font-extrabold ${diff >= 0 ? "text-good-ink" : "text-bad-ink"}`}>
                     {diff >= 0 ? "+" : ""}
                     {diff}
                   </span>

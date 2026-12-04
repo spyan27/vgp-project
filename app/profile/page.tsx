@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   return (
     <AppShell active="/profile" bar={bar}>
       <main className="grid gap-6 pt-6">
-        <section className="overflow-hidden rounded-[20px] border-2 border-b-4 border-line">
+        <section className="overflow-hidden rounded-[20px] border-2 border-b-4 border-line bg-card">
           <Stage look={me.look} scene={me.backdrop} label={`${u.firstName}’s avatar`} />
           <div className="flex items-center justify-between gap-3 p-4">
             <div>
@@ -51,10 +51,10 @@ export default async function ProfilePage() {
           <p className="mt-1 text-sm text-muted">
             {asmt.taken ? "Done. See how it compares on your results page." : asmt.open ? "It’s ready on your path." : `Opens on pilot day ${asmt.opensOnDay}. Today is day ${asmt.day}.`}
           </p>
-          {asmt.taken && <a className="mt-2 inline-block font-bold text-secondary underline" href="/assessment/results">See check-in results</a>}
+          {asmt.taken && <a className="mt-2 inline-block font-bold text-primary underline" href="/assessment/results">See check-in results</a>}
         </section>
         {showDemoTools && (
-          <section className="card border-mastery">
+          <section className="card border-dashed border-steel">
             <h2 className="font-extrabold">Demo tools</h2>
             <p className="mt-1 text-sm text-muted">For the live demo. They only change this learner.</p>
             <div className="mt-3 grid gap-3">

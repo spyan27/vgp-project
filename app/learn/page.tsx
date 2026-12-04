@@ -1,4 +1,6 @@
 import { AppShell } from "@/components/AppShell";
+import { Capy } from "@/components/brand/Capy";
+import { SkillIcon } from "@/components/brand/SkillIcon";
 import { Sprite } from "@/components/sprites/Sprite";
 import type { Look } from "@/lib/sprites/look";
 import { learnerLook } from "@/lib/services/store";
@@ -14,24 +16,18 @@ const NOTICES: Record<string, string> = {
   error: "Something went wrong starting that challenge. Try again in a moment.",
 };
 
-const SECTION_COLORS: Record<string, string> = {
-  comm: "bg-secondary text-on-color",
-  prio: "bg-primary text-on-color",
-  meet: "bg-[#8e3fb0] text-white",
-  mist: "bg-streak text-on-color",
-};
-
 // Gently winding path: horizontal offsets per node.
 const OFFSETS = [0, 44, 66, 44, 0, -44, -66, -44];
 
 function Node({ state, href, label, offset, me }: { state: NodeState; href: string | null; label: string; offset: number; me?: Look }) {
-  const base = "relative flex items-center justify-center rounded-full border-b-[6px] font-extrabold transition-transform active:translate-y-1";
+  // Node states by role: current = primary teal, open = white with a teal outline, completed = reward apricot, locked = gray.
+  const base = "relative flex items-center justify-center rounded-full border-2 border-b-[5px] font-extrabold transition-transform active:translate-y-1";
   const style = { transform: `translateX(${offset}px)` };
   if (state === "current")
     return (
       <div className="relative flex flex-col items-center" style={style}>
-        <span className="pop-in mb-2 rounded-xl border-2 border-line bg-bg px-3 py-1 text-sm font-extrabold text-primary uppercase shadow-sm">Start</span>
-        <a href={href!} aria-label={`${label}. Recommended next. Start`} className={`${base} pulse-ring h-20 w-20 border-primary-edge bg-primary text-3xl text-on-color focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-secondary`}>
+        <span className="pop-in mb-2 rounded-xl border-2 border-line bg-card px-3 py-1 text-sm font-extrabold text-primary shadow-sm">Start</span>
+        <a href={href!} aria-label={`${label}. Recommended next. Start`} className={`${base} pulse-ring h-20 w-20 border-primary-strong bg-primary text-3xl text-on-primary hover:bg-primary-strong focus-visible:outline-offset-4`}>
           ★
         </a>
         {/* You, waiting by your next challenge. */}
@@ -40,18 +36,18 @@ function Node({ state, href, label, offset, me }: { state: NodeState; href: stri
     );
   if (state === "available")
     return (
-      <a href={href!} aria-label={`${label}. Start`} style={style} className={`${base} h-16 w-16 border-secondary-edge bg-secondary text-2xl text-on-color focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-secondary`}>
+      <a href={href!} aria-label={`${label}. Start`} style={style} className={`${base} h-16 w-16 border-primary bg-card text-2xl text-primary hover:bg-selected focus-visible:outline-offset-4`}>
         ★
       </a>
     );
   if (state === "completed")
     return (
-      <a href={href!} aria-label={`${label}. Completed. Practice again`} style={style} className={`${base} h-16 w-16 border-mastery-ink/40 bg-mastery text-2xl text-mastery-ink focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-secondary`}>
+      <a href={href!} aria-label={`${label}. Completed. Practice again`} style={style} className={`${base} h-16 w-16 border-reward-ink/40 bg-reward text-2xl text-reward-ink focus-visible:outline-offset-4`}>
         ✓
       </a>
     );
   return (
-    <span role="img" aria-label={`${label}. ${state === "locked" ? "Locked" : "Coming up"}`} style={style} className={`${base} h-16 w-16 border-locked bg-surface text-xl text-muted`}>
+    <span role="img" aria-label={`${label}. ${state === "locked" ? "Locked" : "Coming up"}`} style={style} className={`${base} h-16 w-16 border-line bg-page text-xl text-muted`}>
       {state === "locked" ? "🔒" : "★"}
     </span>
   );
@@ -60,15 +56,18 @@ function Node({ state, href, label, offset, me }: { state: NodeState; href: stri
 function Section({ s, me }: { s: PathSection; me: Look }) {
   return (
     <section aria-labelledby={`sec-${s.skill}`} className="mt-8">
-      <div className={`flex items-center justify-between rounded-[16px] border-b-4 border-black/20 px-4 py-3 ${SECTION_COLORS[s.skill]}`}>
+      <div className="card flex items-center gap-3 py-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary">
+          <SkillIcon skill={s.skill} />
+        </span>
         <div>
-          <p className="text-xs font-extrabold tracking-wide uppercase">Current level · {s.currentLevelName}</p>
+          <p className="eyebrow">Current level · {s.currentLevelName}</p>
           <h2 id={`sec-${s.skill}`} className="text-xl font-extrabold">{s.name}</h2>
         </div>
       </div>
       {s.units.map((u) => (
         <div key={u.level} className="mt-6">
-          <p className="mb-4 text-center text-sm font-extrabold tracking-wide text-muted uppercase">
+          <p className="mb-4 flex items-center gap-3 text-sm font-extrabold tracking-wide text-muted uppercase before:h-0.5 before:grow before:bg-line after:h-0.5 after:grow after:bg-line">
             {u.levelName}
             {!u.unlocked && " · locked"}
           </p>
@@ -82,7 +81,7 @@ function Section({ s, me }: { s: PathSection; me: Look }) {
               <span
                 role="img"
                 aria-label={`${s.name} ${u.levelName} trophy: ${u.mastered ? "mastered" : "average 8 on your last three tries to earn it"}`}
-                className={`flex h-20 w-20 items-center justify-center rounded-full border-b-[6px] text-4xl ${u.mastered ? "border-mastery-ink/40 bg-mastery" : "border-locked bg-surface grayscale"}`}
+                className={`flex h-20 w-20 items-center justify-center rounded-full border-2 border-b-[5px] text-4xl ${u.mastered ? "border-reward-ink/40 bg-reward" : "border-line bg-page grayscale"}`}
               >
                 🏆
               </span>
@@ -103,23 +102,24 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
     <AppShell active="/learn" bar={bar}>
       <main className="pt-4">
         {notice && NOTICES[notice] && (
-          <p role="alert" className="mt-2 rounded-[16px] bg-almost-soft px-4 py-3 font-bold text-almost-ink">
+          <p role="alert" className="mt-2 rounded-[16px] border-2 border-bad-ink bg-bad-soft px-4 py-3 font-bold text-bad-ink">
             {NOTICES[notice]}
           </p>
         )}
         {asmt.open && (
-          <a href="/assessment" className="card mt-4 flex items-center gap-3 border-mastery bg-mastery/20">
+          <a href="/assessment" className="card mt-4 flex items-center gap-3 border-primary bg-selected">
             <span className="text-3xl" aria-hidden="true">📝</span>
             <span className="grow">
               <span className="block font-extrabold">Your week-four check-in is ready</span>
-              <span className="block text-sm text-muted">A short set of new situations to see how far you’ve come. It won’t change your levels.</span>
+              <span className="block text-sm text-ink">A short set of new situations to see how far you’ve come. It won’t change your levels.</span>
             </span>
           </a>
         )}
         {path.pick && (
           <div className="card mt-4 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-extrabold tracking-wide text-muted uppercase">Next up · your lowest score right now</p>
+            <Capy size={44} className="shrink-0" />
+            <div className="min-w-0 grow">
+              <p className="eyebrow">Next up · your lowest score right now</p>
               <p className="text-lg font-extrabold">
                 {path.pick.name} · {path.pick.levelName}
               </p>

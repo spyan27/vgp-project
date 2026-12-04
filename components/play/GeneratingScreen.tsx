@@ -11,6 +11,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { startChallengeAction } from "@/app/actions/play";
+import { Capy } from "@/components/brand/Capy";
+import { WAITING_LINE } from "@/lib/brand/voice";
 
 export const STAGES = [
   { at: 0, label: "Picking your next challenge" },
@@ -43,7 +45,8 @@ export function GeneratingScreen({ skill, level }: { skill: string | null; level
   if (failed)
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center text-center">
-        <h1 className="text-2xl font-extrabold">We couldn’t start that challenge</h1>
+        <Capy mood="oops" size={88} />
+        <h1 className="mt-4 text-2xl font-extrabold">We couldn’t start that challenge</h1>
         <p className="mt-2 text-muted">Check your connection, then try again.</p>
         <div className="mt-6 grid w-full max-w-sm gap-3">
           <button type="button" className="btn btn-primary" onClick={() => window.location.reload()} autoFocus>
@@ -56,17 +59,19 @@ export function GeneratingScreen({ skill, level }: { skill: string | null; level
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center text-center" aria-busy="true">
-      <div className="gen-dots flex gap-2" aria-hidden="true">
+      <Capy mood="think" size={96} className="capy-think" />
+      <div className="gen-dots mt-4 flex gap-2" aria-hidden="true">
         <i />
         <i />
         <i />
       </div>
-      <h1 className="mt-6 text-2xl font-extrabold">Writing your scenario…</h1>
+      <h1 className="mt-5 text-2xl font-extrabold">Writing your scenario…</h1>
       <p className="mt-2 text-muted">Our AI is tailoring a workplace situation for you. This takes a few seconds.</p>
+      <p className="mt-1 text-sm font-extrabold text-primary">{WAITING_LINE}</p>
       <ol className="mt-8 grid w-full max-w-sm gap-2 text-left" aria-label="Progress">
         {STAGES.map((s, i) => (
-          <li key={s.label} className={`flex items-center gap-3 rounded-[16px] border-2 px-4 py-3 font-bold ${i <= stage ? "border-line text-ink" : "border-transparent text-muted"}`}>
-            <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm ${i < stage ? "bg-primary text-on-color" : i === stage ? "border-2 border-primary" : "border-2 border-line"}`}>
+          <li key={s.label} className={`flex items-center gap-3 rounded-[16px] border-2 px-4 py-3 font-bold ${i <= stage ? "border-line bg-card text-ink" : "border-transparent text-muted"}`}>
+            <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm ${i < stage ? "bg-primary text-on-primary" : i === stage ? "border-2 border-primary" : "border-2 border-steel"}`}>
               {i < stage ? "✓" : ""}
             </span>
             {s.label}

@@ -76,8 +76,8 @@
 
 /* Speaking glow on a call tile. */
 @keyframes speak {
-  0%, 100% { box-shadow: 0 0 0 3px #4ade80; }
-  50% { box-shadow: 0 0 0 5px #4ade80; }
+  0%, 100% { box-shadow: 0 0 0 3px #ddf3f2; }
+  50% { box-shadow: 0 0 0 5px #ddf3f2; }
 }
 .speaking { animation: speak 0.9s ease-in-out infinite; }
 

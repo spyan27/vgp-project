@@ -1,6 +1,7 @@
 /** Top bar (streak, XP, daily-goal ring) and bottom tab bar: Learn, Progress, Store, Profile (CLAUDE.md §10, §14). */
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/brand/Capy";
 import { Flame, GoalRing, XpBadge } from "@/components/progress";
 
 const TABS = [
@@ -13,26 +14,27 @@ const TABS = [
 export function AppShell({ active, bar, children }: { active: "/learn" | "/progress" | "/store" | "/profile"; bar: { xp: number; streak: number; today: { done: number; goal: number }; isDemo?: boolean }; children: ReactNode }) {
   return (
     <div className="pb-24">
-      <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b-2 border-line bg-bg px-4 py-3">
-        <Link href="/learn" className="flex items-center gap-2 font-extrabold text-primary" aria-label="Unwritten home">
-          <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-on-color">U</span>
-          <span className="hidden sm:inline">Unwritten</span>
+      <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b-2 border-line bg-card px-4 py-2.5">
+        <Link href="/learn" className="flex items-center rounded-xl" aria-label="Unwritten home">
+          <Logo size={34} nameClass="hidden text-lg sm:inline" />
         </Link>
-        {bar.isDemo && <span className="rounded-full bg-mastery px-2 py-0.5 text-xs font-extrabold text-mastery-ink">Demo learner</span>}
-        <div className="flex items-center gap-4">
-          <Flame count={bar.streak} />
-          <XpBadge xp={bar.xp} />
+        {bar.isDemo && <span className="rounded-full border-2 border-line bg-page px-2 py-0.5 text-xs font-extrabold text-muted">Demo learner</span>}
+        <div className="flex items-center gap-2.5">
+          <Flame count={bar.streak} pill />
+          <XpBadge xp={bar.xp} pill />
           <GoalRing done={bar.today.done} goal={bar.today.goal} size={30} />
         </div>
       </header>
       {children}
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-bg">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-line bg-card">
         <ul className="mx-auto flex max-w-[600px]">
           {TABS.map((t) => {
             const on = t.href === active;
             return (
               <li key={t.href} className="grow">
-                <Link href={t.href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-0.5 py-2 text-xs font-extrabold ${on ? "text-secondary" : "text-muted"}`}>
+                <Link href={t.href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-xs font-extrabold ${on ? "text-primary" : "text-muted hover:text-ink"}`}>
+                  {/* Active indicator */}
+                  <span aria-hidden="true" className={`absolute top-0 h-1 w-10 rounded-b-full ${on ? "bg-primary" : "bg-transparent"}`} />
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d={t.icon} />
                   </svg>

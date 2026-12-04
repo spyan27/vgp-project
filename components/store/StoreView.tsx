@@ -76,7 +76,7 @@ export function StoreView({ data }: { data: Data }) {
           <p className="text-sm text-muted">Spend XP on looks. Your progress never goes down.</p>
         </div>
         <div className="text-right" aria-live="polite">
-          <p className="inline-flex items-center gap-1 text-2xl font-extrabold text-secondary">
+          <p className="inline-flex items-center gap-1 text-2xl font-extrabold text-reward-ink">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
               <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
             </svg>
@@ -87,14 +87,14 @@ export function StoreView({ data }: { data: Data }) {
       </div>
 
       {rewards.length > 0 && (
-        <div className="pop-in mt-4 rounded-[16px] border-2 border-b-4 border-mastery bg-mastery/20 p-3" role="status">
+        <div className="pop-in mt-4 rounded-[16px] border-2 border-b-4 border-reward-ink/40 bg-reward p-3 text-reward-ink" role="status">
           <p className="font-extrabold">You earned a reward!</p>
           <p className="text-sm">{rewards.map((r) => r.name).join(" and ")} {rewards.length === 1 ? "is" : "are"} now yours. Find {rewards.length === 1 ? "it" : "them"} below.</p>
         </div>
       )}
 
       {/* Stage: your avatar on your backdrop, with any try-on. */}
-      <section className="mt-4 overflow-hidden rounded-[20px] border-2 border-b-4 border-line" aria-label="Preview">
+      <section className="mt-4 overflow-hidden rounded-[20px] border-2 border-b-4 border-line bg-card" aria-label="Preview">
         <Stage look={preview.look} scene={preview.scene} label={sel ? `Preview of you with ${sel.item.name}` : "Your avatar"}>
           {sel && !sel.owned && (
             <span className="absolute top-2 left-2 rounded-full bg-black/65 px-2.5 py-1 text-xs font-extrabold text-white">Trying on</span>
@@ -114,8 +114,8 @@ export function StoreView({ data }: { data: Data }) {
               setSelected(null);
               setError(undefined);
             }}
-            className={`shrink-0 rounded-full border-2 border-b-4 px-3.5 py-1.5 text-sm font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
-              tab === k ? "border-secondary-edge bg-secondary text-on-color" : "border-line bg-bg text-ink"
+            className={`shrink-0 rounded-full border-2 border-b-4 px-3.5 py-1.5 text-sm font-extrabold ${
+              tab === k ? "border-primary-strong bg-primary text-on-primary" : "border-line bg-card text-muted hover:text-ink"
             }`}
           >
             {KIND_LABELS[k]}
@@ -152,7 +152,7 @@ export function StoreView({ data }: { data: Data }) {
       {/* Action bar for the selected card, above the tab bar. */}
       {sel && (
         <div className="sheet-in fixed inset-x-0 bottom-[62px] z-20 flex justify-center px-3">
-          <div className="w-full max-w-[600px] rounded-[20px] border-2 border-b-4 border-line bg-bg p-3 shadow-2xl">
+          <div className="w-full max-w-[600px] rounded-[20px] border-2 border-b-4 border-line bg-card p-3 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate font-extrabold">{sel.item.name}</p>
@@ -208,7 +208,7 @@ export function StoreView({ data }: { data: Data }) {
               <Sprite look={data.look} pose={{ happy: true, mouth: "grin" }} className="sprite-jump w-full" />
             )}
             {["-left-4 top-2", "-right-3 top-6", "left-2 -top-2", "right-0 bottom-8"].map((pos, i) => (
-              <span key={pos} aria-hidden="true" className={`sparkle absolute ${pos} text-2xl text-mastery`} style={{ animationDelay: `${i * 0.12}s` }}>
+              <span key={pos} aria-hidden="true" className={`sparkle absolute ${pos} text-2xl text-reward-ink`} style={{ animationDelay: `${i * 0.12}s` }}>
                 ✦
               </span>
             ))}
@@ -231,7 +231,7 @@ export function StoreView({ data }: { data: Data }) {
 
 function SkinPicker({ current, pending, onPick }: { current: number; pending: boolean; onPick: (i: number) => void }) {
   return (
-    <fieldset className="mb-4 rounded-[16px] border-2 border-line p-3">
+    <fieldset className="mb-4 rounded-[16px] border-2 border-line bg-card p-3">
       <legend className="px-1 text-sm font-extrabold">Skin tone · always free</legend>
       <div className="flex flex-wrap gap-2">
         {SKIN_TONES.map((t, i) => (
@@ -243,7 +243,7 @@ function SkinPicker({ current, pending, onPick }: { current: number; pending: bo
             aria-label={t.name}
             title={t.name}
             onClick={() => onPick(i)}
-            className={`h-11 w-11 rounded-full border-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary ${current === i ? "border-secondary" : "border-line"}`}
+            className={`h-11 w-11 rounded-full border-4 ${current === i ? "border-primary" : "border-line"}`}
             style={{ background: t.skin }}
           />
         ))}
@@ -260,8 +260,8 @@ function Dialog({ labelledBy, onClose, children }: { labelledBy: string; onClose
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/45 sm:items-center" role="dialog" aria-modal="true" aria-labelledby={labelledBy} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} className="sheet-in w-full max-w-[600px] rounded-t-[24px] bg-bg p-6 sm:rounded-[24px]">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/50 sm:items-center" role="dialog" aria-modal="true" aria-labelledby={labelledBy} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} className="sheet-in w-full max-w-[600px] rounded-t-[24px] bg-card p-6 sm:rounded-[24px]">
         {children}
       </div>
     </div>
