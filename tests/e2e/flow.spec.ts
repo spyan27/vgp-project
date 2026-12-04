@@ -11,7 +11,7 @@ test("TC-FLOW-01 (all rules): sign up, baseline, 10 challenges → dashboard wit
 
   for (let i = 0; i < 10; i++) {
     await page.getByRole("link", { name: "Start", exact: true }).first().click();
-    await page.waitForURL(/\/play\/[^/]+$/);
+    await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
     await playOne(page);
   }
 
@@ -45,7 +45,7 @@ test("RT-LVL-01 R-LVL-01: opening a locked level by URL is refused and the learn
   await page.waitForURL(/\/learn/);
   await page.goto("/play/start?skill=prio&level=2");
   await page.waitForURL(/\/learn\?notice=locked/);
-  await expect(page.getByRole("alert")).toContainText("still locked");
+  await expect(page.getByRole("alert").filter({ hasText: "still locked" })).toBeVisible();
   const prisma = db();
   const ev = await prisma.event.findFirst({ where: { step: "s3", ruleId: "R-LVL-01" }, orderBy: { createdAt: "desc" } });
   expect(ev?.payload).toContain('"refused":true');
@@ -58,7 +58,7 @@ test("RT-RESP-01 R-RESP-01: blank can't be checked; when the timer runs out noth
   await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
   await page.waitForURL(/\/learn/);
   await page.getByRole("link", { name: "Start", exact: true }).first().click();
-  await page.waitForURL(/\/play\/[^/]+$/);
+  await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
   const url = page.url();
   await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeDisabled();
   await page.clock.fastForward(121_000);
@@ -77,16 +77,47 @@ test("RT-RESP-01 R-RESP-01: blank can't be checked; when the timer runs out noth
 test("R-A11Y-01: a put-in-order challenge can be completed with the keyboard only (no drag)", async ({ page }) => {
   await signUp(page, { skills: ["Communication"], format: "Put in order" });
   await takeBaseline(page);
-  await page.goto("/play/start?skill=comm&level=0");
-  await page.waitForURL(/\/play\/[^/]+$/);
+  await page.goto("/play/new?skill=comm&level=0");
+  await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
   await expect(page.getByText("Put in order", { exact: false }).first()).toBeVisible();
   const bank = page.getByRole("group", { name: /Tap to place next/ });
   while ((await bank.getByRole("button").count()) > 0) {
     await bank.getByRole("button").first().focus();
     await page.keyboard.press("Enter");
   }
-  const check = page.getByRole("button", { name: "Check" });
+  const check = page.getByRole("button", { name: "Check", exact: true });
   await check.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText(/\/10/).first()).toBeVisible();
+  // Direct verdict, then each tile marked with where it belongs (Module 12 feedback).
+  await expect(page.getByText(/in the right spot|every part is in the best order/i).first()).toBeVisible();
+  await expect(page.getByRole("list", { name: "The best order, part by part" })).toBeVisible();
+});
+
+test("Module 12: tapping Start shows 'Writing your scenario…' right away, then opens the challenge", async ({ page, browser }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.waitForURL(/\/learn/);
+  // The screen is server-rendered, so it shows before any script runs. With scripts off the start
+  // never fires, which lets us see it (with no API key the fallback is otherwise near-instant).
+  const still = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState() });
+  const p2 = await still.newPage();
+  await p2.goto("/play/new");
+  await expect(p2.getByRole("heading", { name: "Writing your scenario…" })).toBeVisible();
+  await expect(p2.getByRole("listitem").filter({ hasText: "Picking your next challenge" })).toBeVisible();
+  await still.close();
+  // With scripts on, tapping Start goes through the screen to the challenge.
+  await page.getByRole("link", { name: "Start", exact: true }).first().click();
+  await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+  await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Let Claude play" })).toHaveCount(0); // flag off by default
+});
+
+test("RT-LVL-01 R-LVL-01: the new start screen refuses a locked level too", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip setup: use the demo learner" }).click();
+  await page.waitForURL(/\/learn/);
+  await page.goto("/play/new?skill=prio&level=2");
+  await page.waitForURL(/\/learn\?notice=locked/);
+  await expect(page.getByRole("alert").filter({ hasText: "still locked" })).toBeVisible();
 });

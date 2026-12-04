@@ -5,7 +5,7 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function scan(page: import("@playwright/test").Page, name: string) {
   const r = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  const summary = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s) — ${v.help}`);
+  const summary = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s) — ${v.help} — ${v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} ${n.failureSummary?.split("\n").slice(1).join(" ") ?? ""}`).join(" | ")}`);
   expect(summary, `${name} axe violations`).toEqual([]);
 }
 
@@ -30,7 +30,7 @@ test("R-A11Y-01: WCAG 2.2 AA automated scan of the main screens (light and dark)
     await page.goto("/profile");
     await scan(page, `${scheme} profile`);
     await page.goto("/play/start");
-    await page.waitForURL(/\/play\/[^/]+$/);
+    await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
     await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
     await scan(page, `${scheme} challenge`);
   }
