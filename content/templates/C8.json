@@ -1,0 +1,40 @@
+{
+  "id": "C8",
+  "status": "draft",
+  "skill": "comm",
+  "level": 1,
+  "format": "mc",
+  "title": "Professional language: a warm, client-ready reply",
+  "channel": "Email",
+  "from": "client",
+  "stakes": "Medium",
+  "body": "Hi, I need the revised {project} report for my meeting this afternoon. Can you confirm whether I’ll receive it by 3 p.m.?",
+  "prompt": "You can meet the deadline. How do you reply?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "“I understand you need it for your meeting. I’ll send the revised report by 3.”",
+      "pts": 10,
+      "why": "It acknowledges why {client} needs the report, confirms the delivery time, and uses wording that fits a client."
+    },
+    {
+      "id": "b",
+      "text": "“Dear {client}, I am pleased to confirm that the revised report will be delivered to you by 3 p.m. Please do not hesitate to contact me with any questions.”",
+      "pts": 8,
+      "why": "Professional and it confirms the time, but it is stiff and skips the meeting {client} mentioned. A short, warm acknowledgment would help."
+    },
+    {
+      "id": "c",
+      "text": "“Totally get why u need it for your meeting! I’ll send the revised report by 3 :)”",
+      "pts": 4,
+      "why": "It is warm and gives the time, but “u” and the smiley are too casual for a client. Write “you” and drop the smiley."
+    },
+    {
+      "id": "d",
+      "text": "“Dear {client}, thank you for your correspondence. Your request has been duly noted.”",
+      "pts": 2,
+      "why": "Polished, but it never answers the question. {client} still needs you to confirm the report will arrive by 3 p.m."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "C7",
+  "status": "draft",
+  "skill": "comm",
+  "level": 1,
+  "format": "mc",
+  "title": "Tone: ask for a correction without blame",
+  "channel": "Teams",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "Heads up: slide 4 in the {project} deck still shows the earlier figures, and the deck goes out today. {coworker} owns that slide.",
+  "prompt": "You message {coworker} in Teams. What do you send?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "“Slide 4 still shows the earlier figures. Please update slide 4 by 3 p.m.”",
+      "pts": 10,
+      "why": "It names what is wrong with the slide, asks for one clear action, and gives a deadline, without criticizing {coworker}."
+    },
+    {
+      "id": "b",
+      "text": "“Hi {coworker}, could you take a look at slide 4 when you get a chance? It may still have the earlier figures. I’d love to have it updated by 3 p.m. if possible.”",
+      "pts": 8,
+      "why": "Kind and it includes the deadline, but “may” and “if possible” soften the request. Say what needs to change and by when."
+    },
+    {
+      "id": "c",
+      "text": "“You used the wrong figures again. Please update slide 4 by 3 p.m.”",
+      "pts": 4,
+      "why": "The action and deadline are clear, but “you used the wrong figures again” blames {coworker} and implies a pattern. Describe the slide, not the person."
+    },
+    {
+      "id": "d",
+      "text": "“Thanks so much for all your work on this!”",
+      "pts": 2,
+      "why": "Friendly, but it never asks {coworker} to update slide 4, so nothing changes. Add the request and the 3 p.m. deadline."
+    }
+  ]
+}
