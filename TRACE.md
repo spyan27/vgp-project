@@ -20,7 +20,7 @@ Find a commit's story with `git show <hash>`. Find a rule's history by searching
 ## 1. Current system prompt and key rules
 
 - **System prompt:** [CLAUDE.md](CLAUDE.md) (spec from PLAN.md, 2026-12-01). The archived first draft is [reference/CLAUDE-v1.md](reference/CLAUDE-v1.md).
-- **Key rules (CLAUDE.md §8):** R-BASE-01, R-ASMT-01, R-SEL-01/02/03, R-GEN-01, R-QC-01, R-RESP-01, R-SCORE-01, R-EXPL-01, R-MAST-01, R-LVL-01, R-XP-01, R-PRIV-01, R-PERF-01, R-A11Y-01. Each has at least one test with its ID in the name. R-MAST-01 was tightened on 2026-12-04 (see §4).
+- **Key rules (CLAUDE.md §8):** R-BASE-01, R-ASMT-01, R-SEL-01/02/03, R-GEN-01, R-QC-01, R-RESP-01, R-SCORE-01, R-EXPL-01, R-MAST-01, R-LVL-01, R-XP-01, R-PRIV-01, R-PERF-01, R-A11Y-01. Each has at least one test with its ID in the name. R-MAST-01 was tightened on 2026-12-04 (see §4). **Proposed, not yet in §8:** R-STORE-01 (the XP store is cosmetic; CLAUDE.md §14), with tests named by that ID, pending team approval.
 - **Hard constraints in one line each:** the model fills slots and writes explanations only; every score comes from the answer key; no learner free text or email goes to the model; the app never changes a level by itself; only `approved` content is served in production.
 
 ## 2. Build log by commit
@@ -41,6 +41,7 @@ One row per unit of work. "Prompt" is what the team asked; where the earlier tra
 | Fix | `6e0649b` | Hydration warning suppression | See Session 5 |
 | Acceptance run | `e56b5ed` | 10 team acceptance cases, trace restructure | See Session 6 |
 | 12 Team feedback | `b968194`, `7caa578`, `7ba31e2`, `0e5ac3d`, `88a8e71` | "Writing your scenario" screen, mastery variety (R-MAST-01), shuffled options, structured feedback with per-tile reasons, "Let Claude play" flag | Kunj's feedback of 12/1 and 12/14 (Session 7) |
+| 13 XP store, sprites, cutscenes | `02e39a6`, `cad32cc`, `bc24528`, `5326cc9`, `5000108`, `23b19fb`, `d55a9ee`, `5691243`, `80bc19a`; branch `build/xp-store`, not yet merged | Hand-drawn pixel sprite engine and scenario cast; Store tab with avatars, hats, glasses, held items, backdrops and earned rewards; cutscenes before high-stakes, branching and meeting challenges, with the timer starting on Start; dev watcher fix | "We want to spice up the app, and add an XP store…" (Session 8) |
 
 ## 3. Session entries
 
@@ -104,6 +105,37 @@ Format: prompt, response, commits, then **Steering** and **Verification**, which
 - **Steering:**
 - **Verification:**
 
+### Session 8 · 2026-12-04 · Module 13: XP store, sprites and cutscenes
+- **Prompts** (in order; the work spanned two context windows, and these are all the prompts captured):
+  - "We want to spice up the app, and add an XP store where users can use their XP to buy cosmetic decorations within the app. Make the store as a tab between progress and profile. Include avatars users can get. For these avatars, do hand-drawn sprites. No stock images. HAND DRAWN. I'm attaching some for examples. Feel free to make cutscenes for certain scenarios with the sprites as well. Make it good. The avatars should also be incorporated in the scenarios too" (with an image of example pixel-art character cards).
+  - "can you continue the work you were adding here on the build/xp-store branch"
+  - "want to see current app with the xp-store and cut scenes applied how should i do that?"
+  - "do you have a pull request for the relevant brnach?"
+  - "i want to switch. to this xp-store branch but keep getting a git error"
+  - "after i verify what should the git steps i apply be and updating the trace.md"
+  - "how do i stop the 3001 server?"
+  - "can you just shift the worktree it a branch that i can publish then create a PR for?"
+  - "apply the cutscene time fix"
+  - "yes, write the TRACE.md entries"
+- **Response:**
+  - Sprites: a paper-doll pixel engine (`lib/sprites`). Every part is a hand-drawn character grid, composed with a palette and rendered as SVG paths. There are no image files. The 12 people in `slots.json` each have a fixed look (`lib/sprites/cast.ts`), so scenario bubbles, "what happened next" bubbles and cutscenes show the right person. The learner's avatar appears on the lesson path, in notes to self and on the celebration screen, where it replaces the 🏆 emoji.
+  - Store tab between Progress and Profile: 6 free starter avatars, 9 avatars to buy (300 to 2,000 XP), hats, glasses, held items and backdrops (100 to 1,500 XP), and 3 earned rewards (Golden Hire, Streak Trophy, Pro Crown). Try-on before buying, 6 free skin tones, a confirm dialog. Spending uses a separate balance (earned XP − `xpSpent`), and earned XP never drops (proposed R-STORE-01).
+  - Cutscenes: desk, meeting-room and video-call scenes before high-stakes, branching and in-person meeting challenges. They show the learner's avatar, the sender and the scenario's own first sentence, never options or the key. They can be skipped, show only the last frame under reduced motion, and can be turned off in Profile. The 120 s timer starts when the learner taps Start.
+  - Rebased the branch onto `main` after PR #4 (Module 12) merged. The e2e specs now pass the cutscene before answering, and `next.config.ts` keeps both main's `.next-e2e` build folder and this branch's watcher fix.
+  - Found and fixed a timer loophole: a reload replayed the cutscene, and each Start reset the timer (see §5).
+  - Moved the branch from a separate worktree into the main folder, so it can be published from there.
+  - Updated CLAUDE.md §10 (Store tab) and §14 (new "XP store, avatars and cutscenes" section).
+- **Commits:** `02e39a6` (sprites), `cad32cc` (store), `bc24528` (cutscenes and sprites in scenarios), `5326cc9` (dev watcher), `5000108` (tests), `23b19fb` (CLAUDE.md §10 and §14), `d55a9ee` (cutscene timer fix and its tests), `5691243` (§14 wording for the fix), `80bc19a` (this file). 37 files changed before this entry; see `git show --stat` for each.
+- **Open for the team:**
+  - Approve, reword or reject proposed rule R-STORE-01 (CLAUDE.md §14). If approved, add it to §8.
+  - Review the prices, the 3 reward conditions and the cutscene trigger (high stakes, branching or a Meeting channel).
+  - Restart any running `npm run dev` and run `npx prisma db push`: `User` gained `xpSpent`, `look` and `cutscenes`, `ScenarioInstance` gained `sceneDoneAt`, and there is a new `Purchase` table.
+  - To demo: sign in as the demo learner, then Profile → Demo tools → "Add 1,500 store XP".
+- **Steering:**
+Ask to applied fixes and time-related issues when deploying app locally.
+- **Verification:**
+Deployed app locally and ran AI-generated unit tests. 
+
 ## 4. Rule and prompt changes (before and after)
 
 | Date | Rule | Before | After | Reason | Commit |
@@ -117,6 +149,10 @@ Format: prompt, response, commits, then **Steering** and **Verification**, which
 | 2026-12-04 | Spec §10 feedback sheet | "Each sheet shows the explanation (R-EXPL-01), the best answer when it wasn't chosen, a "This answer seems wrong" link, and a big Continue button." | Verdict line, explanation, a right/wrong mark per part with the key's reasoning (per step for branching, per tile for order), then the report link and Continue | Kunj 12/1: more direct and helpful feedback | `7ba31e2`; `88a8e71` |
 | 2026-12-04 | Spec §7, §14 | none | `/content/tile-reasons.json`; §14 "Team feedback, Module 12": generating screen, option shuffle, R-EXPL-01 scope note, "Let Claude play" flag | Spec must describe what the app does (course rule) | `88a8e71` |
 | 2026-12-04 | Prompt | none | New `/prompts/play-challenge.md` for "Let Claude play" | Kunj 12/1: Claude plays the game | `7ba31e2` |
+| 2026-12-04 | Spec §10 tab bar | "Bottom tab bar on mobile: Learn (path), Progress (dashboard), Profile." | "Bottom tab bar on mobile: Learn (path), Progress (dashboard), Store (XP store, §14), Profile." | Session 8 request: a Store tab between Progress and Profile | `cad32cc` (code); `23b19fb` (spec) |
+| 2026-12-04 | Spec §14 | none | New section "XP store, avatars and cutscenes": Store tab and catalog, data (`xpSpent`, `look`, `cutscenes`, `Purchase`), hand-drawn sprites and cast, cutscenes and their timer, demo credit, dev watcher | Spec must describe what the app does (course rule) | `23b19fb`; cutscene play-once wording `5691243` |
+| 2026-12-04 | R-STORE-01 (proposed, not in §8) | none | "The store is cosmetic. Spending draws on a separate balance (earned XP − spent XP) and never lowers earned XP (R-XP-01), levels, mastery, streaks or any metric. Cosmetics never affect selection, scoring, feedback or what is sent to the model. Rewards are earned, not bought, and stay owned once earned." | Keeps the store from touching any §8 rule or pilot metric. Pending team approval; no §8 rule was changed | `cad32cc` (code); `23b19fb` (spec) |
+| 2026-12-04 | R-RESP-01 (how it is applied; rule text unchanged) | Timer counts from when the scenario was served or retried | Also restarts once when the learner taps Start after a cutscene; never a second time, never after scoring | The scene shouldn't eat the learner's 120 s, and replays mustn't add time | `bc24528`, `d55a9ee`; spec `23b19fb`, `5691243` |
 
 **Old rules, copied in full** (the whole old file is in `reference/CLAUDE-v1.md`), with the new rule that replaced each:
 
@@ -135,7 +171,7 @@ Format: prompt, response, commits, then **Steering** and **Verification**, which
 
 ## 5. Test log
 
-Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Session 7, 2026-12-04): **113 of 113 unit tests pass** (97 before this session) and **9 of 9 Playwright tests pass**, both run at `0e5ac3d`. `NEXT_DIST_DIR=.next-e2e next build` also succeeds. Earlier: 87 of 87 unit tests, then 10 of 10 acceptance cases ([TEST-RESULTS.md](TEST-RESULTS.md)).
+Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Session 8, 2026-12-04): **144 of 144 unit tests pass** (113 before this session) and `tsc --noEmit` is clean, run at `d55a9ee`. **12 of 12 Playwright tests pass** (9 before), run on the same code before the reload check was added to the cutscene test; after it was added, the 3 store tests were re-run and pass. Earlier: 113 of 113 unit and 9 of 9 Playwright at `0e5ac3d` (Session 7); 87 of 87 unit tests, then 10 of 10 acceptance cases ([TEST-RESULTS.md](TEST-RESULTS.md)).
 
 | Test ID | Rule | Result | Added in | Notes |
 |---|---|---|---|---|
@@ -154,6 +190,12 @@ Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Se
 | Option shuffle: key not always first; stable on reload; baseline the same for everyone | R-GEN-01, R-RESP-01, R-BASE-01 | Pass | `0e5ac3d` | |
 | Let Claude play: flag rules; flag off makes no call; no PII, points, key or rationale in requests; scored from key; `answeredBy` claude; bad output rejected | R-PRIV-01, R-GEN-01, R-SCORE-01 | Pass | `0e5ac3d` | Mock model only; not run against the real API |
 | Generating screen shows before the challenge; `/play/new` refuses a locked level | RT-LVL-01, R-PERF-01 | Pass | `0e5ac3d` | Playwright |
+| Hand-drawn sprites: valid parts and colors for every look and skin tone; every `slots.json` person has a distinct sprite; no hat on a covered head; translucency; scenes full and deterministic; cutscene line is the scenario's own text | R-GEN-01 (scene text) | Pass | `5000108` | `sprites.test.ts`, 10 tests |
+| Store rules: balance; purchase checks; wear only what you own; starters free; junk looks fall back; rewards | R-STORE-01 (proposed) | Pass | `5000108` | `store.test.ts`, 7 pure tests |
+| Store database: buying leaves earned XP, levels, attempts and streak alone; no double buy or overspend, even with quick double taps; rewards once; baseline Applied isn't mastery; demo credit; cosmetics never reach the model or change a score | R-STORE-01, R-XP-01, R-BASE-01, R-PRIV-01 | Pass | `5000108` | `store.test.ts`, 8 tests |
+| Cutscenes: trigger rule; timer starts on Start; no restart once scored; no scene when off, scored or mid-challenge | R-RESP-01 | Pass | `5000108` | `store.test.ts`, 4 tests |
+| Cutscenes: the timer restarts only once; the scene doesn't replay after a reload or a timeout retry | R-RESP-01 | Pass | `d55a9ee` | `store.test.ts`, 2 tests |
+| Playwright: buy and wear an avatar; cutscene skip, timer at 2:00 on Start, and a reload that neither replays the scene nor resets the timer; axe scan of store, dialog and cutscene (light and dark) | R-STORE-01, R-XP-01, R-RESP-01, R-A11Y-01 | Pass | `5000108`; reload check `d55a9ee` | `store.spec.ts`, 3 tests. The other 9 e2e tests now pass a cutscene first when one plays |
 
 **What broke and how it was fixed**
 
@@ -166,6 +208,13 @@ Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Se
 | 2026-12-04 | E2E locator ambiguities: `Check` also matched an M4 tile ("…check your mic…"); `alert` also matched Next's route announcer; `/10` also matched the new per-choice points | Exact locators | `0e5ac3d` |
 | 2026-12-04 | Axe color-contrast on the learn page section banners (`opacity-90`, 4.37:1) | Removed the opacity | `7ba31e2` |
 | 2026-12-04 | Two new-test setup mistakes: reused a registered email; "worst" answers made R-SEL-02 re-serve C1, which is correct behavior | Fixed the tests | `0e5ac3d` |
+| 2026-12-04 | TC-FLOW-01 got stuck after a cutscene challenge: `GET /play/…?_rsc` with `next-hmr-refresh: 1` returned 500 (`Unexpected end of JSON input`). Every SQLite write made the dev watcher rebuild and hot-refresh the open page | Dev webpack now ignores `prisma/*.db`, build folders and test output | `5326cc9` |
+| 2026-12-04 | The sprite palette never defined color `X`, so the lanyard badge and space-suit panel drew transparent | Added it; a test checks every pixel character resolves to a color | `02e39a6` |
+| 2026-12-04 | The demo learner already owned Golden Hire: levels started at Applied from the baseline counted as mastered | Count only levels unlocked above `startLevel`; added a test | `cad32cc` |
+| 2026-12-04 | The meeting-room scene could never play: no Meeting-channel template was high stakes or branching | Added the Meeting channel to the cutscene trigger | `bc24528` |
+| 2026-12-04 | Axe `label-content-name-mismatch` (serious) on store item cards: the `aria-label` didn't contain the visible text | Removed the `aria-label`; the scene became `role=img` with its own label | `cad32cc` (cards); `02e39a6`, `bc24528` (scenes) |
+| 2026-12-04 | Playwright waits: `waitForURL` after a server-action redirect hung (no load event), and the Skip click hung | Wait for the heading; click Skip directly | `5000108` |
+| 2026-12-04 | Timer loophole: a reload within 20 s replayed the cutscene, and each Start reset `servedAt`, so the 120 s limit (R-RESP-01) could be stretched without end; a timeout retry could also replay it | `sceneDoneAt` records the first Start; the scene plays once, and the timer restarts only while it's null and nothing is scored, in one conditional update | `d55a9ee` |
 
 ## 6. Example test prompts with expected answers
 
@@ -183,6 +232,12 @@ Run `npm test` (Vitest) and `npm run test:e2e` (Playwright). Latest recorded (Se
 | Prioritization at Applied: P2 10, 10, 4; then P2 re-served and answered 10 | Average 8.0 but not mastered ("variety"); next is P5; a 10 there unlocks Pro and lists the 3 tries | R-MAST-01 (module12) |
 | Put in order, first two tiles swapped | "3 of 5 parts in the right spot"; each tile marked, with "You had it at 2. It belongs at 1." and its reason | R-SCORE-01 (module12) |
 | Writing goals hold a name, company and email; "Let Claude play" on 6 challenges | None of it in any model request; no points, key or rationale either; attempts saved as `answeredBy: "claude"` | R-PRIV-01 (module12) |
+| Buy a 300 XP avatar with less than 300 to spend | Refused ("Need 300 XP"); nothing spent | R-STORE-01 (store) |
+| Add 1,500 store XP, buy Coffee Run (300 XP), wear it | Balance down 300; earned XP, levels, attempts and streak unchanged; avatar shows in scenarios | R-STORE-01, R-XP-01 (store, store.spec) |
+| Two quick taps buying two items that together cost more than the balance | At most one succeeds; balance never negative | R-STORE-01 (store) |
+| Demo learner, who starts Communication at Applied from the baseline | No Golden Hire until a unit is mastered through practice | R-STORE-01, R-BASE-01 (store) |
+| High-stakes challenge: watch the cutscene for 30 s, then tap Start | Timer shows 2:00; the 30 s aren't counted | R-RESP-01 (store, store.spec) |
+| Tap Start, then reload, or tap Start again, or time out and retry | No second scene; timer not reset by the scene (a retry gives its normal fresh 120 s) | R-RESP-01 (store, store.spec) |
 
 ## 7. Assumptions
 
@@ -192,5 +247,14 @@ Recorded in full in CLAUDE.md §14. Session 7 assumptions, pending team review:
 - R-EXPL-01's 3-sentence limit applies to the AI paragraph. The key's own rationale is shown below it under labelled headings, and the paragraph is hidden when it fell back to that same rationale.
 - Shuffling the option display order (not requested) was added because the key was always option `a`. It's one commit to revert if unwanted.
 - "Let Claude play" attempts count toward the learner's XP and mastery like any attempt (it's a demo of the real loop) but are excluded from `npm run metrics`. The attempt is marked Claude's even if the presenter changes the pick before Check.
+
+Session 8 assumptions, pending team review:
+- The item catalog is code (`lib/store/catalog.ts`), not answer-key content, so `content/VERSION` doesn't change when items change.
+- Prices (300 to 2,000 XP for avatars, 100 to 1,500 XP for add-ons) were set so a first purchase comes after a few days of practice. 6 avatars are free so every learner has a choice from day one.
+- Rewards: Golden Hire for mastering any unit through practice, Streak Trophy for a 7-day streak (any past run counts), Pro Crown for mastering a skill at Pro.
+- Cutscenes play before high-stakes, branching or Meeting-channel challenges, on by default, with an off switch in Profile.
+- Starting the 120 s timer on Start (rather than when the page loads) was read as fair under R-RESP-01, since the scene shows no options. It restarts once per scenario only.
+- "Add 1,500 store XP" in Demo tools lowers `xpSpent` instead of raising earned XP, so no rule or metric moves.
+- The 🏆 emoji on the celebration screen was replaced by the learner's sprite, to keep the hand-drawn look consistent.
 
 Earlier assumptions: Still open: whether the live demo needs typed free-form input beyond writing goals; and a proposed rule R-CONT-01, "Only approved content is served to learners" (currently tested under R-SEL-03).

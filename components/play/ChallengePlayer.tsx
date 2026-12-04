@@ -16,6 +16,8 @@ import type { ScenarioView } from "@/lib/services/game";
 import { OptionCards } from "./OptionCards";
 import { ScenarioBubble } from "./ScenarioBubble";
 import { TileOrder } from "./TileOrder";
+import { SenderPortrait } from "./ScenarioBubble";
+import { CelebrationSprite } from "@/components/sprites/Celebration";
 
 const LEVELS = ["Foundations", "Applied", "Pro"];
 const SKILLS: Record<string, string> = { comm: "Communication", prio: "Prioritization", meet: "Meetings", mist: "Handling mistakes" };
@@ -168,9 +170,12 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         <ScenarioBubble sender={view.sender} channel={view.channel} stakes={view.stakes} body={view.body} />
 
         {onBranchStep2 && after && (
-          <div className="rounded-[16px] bg-almost-soft px-4 py-3 text-almost-ink" role="status">
-            <p className="text-xs font-extrabold tracking-wide uppercase">What happened next</p>
-            <p className="mt-1">{after}</p>
+          <div className="pop-in flex items-start gap-3 rounded-[16px] bg-almost-soft px-4 py-3 text-almost-ink" role="status">
+            <SenderPortrait name={view.sender.name} size={40} />
+            <div>
+              <p className="text-xs font-extrabold tracking-wide uppercase">What happened next</p>
+              <p className="mt-1">{after}</p>
+            </div>
           </div>
         )}
 
@@ -454,7 +459,7 @@ function LevelUp({ result, onDone }: { result: ScoredResult; onDone: () => void 
         ))}
       </div>
       <div className="pop-in relative w-full max-w-[600px]">
-        <p className="text-7xl" aria-hidden="true">🏆</p>
+        <CelebrationSprite />
         {m.status === "unlocked" ? (
           <>
             <h2 id="lv-h" className="mt-4 text-3xl font-extrabold">{LEVELS[m.unlockedLevel]} unlocked!</h2>

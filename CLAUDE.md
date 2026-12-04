@@ -240,7 +240,7 @@ The app should feel like a mainstream language-learning game: bright, rounded, p
 - Each node is one challenge in that unit. States: completed (filled, with a check), current (larger, pulsing ring, "Start" tooltip), locked (gray). A trophy node ends each level and opens when the unit is mastered.
 - The node the selection engine picks (R-SEL-01) is the highlighted "current" node; the learner can also tap any unlocked node.
 - Top bar: streak count with a flame icon, XP total, and a daily-goal ring (for example 1 of 2).
-- Bottom tab bar on mobile: Learn (path), Progress (dashboard), Profile.
+- Bottom tab bar on mobile: Learn (path), Progress (dashboard), Store (XP store, §14), Profile.
 
 **Challenge screen**
 
@@ -359,6 +359,34 @@ Rules for the log:
 - **Shuffled option display.** In the content files the keyed answer is almost always option `a`. Practice scenarios show reply options in an order seeded by the scenario id (stable on reload). Baseline and assessment items use one fixed order seeded by the item id, the same for everyone (R-BASE-01). Ids, points and keys are unchanged. Our code shuffles, never the model (R-GEN-01).
 - **Feedback sheet.** See §10. The 3-sentence limit in R-EXPL-01 applies to the AI explanation paragraph. The key's own rationale is shown below it under labelled headings. When the explanation falls back to the key's rationale, the paragraph is hidden so the same text isn't shown twice. Per-tile reasons live in `/content/tile-reasons.json`, all `draft` until the team approves them.
 - **"Let Claude play" (feature flag).** `CLAUDE_PLAYER=true` adds a "Let Claude play" button to challenges. Claude gets only what the learner sees (situation, question, choices with ids, in display order). It never gets points, the key, the rationale or learner data, and the learner's name is sent as `{name}` (R-GEN-01, R-PRIV-01). Its pick fills in the answer, and the presenter taps Check, so the key scores it like any answer (R-SCORE-01). The prompt is in `/prompts/play-challenge.md`. In production the flag works only for the demo learner. A scenario where Claude was used is stored as `claudeAssisted`, its attempt as `answeredBy: "claude"`, and `npm run metrics` leaves those attempts out. Events use step `claude-play`.
+
+### XP store, avatars and cutscenes (added 2026-12-04, pending team approval; logged in TRACE.md)
+
+- **Store tab.** A Store tab sits between Progress and Profile. Learners spend XP on cosmetics:
+  - avatars (6 free starters; 9 to buy, 300 to 2,000 XP);
+  - hats, glasses, held items and scene backdrops (100 to 1,500 XP);
+  - 3 rewards that can't be bought: Golden Hire (master any unit), Streak Trophy (a 7-day streak) and Pro Crown (master a skill at Pro).
+  Learners can try an item on before buying, choose from 6 skin tones for free, and confirm each purchase in a dialog.
+- **Proposed rule R-STORE-01 (not yet in §8):** "The store is cosmetic. Spending draws on a separate balance (earned XP − spent XP) and never lowers earned XP (R-XP-01), levels, mastery, streaks or any metric. Cosmetics never affect selection, scoring, feedback or what is sent to the model. Rewards are earned, not bought, and stay owned once earned."
+  - The top bar and dashboard still show earned XP. The store shows the spendable balance.
+  - A purchase is one database transaction, so a double tap can't buy twice or overspend.
+  - Mastering a unit counts only levels unlocked above the baseline's starting level. A strong baseline alone doesn't earn Golden Hire.
+- **Data.**
+  - `User` gains `xpSpent`, `look` (what's equipped, as JSON) and `cutscenes` (on by default).
+  - A new `Purchase` table (userId, itemId, price, createdAt) holds one row per owned item. Rewards are stored as rows with price 0.
+  - The item catalog is code (`lib/store/catalog.ts`), not answer-key content, so `content/VERSION` doesn't change.
+- **Hand-drawn sprites.** Every avatar, scenario person and backdrop is pixel art drawn in code (`lib/sprites`) as character grids and rendered as SVG. There are no image files and no stock art.
+  - Each of the 12 people in `slots.json` has a fixed look (`lib/sprites/cast.ts`). Scenario bubbles show the sender as their sprite.
+  - A note to self shows the learner's own avatar. Anyone not in the cast falls back to initials.
+  - The learner's avatar also stands by the current node on the lesson path and cheers on the celebration screen.
+- **Cutscenes.** A short scene plays before a fresh challenge when its template is high stakes, branching, or set in a meeting. It has three variants: a desk with a pinging monitor, a meeting room, and a video-call grid.
+  - It shows the learner's avatar in their backdrop, the scenario's sender and a one-line teaser from the scenario text. It never shows options or the key.
+  - It can be skipped. It plays once per scenario: not again on a reload or on a retry.
+  - Under reduced motion it shows only the final frame (R-A11Y-01).
+  - Profile has a toggle to turn cutscenes off.
+  - **Timer (R-RESP-01):** the 120-second timer starts when the learner taps Start, not while the scene plays. The server resets the scenario's start time then, as it does for a retry, but only once per scenario (stored as `sceneDoneAt`) and never after it's scored, so replaying the scene can't add time. A scene shows only while at least 100 seconds are left, so turning scenes on mid-challenge doesn't add time either. Events use step `scene`.
+- **Demo credit.** Profile's "Demo tools" has "Add 1,500 store XP", for the demo learner or in development. It lowers `xpSpent` and leaves earned XP alone, so no rule or metric moves.
+- **Dev server.** In development, webpack ignores `prisma/*.db`, build folders and test output. Before this change, every SQLite write triggered a rebuild and a hot refresh of the open page, which could break mid-challenge.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 

@@ -34,6 +34,8 @@ export const STEPS = {
   asmt: "Week-four assessment",
   "claude-play": "Let Claude play (demo flag)",
   report: "This answer seems wrong",
+  store: "XP store",
+  scene: "Cutscene",
   system: "System",
 } as const;
 export type StepKey = keyof typeof STEPS;

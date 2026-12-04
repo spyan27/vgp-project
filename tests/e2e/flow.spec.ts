@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { db, playOne, signUp, takeBaseline } from "./helpers";
+import { db, passCutscene, playOne, signUp, takeBaseline } from "./helpers";
 
 test("TC-FLOW-01 (all rules): sign up, baseline, 10 challenges → dashboard with no errors; every step logged", async ({ page }) => {
   const errors: string[] = [];
@@ -59,6 +59,7 @@ test("RT-RESP-01 R-RESP-01: blank can't be checked; when the timer runs out noth
   await page.waitForURL(/\/learn/);
   await page.getByRole("link", { name: "Start", exact: true }).first().click();
   await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+  await passCutscene(page);
   const url = page.url();
   await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeDisabled();
   await page.clock.fastForward(121_000);
@@ -79,6 +80,7 @@ test("R-A11Y-01: a put-in-order challenge can be completed with the keyboard onl
   await takeBaseline(page);
   await page.goto("/play/new?skill=comm&level=0");
   await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+  await passCutscene(page);
   await expect(page.getByText("Put in order", { exact: false }).first()).toBeVisible();
   const bank = page.getByRole("group", { name: /Tap to place next/ });
   while ((await bank.getByRole("button").count()) > 0) {
@@ -109,6 +111,7 @@ test("Module 12: tapping Start shows 'Writing your scenario…' right away, then
   // With scripts on, tapping Start goes through the screen to the challenge.
   await page.getByRole("link", { name: "Start", exact: true }).first().click();
   await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+  await passCutscene(page);
   await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Let Claude play" })).toHaveCount(0); // flag off by default
 });

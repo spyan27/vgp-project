@@ -1,4 +1,7 @@
 import { AppShell } from "@/components/AppShell";
+import { Sprite } from "@/components/sprites/Sprite";
+import type { Look } from "@/lib/sprites/look";
+import { learnerLook } from "@/lib/services/store";
 import { requireStage } from "@/lib/session";
 import { assessmentStatus, getPath, topBar, type NodeState, type PathSection } from "@/lib/services/home";
 
@@ -21,7 +24,7 @@ const SECTION_COLORS: Record<string, string> = {
 // Gently winding path: horizontal offsets per node.
 const OFFSETS = [0, 44, 66, 44, 0, -44, -66, -44];
 
-function Node({ state, href, label, offset }: { state: NodeState; href: string | null; label: string; offset: number }) {
+function Node({ state, href, label, offset, me }: { state: NodeState; href: string | null; label: string; offset: number; me?: Look }) {
   const base = "relative flex items-center justify-center rounded-full border-b-[6px] font-extrabold transition-transform active:translate-y-1";
   const style = { transform: `translateX(${offset}px)` };
   if (state === "current")
@@ -31,6 +34,8 @@ function Node({ state, href, label, offset }: { state: NodeState; href: string |
         <a href={href!} aria-label={`${label}. Recommended next. Start`} className={`${base} pulse-ring h-20 w-20 border-primary-edge bg-primary text-3xl text-on-color focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-secondary`}>
           ★
         </a>
+        {/* You, waiting by your next challenge. */}
+        {me && <Sprite look={me} className={`sprite-bob pointer-events-none absolute bottom-0 w-12 ${offset > 0 ? "-left-16" : "-right-16"}`} />}
       </div>
     );
   if (state === "available")
@@ -52,7 +57,7 @@ function Node({ state, href, label, offset }: { state: NodeState; href: string |
   );
 }
 
-function Section({ s }: { s: PathSection }) {
+function Section({ s, me }: { s: PathSection; me: Look }) {
   return (
     <section aria-labelledby={`sec-${s.skill}`} className="mt-8">
       <div className={`flex items-center justify-between rounded-[16px] border-b-4 border-black/20 px-4 py-3 ${SECTION_COLORS[s.skill]}`}>
@@ -70,7 +75,7 @@ function Section({ s }: { s: PathSection }) {
           <ol className="flex flex-col items-center gap-5">
             {u.nodes.map((n, i) => (
               <li key={n.index}>
-                <Node state={n.state} href={n.href} offset={OFFSETS[(i + u.level * 3) % OFFSETS.length]} label={`${s.name}, ${u.levelName}, challenge ${n.index + 1}`} />
+                <Node state={n.state} href={n.href} offset={OFFSETS[(i + u.level * 3) % OFFSETS.length]} label={`${s.name}, ${u.levelName}, challenge ${n.index + 1}`} me={me} />
               </li>
             ))}
             <li>
@@ -92,7 +97,7 @@ function Section({ s }: { s: PathSection }) {
 export default async function LearnPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const u = await requireStage("done");
   const { notice } = await searchParams;
-  const [path, bar, asmt] = await Promise.all([getPath(u.id), topBar(u.id), assessmentStatus(u.id)]);
+  const [path, bar, asmt, me] = await Promise.all([getPath(u.id), topBar(u.id), assessmentStatus(u.id), learnerLook(u.id)]);
   if (!path) return null;
   return (
     <AppShell active="/learn" bar={bar}>
@@ -123,7 +128,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
           </div>
         )}
         {path.sections.map((s) => (
-          <Section key={s.skill} s={s} />
+          <Section key={s.skill} s={s} me={me.look} />
         ))}
       </main>
     </AppShell>

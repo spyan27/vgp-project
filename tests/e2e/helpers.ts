@@ -38,8 +38,20 @@ export async function takeBaseline(page: Page) {
   await expect(page.getByRole("heading", { name: "Here’s where you’re starting." })).toBeVisible();
 }
 
+/** If a cutscene opens before the challenge, skip it and tap Start (the timer starts then, R-RESP-01). */
+export async function passCutscene(page: Page) {
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  const start = page.getByRole("button", { name: "Start", exact: true });
+  const ready = page.getByRole("button", { name: /^(Check|Continue)$/ });
+  await Promise.race([skip.waitFor(), start.waitFor(), ready.waitFor()]);
+  if (await skip.isVisible()) await skip.click();
+  if (await start.isVisible()) await start.click();
+  await expect(ready).toBeVisible();
+}
+
 /** Answer whatever challenge is on screen (first option / tiles in bank order) and go back to the path. */
 export async function playOne(page: Page) {
+  await passCutscene(page);
   await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
   const label = (await page.getByText(/Pick a reply|Put in order|Branching, step/).first().textContent()) ?? "";
   if (label.includes("Put in order")) {
