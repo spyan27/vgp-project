@@ -253,7 +253,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
 
 **Feedback**
 
-- After Check, a bottom sheet slides up. Score 8 to 10: correct colors, "Nice!" or similar, with the score. Score 5 to 7: a plain white sheet, "Almost." Score 0 to 4: incorrect colors, "Not quite." The mascot reacts beside the heading with one short line (see Voice). Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" every tile with where you placed it, where it belongs and why. Then a "This answer seems wrong" link and a big **Continue** button.
+- After Check, a bottom sheet slides up. Score 8 to 10: correct colors, "Nice!" or similar, with the score. Score 5 to 7: a plain white sheet, "Almost." Score 0 to 4: incorrect colors, "Not quite." The mascot reacts beside the heading with one short line (see Voice). Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" your order and the best order side by side, one row per spot, each of your tiles marked right or wrong with where it belongs, then the key's reasons grouped under "What to fix" and "What you got right" (a fully correct order skips the side-by-side, since both columns would match). Then a "This answer seems wrong" link and a big **Continue** button.
 - After Continue: a short XP screen (+XP, streak, daily-goal progress), then back to the path.
 - Level unlocked: a full-screen celebration with a light confetti burst, then the choice from step 11 as two large buttons ("Move up to Applied" and "Keep practicing").
 
@@ -424,6 +424,13 @@ This changes §10's look and voice. None of it changes a rule in §8, the screen
 - **Path banners.** Each skill section has a white banner with a teal skill icon, in place of four different colors. The node states are: current (teal), open (white with a teal outline), completed (apricot with a check), locked (gray).
 - **Store rarity.** Rare and epic keep their blue and purple as game categories. Common is teal, legendary is apricot, and earned rewards are burnt orange.
 - **Cutscenes** keep their dark night-scene look. Their accents and focus ring move to the brand aqua.
+
+### "Put in order" feedback: side by side (added 2026-12-08, pending team approval; logged in TRACE.md)
+
+- The feedback sheet for "Put in order" shows a two-column table, "Your order" and "Best order", one row per spot. Each of your tiles is marked ✓ "Right spot" or ✗ "Belongs at N"; each best-order tile says "Same as yours" or "You had it at N". The best-order column is white with the correct-color outline, so it reads on every score band.
+- Below the table, the key's per-tile reasons (`/content/tile-reasons.json`) are split into "What to fix" (each misplaced tile: "Move from spot X to spot Y" and why) and "What you got right". The table already shows the full tile text, so these cards show it on one line. "The pattern" (`whyOrder`) stays last.
+- A fully correct order skips the table and lists every tile under "What you got right" with full text.
+- Built only from the answer key (R-SCORE-01, R-EXPL-01); nothing new reaches the model. The table has column and row headers for screen readers (R-A11Y-01).
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 

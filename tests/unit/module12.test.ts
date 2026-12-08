@@ -106,6 +106,18 @@ describe("structured feedback (R-EXPL-01, R-SCORE-01)", () => {
     expect(buildReview(t, t.correct, null)).toMatchObject({ correct: true, rightSpots: 5 });
   });
 
+  it("R-SCORE-01: put in order → the review also lists the learner's own order for the side-by-side view", () => {
+    const t = filled("C2") as Extract<Template, { format: "order" }>;
+    const [s, a, r0, d, c] = t.correct; // the best order: subject, ask, reason, done, offer
+    const r = buildReview(t, [c, a, r0, d, s], null);
+    if (r.format !== "order") throw new Error();
+    expect(r.yours.map((x) => x.yourPos)).toEqual([1, 2, 3, 4, 5]);
+    expect(r.yours.map((x) => x.correctPos)).toEqual([5, 2, 3, 4, 1]);
+    expect(r.yours.map((x) => x.correct)).toEqual([false, true, true, true, false]);
+    expect(r.yours[0].text).toBe(r.tiles[4].text);
+    expect(r.rightSpots).toBe(3);
+  });
+
   it("R-EXPL-01: a scored order attempt returns the review with tile reasons; the 3-sentence explanation is unchanged", async () => {
     const id = await readyLearner(["comm"]);
     for (let i = 0; i < 4; i++) {
