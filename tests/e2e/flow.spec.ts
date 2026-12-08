@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { db, passCutscene, playOne, signUp, takeBaseline } from "./helpers";
 
@@ -96,9 +97,23 @@ test("R-A11Y-01: a put-in-order challenge can be completed with the keyboard onl
   await check.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText(/\/10/).first()).toBeVisible();
-  // Direct verdict, then each tile marked with where it belongs (Module 12 feedback).
+  // Direct verdict, then the learner's order beside the best order, each part marked (Module 12, Module 16 feedback).
   await expect(page.getByText(/in the right spot|every part is in the best order/i).first()).toBeVisible();
-  await expect(page.getByRole("list", { name: "The best order, part by part" })).toBeVisible();
+  const table = page.getByRole("table", { name: "Your order compared with the best order" });
+  const perfect = await page.getByText("Right: every part is in the best order.").isVisible();
+  if (perfect) await expect(page.getByRole("heading", { name: /What you got right \(5\)/ })).toBeVisible();
+  else {
+    await expect(table.getByRole("columnheader", { name: "Your order" })).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: "Best order" })).toBeVisible();
+    const total = Number((await page.getByText(/of \d+ parts in the right spot/).textContent())!.match(/of (\d+)/)![1]);
+    await expect(table.getByRole("row")).toHaveCount(total + 1); // the header row, then one row per spot
+    await expect(page.getByRole("heading", { name: /What to fix \(\d\)/ })).toBeVisible();
+  }
+  // The side-by-side sheet meets WCAG 2.2 AA and fits a 375px screen without sideways scrolling.
+  await page.setViewportSize({ width: 375, height: 800 });
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), "order feedback axe violations").toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test("Module 12: tapping Start shows 'Writing your scenario…' right away, then opens the challenge", async ({ page, browser }) => {
