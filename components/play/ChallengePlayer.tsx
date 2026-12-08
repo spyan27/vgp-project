@@ -390,23 +390,89 @@ function ReviewDetails({ review }: { review: ScoredResult["review"] }) {
         ))}
       </div>
     );
+  return <OrderReview review={review} />;
+}
+
+/**
+ * "Put in order" feedback (CLAUDE.md §10): the learner's order and the best
+ * order side by side, one row per spot, so every misplaced part stands out.
+ * Then the key's reasons, split into what to fix and what was right.
+ */
+function OrderReview({ review }: { review: Extract<ScoredResult["review"], { format: "order" }> }) {
+  const fix = review.tiles.filter((t) => !t.correct);
+  const kept = review.tiles.filter((t) => t.correct);
+  const hasWhy = review.tiles.some((t) => t.why);
   return (
-    <div className="mt-3 grid gap-2">
-      <ol className="grid gap-2" aria-label="The best order, part by part">
-        {review.tiles.map((t) => (
-          <li key={t.correctPos} className={`rounded-xl border-2 bg-card p-3 text-ink ${t.correct ? "border-good-ink" : "border-bad-ink"}`}>
-            <p className="flex items-start gap-2">
-              <Mark ok={t.correct} />
-              <span>
-                <strong>{t.correctPos}.</strong> {t.text}
-                <span className="sr-only">{t.correct ? " (you had this in the right spot)" : ""}</span>
-              </span>
-            </p>
-            {!t.correct && <p className="mt-1 pl-8 text-sm font-bold text-bad-ink">You had it at {t.yourPos}. It belongs at {t.correctPos}.</p>}
-            {t.why && <p className="mt-1 pl-8 text-sm leading-relaxed">{t.why}</p>}
-          </li>
-        ))}
-      </ol>
+    <div className="mt-3 grid gap-4">
+      {/* A perfect order would show the same column twice, so the cards below carry it alone. */}
+      {!review.correct && (
+      <table className="w-full table-fixed border-separate border-spacing-x-1.5 border-spacing-y-1.5 -mx-1.5 text-ink" aria-label="Your order compared with the best order">
+        <colgroup>
+          <col className="w-6" />
+          <col />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col"><span className="sr-only">Spot</span></th>
+            <th scope="col" className="text-left text-xs font-extrabold tracking-wide uppercase">Your order</th>
+            <th scope="col" className="text-left text-xs font-extrabold tracking-wide text-good-ink uppercase">Best order</th>
+          </tr>
+        </thead>
+        <tbody>
+          {review.yours.map((mine, i) => {
+            const best = review.tiles[i];
+            return (
+              <tr key={i}>
+                <th scope="row" className="align-middle text-base font-extrabold tabular-nums">{i + 1}</th>
+                <td className={`rounded-xl border-2 p-2.5 align-top ${mine.correct ? "border-good-ink bg-card" : "border-bad-ink bg-card"}`}>
+                  <p className={`flex items-center gap-1.5 text-xs font-extrabold ${mine.correct ? "text-good-ink" : "text-bad-ink"}`}>
+                    <Mark ok={mine.correct} />
+                    {mine.correct ? "Right spot" : `Belongs at ${mine.correctPos}`}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-snug">{mine.text}</p>
+                </td>
+                <td className="rounded-xl border-2 border-good-ink bg-card p-2.5 align-top">
+                  <p className="text-xs font-extrabold text-good-ink">{best.correct ? "Same as yours" : `You had it at ${best.yourPos}`}</p>
+                  <p className="mt-1.5 text-sm leading-snug">{best.text}</p>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      )}
+
+      {fix.length > 0 && (
+        <section aria-labelledby="fb-fix" className="grid gap-2">
+          <h3 id="fb-fix" className="flex items-center gap-2 text-base font-extrabold text-bad-ink">
+            <Mark ok={false} /> What to fix ({fix.length})
+          </h3>
+          {fix.map((t) => (
+            <div key={t.correctPos} className="rounded-xl border-2 border-l-8 border-bad-ink bg-card p-3 text-ink">
+              <p className="text-sm font-extrabold text-bad-ink">Move from spot {t.yourPos} to spot {t.correctPos}</p>
+              <p className="mt-0.5 line-clamp-1 text-sm font-bold">{t.text}</p>
+              {t.why && <p className="mt-1 text-sm leading-relaxed">{t.why}</p>}
+            </div>
+          ))}
+        </section>
+      )}
+
+      {kept.length > 0 && (hasWhy || review.correct) && (
+        <section aria-labelledby="fb-kept" className="grid gap-2">
+          <h3 id="fb-kept" className="flex items-center gap-2 text-base font-extrabold text-good-ink">
+            <Mark ok /> What you got right ({kept.length})
+          </h3>
+          {kept.map((t) => (
+            <div key={t.correctPos} className="rounded-xl border-2 border-l-8 border-good-ink bg-card p-3 text-ink">
+              <p className="text-sm font-extrabold text-good-ink">Spot {t.correctPos}</p>
+              <p className={`mt-0.5 text-sm font-bold ${review.correct ? "" : "line-clamp-1"}`}>{t.text}</p>
+              {t.why && <p className="mt-1 text-sm leading-relaxed">{t.why}</p>}
+            </div>
+          ))}
+        </section>
+      )}
+
       <div className="rounded-xl border-2 border-line bg-card p-3 text-ink">
         <p className="eyebrow">The pattern</p>
         <p className="mt-1 text-sm leading-relaxed">{review.whyOrder}</p>

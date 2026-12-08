@@ -27,6 +27,8 @@ export type Review =
       total: number;
       /** In the correct order. `why` is present when tile reasons may be served. */
       tiles: { text: string; correctPos: number; yourPos: number; correct: boolean; why?: string }[];
+      /** The same tiles in the learner's order, for the side-by-side "Your order / Best order" view. */
+      yours: { text: string; yourPos: number; correctPos: number; correct: boolean }[];
       whyOrder: string;
     };
 
@@ -64,5 +66,6 @@ export function buildReview(t: Template, r: LearnerResponse, tileReasons: Record
     };
   });
   const rightSpots = tiles.filter((x) => x.correct).length;
-  return { format: "order", correct: rightSpots === tiles.length, rightSpots, total: tiles.length, tiles, whyOrder: t.whyOrder };
+  const yours = [...tiles].sort((a, b) => a.yourPos - b.yourPos).map(({ text, yourPos, correctPos, correct }) => ({ text, yourPos, correctPos, correct }));
+  return { format: "order", correct: rightSpots === tiles.length, rightSpots, total: tiles.length, tiles, yours, whyOrder: t.whyOrder };
 }
