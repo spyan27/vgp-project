@@ -225,7 +225,9 @@ Tested to see the different reactions, and it felt playing the game with these m
   - The same side-by-side could be used for "Pick a reply" and each branching step ("Your answer" beside "Best answer"). Not built; say if you want it.
   - A score of 8 ("Nice!") can come with only 2 of 5 tiles in the right spot, because R-SCORE-01 scores pairs in the right relative order, not exact spots. The new table makes this more visible. No rule was changed.
 - **Steering:**
+Attached screenshot with sub-optimal feedback format.
 - **Verification:**
+Played alongside the side by side feedback changes and tried both the email order/prioritization order style questions.
 
 ## 4. Rule and prompt changes (before and after)
 
