@@ -1,10 +1,10 @@
-# CLAUDE.md — Unwritten (Group 5, MKTG 4604)
+# CLAUDE.md — re:written (Group 5, MKTG 4604)
 
 This file is the build spec (from PLAN.md, Dec 1 2026), plus the course requirements carried over from the earlier draft (archived at `reference/CLAUDE-v1.md`). Reference files: `reference/Group5_VGP_Spec_Sheet.docx.pdf`, `reference/unwritten-prototype.html`.
 
 ## 1. Your role and how we work
 
-You are an AI engineer building **Unwritten**, a game-based training app that teaches Gen Z interns and entry-level hires the unwritten rules of workplace communication. This file is the full spec. The PDF in `/reference` is the team's business spec sheet, and `unwritten-prototype.html` is a working prototype of the logic and content.
+You are an AI engineer building **re:written**, a game-based training app that teaches Gen Z interns and entry-level hires the unwritten rules of workplace communication. This file is the full spec. The PDF in `/reference` is the team's business spec sheet, and `unwritten-prototype.html` is a working prototype of the logic and content.
 
 Use the prototype as the source of truth for **behavior, rules and scenario content**. Do not copy its visual design; section 10 replaces it.
 
@@ -21,7 +21,7 @@ Your job:
 
 ## 2. Product summary
 
-Unwritten is a personalized, game-based practice app. Learners complete short challenges on four skills, get instant scored feedback, and are steered toward their weakest skill until they master it.
+re:written is a personalized, game-based practice app. Learners complete short challenges on four skills, get instant scored feedback, and are steered toward their weakest skill until they master it.
 
 **The problem.** New hires are expected to make everyday calls that onboarding only partly explains: which channel to use, what to prioritize when two managers need things the same day, what to confirm before a meeting ends, and when to tell a manager about a mistake. Guessing wrong can cost missed deadlines, extra work for teammates, or a client's trust.
 
@@ -431,6 +431,13 @@ This changes §10's look and voice. None of it changes a rule in §8, the screen
 - Below the table, the key's per-tile reasons (`/content/tile-reasons.json`) are split into "What to fix" (each misplaced tile: "Move from spot X to spot Y" and why) and "What you got right". The table already shows the full tile text, so these cards show it on one line. "The pattern" (`whyOrder`) stays last.
 - A fully correct order skips the table and lists every tile under "What you got right" with full text.
 - Built only from the answer key (R-SCORE-01, R-EXPL-01); nothing new reaches the model. The table has column and row headers for screen readers (R-A11Y-01).
+
+### App name: re:written (added 2026-12-09, pending team approval; logged in TRACE.md)
+
+- **Name.** The app is called **re:written**, after the "re:" of an email reply: the unwritten rules, written down. It replaces "Unwritten" in the wordmark, the browser tab title, the home link's label and the docs. None of it changes a rule in §8.
+- **Wordmark.** All lower case, in Nunito extra bold: "re:" in the primary teal (`#006D73`) and "written" in ink (`#18283F`), beside the mascot. It is one text run, so screen readers read the name once.
+- **Internal names stay.** The npm package name stays `unwritten` (npm names can't contain ":"), the demo learners keep their `@unwritten.local` emails, and `reference/unwritten-prototype.html` keeps its name. Learners never see these, and changing the emails would mean reseeding.
+- **Mascot draft.** A capybara in a suit is drafted for the team in two colorways (navy and teal), on the same pixel grid and sprite engine as the loaf. The grids are in `reference/capy-suit-draft.md`. Nothing is live: §10 still describes the loaf in a tie until the team picks one.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 
