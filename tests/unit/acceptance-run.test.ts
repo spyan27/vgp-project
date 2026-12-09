@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { getContent } from "@/lib/content/load";
 import { explainScore } from "@/lib/ai/explain";
 import { writeScenario } from "@/lib/ai/write-scenario";
-import { scoreOrder } from "@/lib/engine/scoring";
+import { scoreBuild, scoreOrder } from "@/lib/engine/scoring";
 import { allowedValues, fillTemplate, neededSlots, slotSignature } from "@/lib/engine/slots";
 import { chooseLevelFor, submitAttempt } from "@/lib/services/attempt";
 import { getScenarioView, retryScenario, startChallenge } from "@/lib/services/game";
@@ -196,7 +196,7 @@ describe("acceptance run (team test cases 1–10)", () => {
     const wrong = responseFor(t, "worst");
     const r = await submitAttempt(id, s.scenarioId, wrong, deps({ model: explain.model }));
     if (r.status !== "scored") throw new Error(r.status);
-    const keyed = t.format === "mc" ? t.options.find((o) => o.id === wrong)!.pts : t.format === "order" ? scoreOrder(wrong as string[], t.correct) : t.steps.reduce((n, st, i) => n + st.options.find((o) => o.id === (wrong as string[])[i])!.pts, 0);
+    const keyed = t.format === "mc" ? t.options.find((o) => o.id === wrong)!.pts : t.format === "order" ? scoreOrder(wrong as string[], t.correct) : t.format === "build" ? scoreBuild(wrong as string[], t) : t.steps.reduce((n, st, i) => n + st.options.find((o) => o.id === (wrong as string[])[i])!.pts, 0);
     expect(r.score).toBe(keyed);
     expect(r.score).toBeLessThan(10);
     const body = JSON.stringify([...mock.requests, ...explain.requests]);

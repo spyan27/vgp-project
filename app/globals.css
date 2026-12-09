@@ -69,6 +69,15 @@ body {
   color: var(--ink);
 }
 
+/*
+ * Keep focused controls clear of the challenge screen's sticky header and
+ * Check bar when the browser scrolls them into view (WCAG 2.4.11).
+ */
+html {
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 8rem;
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -162,6 +171,46 @@ body {
     color: var(--muted);
     border-color: var(--line);
     cursor: not-allowed;
+  }
+
+  /*
+   * "Build a reply" (Module 21). Empty parts are dashed steel; the part the
+   * next tile goes into is dashed teal on pale aqua. Neither hints at right
+   * or wrong. While a tile is dragged, its button fades and the target under
+   * the pointer gets a teal ring. Drag is optional (R-A11Y-01).
+   */
+  .blank-slot {
+    background: var(--card);
+    color: var(--muted);
+    border-color: var(--steel);
+    font-weight: 700;
+  }
+  .blank-slot:hover {
+    border-color: var(--primary);
+  }
+  .blank-slot.is-target {
+    background: var(--selected);
+    color: var(--ink);
+    border-color: var(--primary);
+  }
+  .blank-slot:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .drop-over {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+  .tile-drag {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .tile-drag[data-dragging="true"] {
+    opacity: 0.4;
+  }
+  .tile-ghost {
+    transform: translate(-50%, -60%) rotate(-2deg);
   }
 
   /* Answer feedback after Check. */

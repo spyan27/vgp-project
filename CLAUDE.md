@@ -48,7 +48,7 @@ Build the **learner app only**. There is no employer, manager or HR side in this
 
 - Learner sign-up and sign-in.
 - Setup: choose skills, rate confidence, set practice preferences, take the baseline test.
-- The game loop: challenge selection, AI-varied scenarios, three challenge formats, scoring, feedback, XP, streaks, daily goals, levels and mastery.
+- The game loop: challenge selection, AI-varied scenarios, four challenge formats, scoring, feedback, XP, streaks, daily goals, levels and mastery.
 - A learner progress dashboard and a lesson path.
 - A week-four assessment that mirrors the baseline with new scenarios.
 - A "This answer seems wrong" report button on feedback screens.
@@ -102,7 +102,7 @@ The flow follows the team's workflow diagram. Each step is tagged by who decides
 
 - **Sign-up (input):** first name, email, pilot access code, role (Intern, Co-op, Entry-level), team type (Marketing, Finance, Operations, Tech, Other), optional writing goals. Team type picks the project names used in scenarios.
 - **Step 1, choose skills (PERSON):** one or more of Communication, Prioritization, Meetings, Handling mistakes.
-- **Step 2a, rate yourself (PERSON):** confidence 1 to 5 per chosen skill; daily time (5, 10 or 15 minutes, meaning 1, 2 or 3 challenges a day); preferred format (Mixed, Pick a reply, Put in order, Branching).
+- **Step 2a, rate yourself (PERSON):** confidence 1 to 5 per chosen skill; daily time (5, 10 or 15 minutes, meaning 1, 2 or 3 challenges a day); preferred format (Mixed, Pick a reply, Put in order, Branching, Build a reply).
 - **Step 2b, baseline test (RULE, R-BASE-01):** the same standard scenarios for everyone, no feedback until the end. Score sets each skill's starting level. Save the confidence gap (confidence × 2 minus baseline score). Show a results screen.
 
 **Game loop (repeats)**
@@ -111,7 +111,7 @@ The flow follows the team's workflow diagram. Each step is tagged by who decides
 - **Step 4a, plan scenario (RULE, R-SEL-02, R-SEL-03):** pick a template for that skill and the learner's current level.
 - **Step 4b, write scenario (MODEL, R-GEN-01):** AI fills the template slots (role, audience, channel, stakes, project). Same skill, same answer key.
 - **Step 4c, quality check (RULE, R-QC-01):** confirm the keyed answer still scores best before the learner sees it.
-- **Learner response (input):** a choice, an ordering, or a two-step branching path.
+- **Learner response (input):** a choice, an ordering, a two-step branching path, or a reply built from tiles (one tile per part).
 - **Step 5, check response (RULE, R-RESP-01):** blank or timed out prompts a retry and is not scored.
 - **Step 6, score attempt (RULE, R-SCORE-01):** score from the answer key, partial credit, 0 to 10; anything but the keyed answer scores at most 7.
 - **Step 7, explain score (MODEL, R-EXPL-01):** AI writes short feedback using the key's rationale and the scenario's details.
@@ -145,7 +145,7 @@ The app has 4 skills × 3 levels = 12 units. Each unit is a skill at a level, fo
 
 - **Skills:** Communication (`comm`), Prioritization (`prio`), Meetings (`meet`), Handling mistakes (`mist`).
 - **Levels:** Foundations (0), Applied (1), Pro (2).
-- **Formats:** Pick a reply (`mc`), Put in order (`order`), Branching (`branch`, two steps).
+- **Formats:** Pick a reply (`mc`), Put in order (`order`), Branching (`branch`, two steps), Build a reply (`build`, §14).
 
 **Starting content.** Port all 13 templates, the 4 baseline items, and the slot banks from `unwritten-prototype.html` (the `TEMPLATES`, `BASELINE`, `PEOPLE`, `PROJECTS` and deadline arrays) into JSON files. Keep their wording and points exactly. Then draft new templates so every unit has at least 2, for 24 or more in total, and draft a parallel set of 4 assessment items (section 5). Mark every new item `"status": "draft"` and list them at the next pause for our team to review; only items marked `"approved"` are served to learners.
 
@@ -182,10 +182,11 @@ The app has 4 skills × 3 levels = 12 units. Each unit is a skill at a level, fo
 
 - **Put in order** templates replace `options` and `best` with `items` (id, text), `correct` (the ordered list of IDs) and `whyOrder`.
 - **Branching** templates replace them with `steps`: two steps, each with `prompt`, `best`, and options worth 0 to 5 points. Step-1 options also carry `after`, the follow-up text shown before step 2.
+- **Build a reply** templates replace them with `blanks` (3 or 4 labeled parts of the reply, such as Greeting or The ask, each with a `best` tile and `pts`, the points 0 to 5 that each tile earns in that part), `tiles` (5 to 10, each with `id`, `text` and `why`) and `whyReply` (§14).
 - Slots use `{name}` syntax: `{manager}`, `{manager2}`, `{coworker}`, `{director}`, `{client}`, `{project}`, `{deadline}`, `{newDeadline}`, `{chat}` (a chat tool, Teams or Slack; §14), and `{name}` for the learner's first name.
 - Any template may carry an optional `subject`, the email subject line shown on the email card (§14).
 
-**Validation on startup (Zod):** every `mc` template has exactly one 10-point option and it matches `best`, and every other option is worth at most 7 (R-SCORE-01); every branching step has exactly one 5-point option matching its `best`; every `order` template's `correct` list contains each item ID once; every slot used exists in `slots.json`; a template's channel is either a fixed channel or exactly `{chat}` (§14).
+**Validation on startup (Zod):** every `mc` template has exactly one 10-point option and it matches `best`, and every other option is worth at most 7 (R-SCORE-01); every branching step has exactly one 5-point option matching its `best`; every `order` template's `correct` list contains each item ID once; every `build` part has exactly one 5-point tile and it matches its `best`, no tile is the best for two parts, every tile named is in `tiles`, and at least 2 tiles are no part's best; every slot used exists in `slots.json`; a template's channel is either a fixed channel or exactly `{chat}` (§14).
 
 ## 8. Design and behavior rules
 
@@ -201,7 +202,7 @@ Every rule below must be enforced in code and covered by at least one test named
 | R-GEN-01 | The model fills slot values only. It never sees or changes points, the keyed answer, or option order, and never adds or removes options. | AI safety |
 | R-QC-01 | Before display, confirm no unfilled `{slot}` remains, all text is within length limits, and the keyed answer is still the unique top score. On failure, regenerate once, then use the deterministic fallback. | Quality |
 | R-RESP-01 | A blank or timed-out response (120 seconds per challenge) is not scored and creates no attempt. The learner is offered a retry of the same scenario. | Scoring |
-| R-SCORE-01 | Score only from the answer key, 0 to 10. Pick a reply: the option's points. Put in order: round(10 × pairs in the correct relative order ÷ total pairs). Branching: sum of two steps, 0 to 5 each. A response that isn't the keyed answer (the best option, the exact order, or the best option at both steps) scores at most 7, so only the keyed answer scores 8 or more. | Scoring |
+| R-SCORE-01 | Score only from the answer key, 0 to 10. Pick a reply: the option's points. Put in order: round(10 × pairs in the correct relative order ÷ total pairs). Branching: sum of two steps, 0 to 5 each. Build a reply: round(10 × points earned ÷ (5 × parts)), 0 to 5 per part. A response that isn't the keyed answer (the best option, the exact order, the best option at both steps, or the best tile in every part) scores at most 7, so only the keyed answer scores 8 or more. | Scoring |
 | R-EXPL-01 | Feedback is plain and friendly, at most 3 sentences, names the scenario's people, never shames, and never contradicts the key. If it fails validation, show the key's own rationale instead. | UX tone |
 | R-MAST-01 | A unit is mastered when the last 3 attempts at that skill and level average 8.0 or higher and include at least 2 different templates (or every template the unit serves, if it has fewer). Mastery unlocks the next level, and the celebration screen shows the 3 attempts that earned it. | Progression |
 | R-LVL-01 | The learner chooses whether to move up or keep practicing. The app never changes a level on its own. Unlocked levels stay unlocked. | Progression |
@@ -250,11 +251,12 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
 - **Pick a reply:** large tappable option cards stacked vertically.
 - **Put in order:** a tile bank like a sentence builder. Tap a tile to move it into the next numbered slot; tap a placed tile to send it back. Drag is optional extra, never required (R-A11Y-01).
 - **Branching:** step 1, then a short "what happened next" bubble, then step 2, shown as two dots in the progress bar.
+- **Build a reply:** the reply's labeled parts, then a tile bank. Tapping a tile fills the highlighted part; tapping a part chooses which one fills next, or takes its tile out. Drag is an optional extra (R-A11Y-01).
 - A sticky bottom **Check** button, disabled and gray until there is an answer.
 
 **Feedback**
 
-- After Check, a bottom sheet slides up. Score 8 to 10 (only the keyed answer, R-SCORE-01): correct colors, "Nice!" or similar, with the score. Score 5 to 7: a plain white sheet, "Almost." Score 0 to 4: incorrect colors, "Not quite." The mascot reacts beside the heading with one short line (see Voice). Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), a short note when the parts add up to more than 7 and the score was held at 7, then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" your order and the best order side by side, one row per spot, each of your tiles marked right or wrong with where it belongs, then the key's reasons grouped under "What to fix" and "What you got right" (a fully correct order skips the side-by-side, since both columns would match). Then a "This answer seems wrong" link and a big **Continue** button.
+- After Check, a bottom sheet slides up. Score 8 to 10 (only the keyed answer, R-SCORE-01): correct colors, "Nice!" or similar, with the score. Score 5 to 7: a plain white sheet, "Almost." Score 0 to 4: incorrect colors, "Not quite." The mascot reacts beside the heading with one short line (see Voice). Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), a short note when the parts add up to more than 7 and the score was held at 7, then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" your order and the best order side by side, one row per spot, each of your tiles marked right or wrong with where it belongs, then the key's reasons grouped under "What to fix" and "What you got right" (a fully correct order skips the side-by-side, since both columns would match), or for "Build a reply" each part your tile missed, with the best tile beside it, under "What to fix", the rest under "What you got right", then "The pattern" (`whyReply`). Then a "This answer seems wrong" link and a big **Continue** button.
 - After Continue: a short XP screen (+XP, streak, daily-goal progress), then back to the path.
 - Level unlocked: a full-screen celebration with a light confetti burst, then the choice from step 11 as two large buttons ("Move up to Applied" and "Keep practicing").
 
@@ -289,6 +291,7 @@ Implement each test below as an automated test and add more as you build. Report
 | TC-SEL-02 | R-SEL-02 | Latest attempt on template P2 scored 4 | Next Prioritization challenge at that level is P2 with a different slot signature |
 | TC-SCORE-01 | R-SCORE-01 | 5-item order: exact, one adjacent swap, fully reversed | Scores 10, 7 and 0 (the swap keeps 9 of 10 pairs and is held at 7) |
 | TC-SCORE-02 | R-SCORE-01 | Branching: step 1 worth 5, step 2 worth 2 | Score 7 |
+| TC-SCORE-03 | R-SCORE-01 | Build a reply, 4 parts: the best tile in every part; the best in 3 parts and a 2-point tile in the 4th | Scores 10 and 7 (17 of 20 points rounds to 9 and is held at 7) |
 | TC-MAST-01 | R-MAST-01, R-LVL-01 | Last three at Foundations: 8, 9, 7 | Average 8.0, Applied unlocked, current level still Foundations until the learner chooses |
 | TC-GEN-01 | R-GEN-01, R-QC-01 | Generate 50 scenarios per template | No unfilled slots; keyed answer is the unique top score every time |
 | TC-XP-01 | R-XP-01 | Daily goal 2; scores 7 then 10 on the same day | XP +70, then +100 and +50 once; streak 1 |
@@ -537,6 +540,29 @@ This adds Slack and text messages and gives each channel its own look. None of i
   - `P7` "An after-hours text from your manager": Prioritization, Foundations, Text message.
   - `C10` "Reply, or reply all?": Communication, Foundations, Email, with a subject line.
 - **Model prompt.** `/prompts/write-scenario.md` says the channel may itself be a placeholder. The request also shows the email subject, with its slots, as context.
+
+### "Build a reply" (added 2026-12-09, pending team approval; logged in TRACE.md)
+
+A fourth challenge format. It adds Build a reply to R-SCORE-01's list of formats, with the same cap: only the keyed answer scores 8 or more. No other rule in §8 changes.
+
+- **What the learner does.** They assemble a short message (an email, a chat reply, a recap) from a tile bank, one tile per labeled part: for example Greeting, Main point, The ask and Sign-off.
+  - The bank has 2 or more extra tiles that are no part's best: too stiff, too casual, vague, or right for a different part.
+  - Each part keeps the learner's order of thought visible, so the format practices the writing itself, not only choosing between finished replies.
+- **Content.** `blanks` (3 or 4 parts, each with a `best` tile and points 0 to 5 for each tile in that part), `tiles` (5 to 10, each with its own `why`) and `whyReply` (the pattern). A tile in the wrong part can earn 0 there. Startup validation checks the key (§7).
+- **Scoring (R-SCORE-01).** round(10 × points earned ÷ (5 × parts)). The best tile in every part scores 10. Anything else is held at 7, the same note shows, and the `s6` event logs `partialCredit` and `cappedAt`. A part left empty, a tile used twice or an unknown tile is a blank response: not scored, no attempt (R-RESP-01).
+- **What is shown.**
+  - The challenge screen shows the parts' labels and the tiles in an order seeded by the scenario id (stable on reload), never points, best tiles or reasons.
+  - Placed tiles are pale aqua, never a right or wrong color, until Check.
+  - The feedback sheet's verdict says how many parts are the best fit. Each missed part shows your tile with its points and reason, the best tile and its reason, and, when your tile is another part's best, which part it fits better.
+- **The model.** The scenario writer (step 4b) gets the message and prompt only, never the tiles, labels or points (R-GEN-01). The explanation (step 7) gets the learner's reply and the keyed reply as "Part: tile" text and the key's reasons, like the other formats (R-EXPL-01). "Let Claude play" gets the part labels and the tiles with their ids, in display order, and answers `{"fill": [...]}`; our code checks one known tile per part, none repeated.
+- **Access (R-A11Y-01).** Every tile and part is a button. A part's name says what's in it or that it's empty and next. After a tap, focus moves to the next tile in the bank, so a keyboard user can fill a reply without leaving it. Dragging a tile onto a part, or back onto the bank, is optional; near the top or bottom edge the page scrolls while dragging, and Escape cancels. "Put in order" gets the same optional drag (insert at the slot dropped on) and the same focus rule. Focused controls scroll clear of the sticky header and Check bar (WCAG 2.4.11).
+- **Preferences.** Build a reply is a favorite-format choice in setup and Profile (R-SEL-03).
+- **New draft content (content v7).** All four are `"status": "draft"` until the team reviews them:
+  - `C11` "Build a reply to a client request": Communication, Foundations, Email, with a subject line. 4 parts, 9 tiles.
+  - `C12` "Build honest feedback on a draft": Communication, Applied, `{chat}`. 4 parts, 8 tiles.
+  - `X7` "Build a reply that owns a mistake": Handling mistakes, Foundations, Teams. 3 parts, 7 tiles.
+  - `M7` "Build the meeting recap": Meetings, Applied, from your own notes. 4 parts, 8 tiles.
+- **Tests.** TC-SCORE-03 (§11) and the Module 21 suite in `tests/unit/build.test.ts`; `tests/e2e/build.spec.ts` runs a challenge by keyboard alone and by mouse drag, with axe scans.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 

@@ -24,13 +24,17 @@ export const LEVELS = [0, 1, 2] as const;
 export type Level = (typeof LEVELS)[number];
 export const LEVEL_NAMES = ["Foundations", "Applied", "Pro"] as const;
 
-export const FORMATS = ["mc", "order", "branch"] as const;
+export const FORMATS = ["mc", "order", "branch", "build"] as const;
 export type Format = (typeof FORMATS)[number];
 export const FORMAT_NAMES: Record<Format, string> = {
   mc: "Pick a reply",
   order: "Put in order",
   branch: "Branching",
+  build: "Build a reply",
 };
+
+/** "Build a reply": points for the best tile in a part. Every other tile in that part is worth less. */
+export const BUILD_BEST_PTS = 5;
 
 /** People roles that can fill a slot or send a scenario. */
 export const PEOPLE_ROLES = ["manager", "manager2", "coworker", "director", "client"] as const;
@@ -116,11 +120,42 @@ export const branchTemplate = z
   })
   .strict();
 
-export const template = z.discriminatedUnion("format", [mcTemplate, orderTemplate, branchTemplate]);
+/**
+ * "Build a reply" (CLAUDE.md §14, Module 21): fill 3 or 4 labeled parts of a
+ * message (greeting, main point, ask, sign-off…) from a bank of tiles that
+ * also holds extra wrong ones. Each part has one best tile worth 5; `pts`
+ * gives every other tile's points in that part (a tile not listed earns 0).
+ * Each tile carries the key's reason, shown on the feedback sheet.
+ */
+export const buildTemplate = z
+  .object({
+    ...base,
+    format: z.literal("build"),
+    prompt: text,
+    blanks: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z][a-z0-9-]*$/, "part ids are lowercase words"),
+            label: text,
+            best: optId,
+            pts: z.record(z.string(), z.number().int().min(0).max(BUILD_BEST_PTS)),
+          })
+          .strict(),
+      )
+      .min(3)
+      .max(4),
+    tiles: z.array(z.object({ id: optId, text, why: text }).strict()).min(5).max(10),
+    whyReply: text,
+  })
+  .strict();
+
+export const template = z.discriminatedUnion("format", [mcTemplate, orderTemplate, branchTemplate, buildTemplate]);
 export type Template = z.infer<typeof template>;
 export type McTemplate = z.infer<typeof mcTemplate>;
 export type OrderTemplate = z.infer<typeof orderTemplate>;
 export type BranchTemplate = z.infer<typeof branchTemplate>;
+export type BuildTemplate = z.infer<typeof buildTemplate>;
 
 const person = z.object({ name: text, role: text }).strict();
 
@@ -235,6 +270,33 @@ export function answerKeyProblems(t: Template): string[] {
     if (t.correct.length !== ids.length || sortedIds !== sortedCorrect || new Set(t.correct).size !== t.correct.length)
       p.push(`${t.id}: "correct" must list each item id exactly once`);
   }
+  if (t.format === "build") p.push(...buildKeyProblems(t));
+  return p;
+}
+
+/**
+ * "Build a reply" key (R-SCORE-01): each part has one best tile worth 5 and
+ * every other tile there is worth less, so only the keyed reply can earn full
+ * points; no tile is the best for two parts; points name real tiles; and the
+ * bank holds at least 2 extra tiles that fit no part best.
+ */
+function buildKeyProblems(t: BuildTemplate): string[] {
+  const p: string[] = [];
+  const tileIds = t.tiles.map((x) => x.id);
+  const blankIds = t.blanks.map((b) => b.id);
+  if (new Set(tileIds).size !== tileIds.length) p.push(`${t.id}: duplicate tile ids`);
+  if (new Set(blankIds).size !== blankIds.length) p.push(`${t.id}: duplicate part ids`);
+  const bests = t.blanks.map((b) => b.best);
+  for (const b of t.blanks) {
+    const where = `${t.id} part "${b.id}"`;
+    if (!tileIds.includes(b.best)) p.push(`${where}: best "${b.best}" is not a tile`);
+    for (const id of Object.keys(b.pts)) if (!tileIds.includes(id)) p.push(`${where}: "${id}" is not a tile`);
+    if (b.pts[b.best] !== BUILD_BEST_PTS) p.push(`${where}: best tile "${b.best}" must be worth ${BUILD_BEST_PTS}`);
+    for (const [id, pts] of Object.entries(b.pts)) if (id !== b.best && pts >= BUILD_BEST_PTS) p.push(`${where}: only its best tile may be worth ${BUILD_BEST_PTS}, but "${id}" is`);
+  }
+  bests.filter((id, i) => bests.indexOf(id) !== i).forEach((id) => p.push(`${t.id}: best tile "${id}" is the best for more than one part`));
+  const extras = tileIds.filter((id) => !bests.includes(id)).length;
+  if (extras < 2) p.push(`${t.id}: needs at least 2 extra tiles that are no part's best, found ${extras}`);
   return p;
 }
 

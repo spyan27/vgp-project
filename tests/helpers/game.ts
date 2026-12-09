@@ -25,6 +25,16 @@ export async function readyLearner(skills = ["comm", "prio", "meet", "mist"], ov
 export function responseFor(t: Template, quality: "best" | "worst" = "best"): unknown {
   if (t.format === "mc") return quality === "best" ? t.best : [...t.options].sort((a, b) => a.pts - b.pts)[0].id;
   if (t.format === "order") return quality === "best" ? t.correct : [...t.correct].reverse();
+  if (t.format === "build") {
+    if (quality === "best") return t.blanks.map((b) => b.best);
+    // The weakest distinct tile for each part.
+    const used = new Set<string>();
+    return t.blanks.map((b) => {
+      const pick = [...t.tiles].filter((x) => !used.has(x.id)).sort((x, y) => (b.pts[x.id] ?? 0) - (b.pts[y.id] ?? 0))[0].id;
+      used.add(pick);
+      return pick;
+    });
+  }
   return t.steps.map((s) => (quality === "best" ? s.best : [...s.options].sort((a, b) => a.pts - b.pts)[0].id));
 }
 

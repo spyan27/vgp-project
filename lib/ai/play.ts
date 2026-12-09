@@ -22,9 +22,11 @@ export interface PlayView {
   stakes: string;
   sender: { name: string; role: string };
   body: string;
-  kind: "pick" | "order";
+  kind: "pick" | "order" | "build";
   question: string;
   choices: { id: string; text: string }[];
+  /** Build a reply: the parts to fill, in order. */
+  blanks?: { id: string; label: string }[];
   /** Two-step challenges: which step, and what happened after step 1. */
   step?: { number: 1 | 2; after?: string };
 }
@@ -37,8 +39,8 @@ export function buildPlayRequest(v: PlayView): string {
     `Message: ${v.body}`,
     ...(v.step ? [`This is step ${v.step.number} of 2.`] : []),
     ...(v.step?.after ? [`What happened after step 1: ${v.step.after}`] : []),
-    `Question (${v.kind === "pick" ? "pick one" : "put in order"}): ${v.question}`,
-    "Choices:",
+    `Question (${v.kind === "pick" ? "pick one" : v.kind === "order" ? "put in order" : "fill each part with one tile"}): ${v.question}`,
+    ...(v.kind === "build" ? ["Parts to fill, in order:", ...(v.blanks ?? []).map((b, i) => `${i + 1}. ${b.label}`), "Tiles:"] : ["Choices:"]),
     ...v.choices.map((c) => `${c.id}: ${c.text}`),
   ].join("\n");
 }
@@ -54,6 +56,12 @@ export function parsePlay(text: string, v: PlayView): PlayAnswer | null {
   if (v.kind === "pick") {
     if (typeof o.pick !== "string" || !ids.includes(o.pick)) return null;
     return { answer: o.pick, reason };
+  }
+  if (v.kind === "build") {
+    const fill = o.fill;
+    const n = v.blanks?.length ?? 0;
+    if (!Array.isArray(fill) || fill.length !== n || new Set(fill).size !== n || !fill.every((x) => typeof x === "string" && ids.includes(x))) return null;
+    return { answer: fill as string[], reason };
   }
   const order = o.order;
   if (!Array.isArray(order) || order.length !== ids.length || new Set(order).size !== ids.length || !order.every((x) => typeof x === "string" && ids.includes(x))) return null;

@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { db } from "./helpers";
 
+/**
+ * Meetings at Applied has M5 (branching, a scene) and the draft M7 (a note to
+ * self, no scene) both unused, so R-SEL-03 would break the tie at random. A
+ * favorite format of Branching makes the planner serve M5 every time.
+ */
+async function preferBranching(on: boolean) {
+  const prisma = db();
+  await prisma.user.update({ where: { email: "daniel@unwritten.local" }, data: { preferredFormat: on ? "branch" : "mixed" } });
+  await prisma.$disconnect();
+}
+
 test("R-STORE-01 R-XP-01: buy and wear an avatar in the XP store; earned XP and levels stay the same", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Sign in as Daniel" }).click();
@@ -37,7 +48,8 @@ test("cutscene: plays before a high-stakes challenge, can be skipped, the timer 
   await page.goto("/");
   await page.getByRole("button", { name: "Sign in as Daniel" }).click();
   await page.waitForURL(/\/learn/);
-  // Meetings at Applied has M5 (branching) unused, so the planner serves it and it gets a scene.
+  // Meetings at Applied: with Branching as the favorite format the planner serves M5, which gets a scene.
+  await preferBranching(true);
   await page.goto("/play/start?skill=meet&level=1");
   await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -54,6 +66,7 @@ test("cutscene: plays before a high-stakes challenge, can be skipped, the timer 
   await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("timer")).not.toHaveText("2:00");
+  await preferBranching(false);
 });
 
 test("R-A11Y-01: WCAG 2.2 AA scan of the store, a purchase dialog and a cutscene (light and dark)", async ({ page }) => {
@@ -81,9 +94,11 @@ test("R-A11Y-01: WCAG 2.2 AA scan of the store, a purchase dialog and a cutscene
     await expect(page.getByRole("heading", { name: /Get Rooftop Sunset/ })).toBeVisible();
     await scan(`${scheme} buy dialog`);
     await page.getByRole("button", { name: "Not now" }).click();
+    await preferBranching(true);
     await page.goto("/play/start?skill=meet&level=1");
     await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
     await expect(page.getByRole("button", { name: "Start", exact: true })).toBeEnabled();
     await scan(`${scheme} cutscene`);
   }
+  await preferBranching(false);
 });

@@ -15,10 +15,13 @@ export const MAX_CHARS = 400;
 
 const strip = (s: string) => s.replace(/^[“"]|[”"]$/g, "");
 
+const tileText = (t: Extract<Template, { format: "build" }>, id: string) => strip(t.tiles.find((x) => x.id === id)!.text);
+
 /** What the learner chose, as text. */
 export function describeResponse(t: Template, r: LearnerResponse): string {
   if (t.format === "mc") return strip(t.options.find((o) => o.id === r)!.text);
   if (t.format === "order") return (r as string[]).map((id, i) => `${i + 1}. ${t.items.find((x) => x.id === id)!.text}`).join(" ");
+  if (t.format === "build") return t.blanks.map((b, i) => `${b.label}: ${tileText(t, (r as string[])[i])}`).join(" | ");
   const [a, b] = r as [string, string];
   return `Step 1: ${strip(t.steps[0].options.find((o) => o.id === a)!.text)} Step 2: ${strip(t.steps[1].options.find((o) => o.id === b)!.text)}`;
 }
@@ -27,6 +30,7 @@ export function describeResponse(t: Template, r: LearnerResponse): string {
 export function describeBest(t: Template): string {
   if (t.format === "mc") return strip(t.options.find((o) => o.id === t.best)!.text);
   if (t.format === "order") return t.correct.map((id, i) => `${i + 1}. ${t.items.find((x) => x.id === id)!.text}`).join(" ");
+  if (t.format === "build") return t.blanks.map((b) => `${b.label}: ${tileText(t, b.best)}`).join(" | ");
   return t.steps.map((s, i) => `Step ${i + 1}: ${strip(s.options.find((o) => o.id === s.best)!.text)}`).join(" ");
 }
 
@@ -42,6 +46,15 @@ export function keyRationale(t: Template, r: LearnerResponse): string {
     const right = order.filter((id, i) => t.correct[i] === id).length;
     const lead = right === t.correct.length ? "Every part is in the right place." : `${right} of ${t.correct.length} parts were in the right spot.`;
     return `${lead} ${t.whyOrder}`;
+  }
+  if (t.format === "build") {
+    const fill = r as string[];
+    const wrong = t.blanks.filter((b, i) => fill[i] !== b.best);
+    if (!wrong.length) return `Every part is the best fit. ${t.whyReply}`;
+    const lead = `${t.blanks.length - wrong.length} of ${t.blanks.length} parts were the best fit.`;
+    // For each part that missed, the key's reason for its best tile.
+    const reasons = wrong.map((b) => `${b.label}: ${t.tiles.find((x) => x.id === b.best)!.why}`);
+    return [lead, ...reasons, t.whyReply].join(" ");
   }
   const [a, b] = r as [string, string];
   return [a, b].map((id, i) => t.steps[i].options.find((o) => o.id === id)!.why).join(" ");
@@ -74,6 +87,10 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 /** Keyed and non-keyed options, for the "never names a non-keyed option as best" check. */
 function optionGroups(t: Template): { keyed: string[]; others: { id: string; text: string }[] } {
   if (t.format === "mc") return { keyed: [t.options.find((o) => o.id === t.best)!.text], others: t.options.filter((o) => o.id !== t.best) };
+  if (t.format === "build") {
+    const bests = new Set(t.blanks.map((b) => b.best));
+    return { keyed: t.tiles.filter((x) => bests.has(x.id)).map((x) => x.text), others: t.tiles.filter((x) => !bests.has(x.id)) };
+  }
   if (t.format === "branch")
     return {
       keyed: t.steps.map((s) => s.options.find((o) => o.id === s.best)!.text),
@@ -82,7 +99,8 @@ function optionGroups(t: Template): { keyed: string[]; others: { id: string; tex
   return { keyed: [], others: [] };
 }
 
-const STOP = new Set(["that", "this", "with", "your", "they", "them", "their", "have", "from", "what", "when", "just", "into", "then", "than", "about", "would", "could", "there", "it’s", "it's", "you’re"]);
+// Praise words are left out too: every "best" sentence has one, and a tile like "Best, {name}" would otherwise match it.
+const STOP = new Set(["that", "this", "with", "your", "they", "them", "their", "have", "from", "what", "when", "just", "into", "then", "than", "about", "would", "could", "there", "it’s", "it's", "you’re", "best", "better", "correct", "ideal", "strongest", "stronger"]);
 const norm = (s: string) => s.toLowerCase().replace(/[“”"‘’'.,:;!?()]/g, " ").replace(/\s+/g, " ").trim();
 /** Distinctive words (4+ letters, crude stem) of a text. */
 const words = (s: string) => new Set(norm(s).split(" ").filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => w.replace(/(ing|ed|es|s)$/, "")));

@@ -71,6 +71,7 @@ export function RateForm({ skills }: { skills: { id: string; name: string }[] })
           { value: "mc", label: "Pick a reply" },
           { value: "order", label: "Put in order" },
           { value: "branch", label: "Branching" },
+          { value: "build", label: "Build a reply" },
         ]}
       />
       <div>

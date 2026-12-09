@@ -5,7 +5,7 @@
  * the best answer. Pure; no I/O. The AI explanation (at most 3 sentences)
  * sits above this and is validated separately.
  */
-import type { Template, WritingStyle } from "../content/schema";
+import { BUILD_BEST_PTS, type Template, type WritingStyle } from "../content/schema";
 import type { LearnerResponse } from "./scoring";
 
 export interface ChoiceReview {
@@ -30,6 +30,21 @@ export type Review =
       /** The same tiles in the learner's order, for the side-by-side "Your order / Best order" view. */
       yours: { text: string; yourPos: number; correctPos: number; correct: boolean }[];
       whyOrder: string;
+    }
+  | {
+      format: "build";
+      correct: boolean;
+      rightBlanks: number;
+      total: number;
+      /** One entry per part, in order. `best` is the keyed tile, present only when yours isn't it. */
+      blanks: {
+        label: string;
+        correct: boolean;
+        /** `belongsIn`: the part your tile is the best fit for, when it's a different one. */
+        yours: { text: string; pts: number; max: number; why: string; belongsIn?: string };
+        best: { text: string; why: string } | null;
+      }[];
+      whyReply: string;
     };
 
 const strip = (s: string) => s.replace(/^[“"]|[”"]$/g, "");
@@ -53,6 +68,23 @@ export function buildReview(t: Template, r: LearnerResponse, tileReasons: Record
         return { prompt: s.prompt, correct: mine.id === best.id, yours: c(mine), best: mine.id === best.id ? null : c(best) };
       }),
     };
+  }
+  if (t.format === "build") {
+    const fill = r as string[];
+    const tile = (id: string) => t.tiles.find((x) => x.id === id)!;
+    const blanks = t.blanks.map((b, i) => {
+      const mine = tile(fill[i]);
+      const home = t.blanks.find((x) => x.best === mine.id && x.id !== b.id);
+      const correct = mine.id === b.best;
+      return {
+        label: b.label,
+        correct,
+        yours: { text: strip(mine.text), pts: b.pts[mine.id] ?? 0, max: BUILD_BEST_PTS, why: mine.why, ...(home ? { belongsIn: home.label } : {}) },
+        best: correct ? null : { text: strip(tile(b.best).text), why: tile(b.best).why },
+      };
+    });
+    const rightBlanks = blanks.filter((b) => b.correct).length;
+    return { format: "build", correct: rightBlanks === blanks.length, rightBlanks, total: blanks.length, blanks, whyReply: t.whyReply };
   }
   const order = r as string[];
   const tiles = t.correct.map((id, i) => {

@@ -17,6 +17,7 @@ import type { ScenarioView } from "@/lib/services/game";
 import { OptionCards } from "./OptionCards";
 import { ScenarioBubble } from "./ScenarioBubble";
 import { TileOrder } from "./TileOrder";
+import { BuildReply } from "./BuildReply";
 import { SenderPortrait } from "./ScenarioBubble";
 import { CelebrationSprite } from "@/components/sprites/Celebration";
 import { Capy, type CapyMood } from "@/components/brand/Capy";
@@ -45,6 +46,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   const [phase, setPhase] = useState<Phase>(view.secondsLeft <= 0 ? "timeout" : "answer");
   const [choice, setChoice] = useState<string | null>(null);
   const [placed, setPlaced] = useState<string[]>([]);
+  const [filled, setFilled] = useState<(string | null)[]>(() => (view.blanks ?? []).map(() => null));
   const [step1, setStep1] = useState<string | null>(null);
   const [after, setAfter] = useState<string | null>(null);
   const [error, setError] = useState<string>();
@@ -58,7 +60,8 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   const timedOutLogged = useRef(false);
 
   const onBranchStep2 = view.format === "branch" && step1 !== null;
-  const answered = view.format === "mc" ? !!choice : view.format === "order" ? placed.length === (view.items?.length ?? 0) : !!choice;
+  const answered =
+    view.format === "mc" ? !!choice : view.format === "order" ? placed.length === (view.items?.length ?? 0) : view.format === "build" ? filled.length > 0 && filled.every(Boolean) : !!choice;
 
   // Quiet countdown; at zero, the attempt is not scored and a retry is offered (R-RESP-01).
   useEffect(() => {
@@ -83,10 +86,11 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
     setClaude(null);
     setChoice(null);
     setPlaced([]);
+    setFilled((view.blanks ?? []).map(() => null));
     setStep1(null);
     setAfter(null);
     setError(undefined);
-  }, []);
+  }, [view.blanks]);
 
   const retry = () =>
     start(async () => {
@@ -106,7 +110,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
       const r = await claudePickAction(view.scenarioId, onBranchStep2 ? step1 : null);
       if (!r.ok) return setError(r.message);
       setClaudeUsed(true);
-      if (Array.isArray(r.answer)) setPlaced(r.answer);
+      if (Array.isArray(r.answer)) (view.format === "build" ? setFilled : setPlaced)(r.answer);
       else setChoice(r.answer);
       setClaude({ reason: r.reason });
     });
@@ -126,7 +130,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         window.scrollTo(0, 0);
       });
     }
-    const response = view.format === "mc" ? choice : view.format === "order" ? placed : [step1, choice];
+    const response = view.format === "mc" ? choice : view.format === "order" ? placed : view.format === "build" ? filled : [step1, choice];
     start(async () => {
       const r = await submitAction(view.scenarioId, response);
       if (r.status === "scored") {
@@ -156,7 +160,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   }
 
   const segments = view.format === "branch" ? 2 : 1;
-  const filled = phase === "feedback" || phase === "xp" || phase === "levelup" ? segments : onBranchStep2 ? 1 : 0;
+  const segsDone = phase === "feedback" || phase === "xp" || phase === "levelup" ? segments : onBranchStep2 ? 1 : 0;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -164,10 +168,10 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         <Link href={home} aria-label={view.mode === "mix" ? "Close challenge and go back to Mix" : "Close challenge and go back to the path"} className="flex h-10 w-10 items-center justify-center rounded-full text-2xl font-extrabold text-muted hover:bg-card hover:text-ink">
           ×
         </Link>
-        <div className="flex grow gap-1.5" role="progressbar" aria-label="Challenge progress" aria-valuemin={0} aria-valuemax={segments} aria-valuenow={filled}>
+        <div className="flex grow gap-1.5" role="progressbar" aria-label="Challenge progress" aria-valuemin={0} aria-valuemax={segments} aria-valuenow={segsDone}>
           {Array.from({ length: segments }).map((_, i) => (
             <div key={i} className="h-4 grow overflow-hidden rounded-full bg-selected">
-              <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: i < filled ? "100%" : "0%" }} />
+              <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: i < segsDone ? "100%" : "0%" }} />
             </div>
           ))}
         </div>
@@ -178,7 +182,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
 
       <main className="grid grow content-start gap-5 pb-4">
         <p className="eyebrow">
-          {SKILLS[view.skill]} · {LEVELS[view.level]} · {view.format === "mc" ? "Pick a reply" : view.format === "order" ? "Put in order" : `Branching, step ${onBranchStep2 ? 2 : 1} of 2`}
+          {SKILLS[view.skill]} · {LEVELS[view.level]} · {view.format === "mc" ? "Pick a reply" : view.format === "order" ? "Put in order" : view.format === "build" ? "Build a reply" : `Branching, step ${onBranchStep2 ? 2 : 1} of 2`}
         </p>
         <ScenarioBubble sender={view.sender} channel={view.channel} stakes={view.stakes} body={view.body} subject={view.subject} />
 
@@ -196,6 +200,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
 
         {view.format === "mc" && <OptionCards label={view.prompt!} options={view.options!} value={choice} onChange={setChoice} />}
         {view.format === "order" && <TileOrder items={view.items!} placed={placed} onChange={setPlaced} />}
+        {view.format === "build" && <BuildReply blanks={view.blanks!} tiles={view.tiles!} filled={filled} onChange={setFilled} />}
         {view.format === "branch" && (
           <OptionCards key={onBranchStep2 ? "s2" : "s1"} label={view.steps![onBranchStep2 ? 1 : 0].prompt} options={view.steps![onBranchStep2 ? 1 : 0].options} value={choice} onChange={setChoice} />
         )}
@@ -350,6 +355,7 @@ function masteryNote(result: ScoredResult): string {
 function verdictLine(r: ScoredResult["review"]): string {
   if (r.format === "mc") return r.correct ? "Right: you picked the best reply." : `Not the best reply. Yours earned ${r.yours.pts} of 10.`;
   if (r.format === "order") return r.correct ? "Right: every part is in the best order." : `${r.rightSpots} of ${r.total} parts in the right spot.`;
+  if (r.format === "build") return r.correct ? "Right: every part of your reply is the best fit." : `${r.rightBlanks} of ${r.total} parts are the best fit.`;
   const right = r.steps.filter((s) => s.correct).length;
   return right === 2 ? "Right: both steps were the best call." : right === 1 ? `One of two steps was the best call.` : "Neither step was the best call.";
 }
@@ -403,7 +409,74 @@ function ReviewDetails({ review }: { review: ScoredResult["review"] }) {
         ))}
       </div>
     );
+  if (review.format === "build") return <BuildReview review={review} />;
   return <OrderReview review={review} />;
+}
+
+/**
+ * "Build a reply" feedback (CLAUDE.md §10): each part with your tile and,
+ * when yours isn't the best fit, the best tile, then the key's reasons
+ * split into what to fix and what was right. Built from the key only.
+ */
+function BuildReview({ review }: { review: Extract<ScoredResult["review"], { format: "build" }> }) {
+  const fix = review.blanks.filter((b) => !b.correct);
+  const kept = review.blanks.filter((b) => b.correct);
+  return (
+    <div className="mt-3 grid gap-4">
+      {fix.length > 0 && (
+        <section aria-labelledby="fb-fix" className="grid gap-2">
+          <h3 id="fb-fix" className="flex items-center gap-2 text-base font-extrabold text-bad-ink">
+            <Mark ok={false} /> What to fix ({fix.length})
+          </h3>
+          {fix.map((b) => (
+            <div key={b.label} className="grid gap-2 rounded-xl border-2 border-l-8 border-bad-ink bg-card p-3 text-ink">
+              <p className="text-sm font-extrabold">{b.label}</p>
+              <div>
+                <p className="flex items-center gap-1.5 text-xs font-extrabold text-bad-ink">
+                  <Mark ok={false} /> Yours <span className="ml-auto tabular-nums">{b.yours.pts}/{b.yours.max}</span>
+                  <span className="sr-only">(not the best fit)</span>
+                </p>
+                <p className="mt-1 text-sm font-bold">{b.yours.text}</p>
+                <p className="mt-1 text-sm leading-relaxed">
+                  {b.yours.why}
+                  {b.yours.belongsIn && <> It fits {b.yours.belongsIn} better.</>}
+                </p>
+              </div>
+              {b.best && (
+                <div className="rounded-lg border-2 border-good-ink bg-card p-2.5">
+                  <p className="flex items-center gap-1.5 text-xs font-extrabold text-good-ink">
+                    <Mark ok /> Best fit
+                  </p>
+                  <p className="mt-1 text-sm font-bold">{b.best.text}</p>
+                  <p className="mt-1 text-sm leading-relaxed">{b.best.why}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
+      {kept.length > 0 && (
+        <section aria-labelledby="fb-kept" className="grid gap-2">
+          <h3 id="fb-kept" className="flex items-center gap-2 text-base font-extrabold text-good-ink">
+            <Mark ok /> What you got right ({kept.length})
+          </h3>
+          {kept.map((b) => (
+            <div key={b.label} className="rounded-xl border-2 border-l-8 border-good-ink bg-card p-3 text-ink">
+              <p className="text-sm font-extrabold text-good-ink">{b.label}</p>
+              <p className="mt-0.5 text-sm font-bold">{b.yours.text}</p>
+              <p className="mt-1 text-sm leading-relaxed">{b.yours.why}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="rounded-xl border-2 border-line bg-card p-3 text-ink">
+        <p className="eyebrow">The pattern</p>
+        <p className="mt-1 text-sm leading-relaxed">{review.whyReply}</p>
+      </div>
+    </div>
+  );
 }
 
 /**

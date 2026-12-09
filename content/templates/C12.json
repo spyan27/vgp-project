@@ -1,0 +1,95 @@
+{
+  "id": "C12",
+  "status": "draft",
+  "skill": "comm",
+  "level": 1,
+  "format": "build",
+  "title": "Build honest feedback on a draft",
+  "channel": "{chat}",
+  "from": "coworker",
+  "stakes": "Medium",
+  "body": "Here’s my draft of the {project} summary for {director}. Be honest, what do you think?",
+  "prompt": "The draft is solid, but the key number is buried in paragraph three. Build your reply to {coworker} in {chat}.",
+  "blanks": [
+    {
+      "id": "opener",
+      "label": "Opener",
+      "best": "a",
+      "pts": {
+        "a": 5,
+        "b": 1
+      }
+    },
+    {
+      "id": "issue",
+      "label": "The issue",
+      "best": "c",
+      "pts": {
+        "c": 5,
+        "d": 1,
+        "b": 1
+      }
+    },
+    {
+      "id": "suggestion",
+      "label": "Suggestion",
+      "best": "e",
+      "pts": {
+        "e": 5,
+        "f": 2
+      }
+    },
+    {
+      "id": "close",
+      "label": "Close",
+      "best": "g",
+      "pts": {
+        "g": 5,
+        "h": 1
+      }
+    }
+  ],
+  "tiles": [
+    {
+      "id": "a",
+      "text": "Thanks for sharing. The structure is clear and easy to follow.",
+      "why": "Starts with something true and specific, so the feedback that follows lands as help."
+    },
+    {
+      "id": "b",
+      "text": "Honestly? It needs a lot of work.",
+      "why": "Blunt and vague: {coworker} hears criticism but not what to change."
+    },
+    {
+      "id": "c",
+      "text": "The main number is buried in paragraph three, so {director} might miss it.",
+      "why": "Names one concrete issue and why it matters to the reader."
+    },
+    {
+      "id": "d",
+      "text": "Some parts feel a bit off, if that makes sense?",
+      "why": "Too vague to act on, and the question leaves {coworker} guessing."
+    },
+    {
+      "id": "e",
+      "text": "What if you led with the number in the first line?",
+      "why": "A specific, doable fix framed as a suggestion, so {coworker} keeps ownership of the draft."
+    },
+    {
+      "id": "f",
+      "text": "I just rewrote it for you, see attached.",
+      "why": "Takes over {coworker}’s work instead of helping them improve it."
+    },
+    {
+      "id": "g",
+      "text": "Happy to look again before you send it.",
+      "why": "Offers more help and leaves the decision with {coworker}."
+    },
+    {
+      "id": "h",
+      "text": "Anyway, good luck lol",
+      "why": "Ends on a shrug, which undercuts the help you just gave."
+    }
+  ],
+  "whyReply": "Useful feedback is specific and kind: what works, the one thing to fix and why, a suggestion, and an offer to help."
+}

@@ -1,0 +1,81 @@
+{
+  "id": "X7",
+  "status": "draft",
+  "skill": "mist",
+  "level": 0,
+  "format": "build",
+  "title": "Build a reply that owns a mistake",
+  "channel": "Teams",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "Hey, the {project} file you shared this morning looks like last week’s version?",
+  "prompt": "It was the wrong file. Build your reply to {manager}.",
+  "blanks": [
+    {
+      "id": "own",
+      "label": "Own it",
+      "best": "a",
+      "pts": {
+        "a": 5,
+        "c": 2,
+        "b": 0
+      }
+    },
+    {
+      "id": "fix",
+      "label": "The fix",
+      "best": "d",
+      "pts": {
+        "d": 5,
+        "e": 1
+      }
+    },
+    {
+      "id": "prevent",
+      "label": "Next time",
+      "best": "f",
+      "pts": {
+        "f": 5,
+        "g": 1
+      }
+    }
+  ],
+  "tiles": [
+    {
+      "id": "a",
+      "text": "You’re right, I shared last week’s version by mistake.",
+      "why": "Owns the mistake in plain words, without drama or excuses."
+    },
+    {
+      "id": "b",
+      "text": "The shared folder is really confusing, so it’s not totally my fault.",
+      "why": "Blames the folder and makes the reply about you, not the fix."
+    },
+    {
+      "id": "c",
+      "text": "Ugh, I’m so sorry, I’m the worst!!",
+      "why": "Over-apologizing puts {manager} in the position of reassuring you instead of moving on."
+    },
+    {
+      "id": "d",
+      "text": "Here’s the current version. I’ve replaced the file in the thread too.",
+      "why": "Fixes it right away and in the same place, so nobody keeps the wrong copy."
+    },
+    {
+      "id": "e",
+      "text": "I’ll look for the right one when I get a chance.",
+      "why": "Leaves {manager} with the wrong file and no time for the fix."
+    },
+    {
+      "id": "f",
+      "text": "From now on I’ll check the date in the file name before I share.",
+      "why": "A small, specific habit shows the mistake won’t repeat."
+    },
+    {
+      "id": "g",
+      "text": "This kind of thing happens to everyone.",
+      "why": "It may be true, but it waves the mistake away instead of preventing it."
+    }
+  ],
+  "whyReply": "Own it, fix it, and say what you’ll do differently: three short lines that keep the focus on the work, not on blame or guilt."
+}
