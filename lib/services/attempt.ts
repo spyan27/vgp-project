@@ -68,7 +68,8 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
   const response = parseResponse(template, raw);
   if (!response) {
     await deps.log({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, blank: true, scored: false } });
-    return { status: "retry", reason: "blank", message: template.format === "order" ? "Place every tile to check your answer." : "Pick an answer to continue." };
+    const message = template.format === "order" ? "Place every tile to check your answer." : template.format === "build" ? "Fill every part of the reply to check your answer." : "Pick an answer to continue.";
+    return { status: "retry", reason: "blank", message };
   }
   await deps.log({ userId, step: "resp", tag: "INPUT", payload: { scenarioId, templateId: template.id, format: template.format, response } });
   await deps.log({ userId, step: "s5", tag: "RULE", ruleId: "R-RESP-01", payload: { scenarioId, complete: true, elapsedSeconds: Math.round(elapsed) } });

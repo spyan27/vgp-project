@@ -76,6 +76,11 @@ export function tileOrder(ids: string[], correct: string[], seed: string): strin
   return a;
 }
 
+/** Build a reply as the learner sees it: part labels in order, and the tiles in an order seeded by the scenario (stable on reload). */
+export function buildBank(t: Extract<Template, { format: "build" }>, seed: string) {
+  return { blanks: t.blanks.map((b) => ({ id: b.id, label: b.label })), tiles: seededShuffle(t.tiles, seed).map((x) => ({ id: x.id, text: x.text })) };
+}
+
 /** What the browser sees: text and ids only. No points, rationale, best answer or follow-ups. */
 export interface ScenarioView {
   scenarioId: string;
@@ -94,6 +99,9 @@ export interface ScenarioView {
   options?: { id: string; text: string }[];
   items?: { id: string; text: string }[];
   steps?: { prompt: string; options: { id: string; text: string }[] }[];
+  /** Build a reply: the parts to fill, in order, and the tile bank (shuffled by scenario). */
+  blanks?: { id: string; label: string }[];
+  tiles?: { id: string; text: string }[];
   secondsLeft: number;
   timeLimit: number;
   scored: boolean;
@@ -152,6 +160,7 @@ export async function getScenarioView(userId: string, scenarioId: string, now = 
     view.items = tileOrder(t.items.map((i) => i.id), t.correct, scenarioId).map((id) => ({ id, text: byId.get(id)!.text }));
   }
   if (t.format === "branch") view.steps = t.steps.map((s, i) => ({ prompt: s.prompt, options: optionOrder(s.options, `${scenarioId}:${i}`).map((o) => ({ id: o.id, text: o.text })) }));
+  if (t.format === "build") Object.assign(view, { prompt: t.prompt, ...buildBank(t, scenarioId) });
   return view;
 }
 
@@ -202,6 +211,9 @@ export async function claudePick(userId: string, scenarioId: string, step1Choice
   } else if (t.format === "order") {
     const byId = new Map(t.items.map((i) => [i.id, i]));
     view = { ...common, kind: "order", question: t.prompt, choices: tileOrder(t.items.map((i) => i.id), t.correct, scenarioId).map((id) => ({ id, text: byId.get(id)!.text })) };
+  } else if (t.format === "build") {
+    const bank = buildBank(t, scenarioId);
+    view = { ...common, kind: "build", question: t.prompt, blanks: bank.blanks, choices: bank.tiles };
   } else {
     const n = step1Choice ? 1 : 0;
     const after = step1Choice ? t.steps[0].options.find((o) => o.id === step1Choice)?.after : undefined;

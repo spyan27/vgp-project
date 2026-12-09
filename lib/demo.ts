@@ -134,6 +134,11 @@ export function responseScoring(t: Template, target: number): { response: Learne
     const [a, b] = t.steps;
     return best(a.options.flatMap((x) => b.options.map((y) => [x.id, y.id] as [string, string])));
   }
+  if (t.format === "build") {
+    // Every way to fill the parts with distinct tiles.
+    const fills = (xs: string[], k: number): string[][] => (k === 0 ? [[]] : xs.flatMap((x, i) => fills([...xs.slice(0, i), ...xs.slice(i + 1)], k - 1).map((p) => [x, ...p])));
+    return best(fills(t.tiles.map((x) => x.id), t.blanks.length));
+  }
   const perms = (xs: string[]): string[][] => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
   return best(perms(t.correct));
 }

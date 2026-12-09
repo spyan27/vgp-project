@@ -7,7 +7,7 @@ export type DailyTime = (typeof DAILY_TIMES)[number];
 /** 5, 10 or 15 minutes a day means 1, 2 or 3 challenges a day. */
 export const dailyGoal = (minutes: number): number => Math.max(1, Math.round(minutes / 5));
 
-export const PREFERRED_FORMATS = ["mixed", "mc", "order", "branch"] as const;
+export const PREFERRED_FORMATS = ["mixed", "mc", "order", "branch", "build"] as const;
 export type PreferredFormat = (typeof PREFERRED_FORMATS)[number];
 
 export const ATTEMPT_KINDS = ["practice", "baseline", "assessment"] as const;

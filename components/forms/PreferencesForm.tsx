@@ -23,6 +23,7 @@ export function PreferencesForm({ dailyTime, preferredFormat }: { dailyTime: num
           <option value="mc">Pick a reply</option>
           <option value="order">Put in order</option>
           <option value="branch">Branching</option>
+          <option value="build">Build a reply</option>
         </select>
       </label>
       <ErrorText>{state?.error}</ErrorText>
