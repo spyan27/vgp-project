@@ -190,6 +190,24 @@ body {
   }
 }
 
+/*
+ * Color coding for scenario messages and tags (lib/brand/tags.ts, CLAUDE.md §14).
+ * --tone-soft fills, --tone-ink is text and icons (at least 6.2:1 on its fill),
+ * --tone-edge is the border (at least 3:1 on the page and on its fill). None is
+ * the correct green or the incorrect red. tests/unit/tags.test.ts checks every pair.
+ */
+.tone-teams { --tone-soft: #e7e5fa; --tone-ink: #463f9e; --tone-edge: #7069c4; }
+.tone-email { --tone-soft: #ddebfa; --tone-ink: #1b5694; --tone-edge: #4a82c0; }
+.tone-meeting { --tone-soft: #d9f0f3; --tone-ink: #0d5b69; --tone-edge: #3a8f9c; }
+.tone-notes { --tone-soft: #e9edf2; --tone-ink: #3f4d62; --tone-edge: #7d8898; }
+.stakes-low { --tone-soft: #e9edf2; --tone-ink: #3f4d62; --tone-edge: #7d8898; }
+.stakes-medium { --tone-soft: #ffedb8; --tone-ink: #6b4a00; --tone-edge: #a87c12; }
+.stakes-high { --tone-soft: #8e2c6b; --tone-ink: #ffffff; --tone-edge: #6a1f4f; }
+.tag-chip { background: var(--tone-soft); color: var(--tone-ink); border: 2px solid var(--tone-edge); }
+.stakes-bar-on { background: var(--tone-ink); }
+.stakes-bar-off { background: color-mix(in srgb, var(--tone-ink) 30%, transparent); }
+.msg-bubble { background: var(--tone-soft); border-color: var(--tone-edge); }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
