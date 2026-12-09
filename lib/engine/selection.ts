@@ -147,3 +147,38 @@ export function planScenario({ templates, unitAttempts, preferredFormat, random 
 export function canOpenUnit(state: { unlockedLevel: number } | undefined, level: number): boolean {
   return !!state && Number.isInteger(level) && level >= 0 && level <= 2 && level <= state.unlockedLevel;
 }
+
+/** A Mix round is this many scored challenges (CLAUDE.md §14). */
+export const MIX_ROUND_SIZE = 5;
+
+export interface MixSkill {
+  skill: Skill;
+  currentLevel: Level;
+  unlockedLevel: number;
+  /** The unit (skill at its current level) has content the learner can be served. */
+  hasContent: boolean;
+}
+
+export interface MixPick {
+  pick: { skill: Skill; level: Level } | null;
+  /** The units the pick was drawn from. */
+  candidates: { skill: Skill; level: Level }[];
+  /** The skill left out so it isn't served twice in a row, if any. */
+  excluded: Skill | null;
+}
+
+/**
+ * Proposed R-SEL-04 (Mix tab): draw from the learner's chosen skills at their
+ * current level, never a locked level and never a unit with no content; never
+ * the same skill twice in a row when another is available; otherwise at
+ * random. Inside the unit, planScenario applies R-SEL-02 and R-SEL-03 as usual.
+ */
+export function pickMixUnit({ skills, previousSkill, random = Math.random }: { skills: MixSkill[]; previousSkill: Skill | null; random?: () => number }): MixPick {
+  const open = skills.filter((s) => s.hasContent && canOpenUnit(s, s.currentLevel)).map((s) => ({ skill: s.skill, level: s.currentLevel }));
+  const others = open.filter((u) => u.skill !== previousSkill);
+  const excluded = previousSkill && others.length && others.length < open.length ? previousSkill : null;
+  const candidates = excluded ? others : open;
+  if (!candidates.length) return { pick: null, candidates, excluded };
+  const i = Math.min(Math.floor(random() * candidates.length), candidates.length - 1);
+  return { pick: candidates[Math.max(i, 0)], candidates, excluded };
+}
