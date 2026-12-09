@@ -54,8 +54,9 @@ describe("step 6 score attempt (R-SCORE-01)", () => {
 function allResponses(t: Template): LearnerResponse[] {
   if (t.format === "mc") return t.options.map((o) => o.id);
   if (t.format === "branch") return t.steps[0].options.flatMap((a) => t.steps[1].options.map((b) => [a.id, b.id] as [string, string]));
-  const perms = (xs: string[]): string[][] => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
-  return perms(t.correct);
+  const fills = (xs: string[], k: number): string[][] => (k === 0 ? [[]] : xs.flatMap((x, i) => fills([...xs.slice(0, i), ...xs.slice(i + 1)], k - 1).map((p) => [x, ...p])));
+  if (t.format === "build") return fills(t.tiles.map((x) => x.id), t.blanks.length);
+  return fills(t.correct, t.correct.length);
 }
 
 describe("R-SCORE-01: only the keyed answer scores 8 or more", () => {

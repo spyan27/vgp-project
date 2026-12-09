@@ -71,7 +71,8 @@ describe("step 4a: plan scenario (R-SEL-02, R-SEL-03)", () => {
   });
 
   it("R-SEL-03: prefers the learner's format when the unit has one", () => {
-    const comm0 = unit("comm", 0); // C1 mc, C2 order
+    // C1 (mc) and C2 (order) only: drafts such as C10 (mc) would turn the mc check into a random tie-break.
+    const comm0 = unit("comm", 0).filter((t) => t.id === "C1" || t.id === "C2");
     expect(planScenario({ templates: comm0, unitAttempts: [], preferredFormat: "order" }).template.id).toBe("C2");
     expect(planScenario({ templates: comm0, unitAttempts: [], preferredFormat: "mc" }).template.id).toBe("C1");
     const noBranch = planScenario({ templates: comm0, unitAttempts: [], preferredFormat: "branch", random: () => 0.99 });

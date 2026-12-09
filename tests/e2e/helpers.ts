@@ -59,8 +59,12 @@ export async function passCutscene(page: Page) {
 export async function answerAndScore(page: Page) {
   await passCutscene(page);
   await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
-  const label = (await page.getByText(/Pick a reply|Put in order|Branching, step/).first().textContent()) ?? "";
-  if (label.includes("Put in order")) {
+  const label = (await page.getByText(/Pick a reply|Put in order|Build a reply|Branching, step/).first().textContent()) ?? "";
+  if (label.includes("Build a reply")) {
+    // Each tap fills the highlighted part; the bank label names it until every part is full.
+    const bank = page.getByRole("group", { name: /Tap a tile to fill/ });
+    while (await bank.isVisible()) await bank.getByRole("button").first().click();
+  } else if (label.includes("Put in order")) {
     const bank = page.getByRole("group", { name: /Tap to place next|All placed/ });
     while ((await bank.getByRole("button").count()) > 0) await bank.getByRole("button").first().click();
   } else if (label.includes("Branching")) {

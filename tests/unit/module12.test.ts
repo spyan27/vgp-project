@@ -232,9 +232,10 @@ describe("Let Claude play (demo feature flag)", () => {
       const t = await templateOf(s.scenarioId);
       const view = (await getScenarioView(id, s.scenarioId))!;
       expect(view.claudePlayer).toBe(true);
-      // A well-behaved model: picks the first choice shown, or keeps the shown tile order.
+      // A well-behaved model: picks the first choice shown, keeps the shown tile order, or fills each part with the next tile.
       const { model, requests } = recordingModel((req) => {
         const ids = [...req.user.matchAll(/^([a-z]): /gm)].map((m) => m[1]);
+        if (req.user.includes("fill each part")) return reply(JSON.stringify({ fill: ids.slice(0, [...req.user.matchAll(/^\d+\. /gm)].length), reason: "Clear and warm." }));
         return reply(req.user.includes("put in order") ? JSON.stringify({ order: ids, reason: "Lead with the ask." }) : JSON.stringify({ pick: ids[0], reason: "Keeps {name} moving." }));
       });
       const p1 = await claudePick(id, s.scenarioId, null, deps({ model }));
@@ -250,7 +251,7 @@ describe("Let Claude play (demo feature flag)", () => {
       const body = JSON.stringify(requests);
       for (const x of ["Jordan Whitfield", "Initech", "quinlan.m12@example.org", "Quinlan"]) expect(body).not.toContain(x);
       expect(body).not.toMatch(/"pts"|pts:|"best"|whyOrder/);
-      const whys = t.format === "mc" ? t.options.map((o) => o.why) : t.format === "branch" ? t.steps.flatMap((s) => s.options.map((o) => o.why)) : [t.whyOrder];
+      const whys = t.format === "mc" ? t.options.map((o) => o.why) : t.format === "branch" ? t.steps.flatMap((s) => s.options.map((o) => o.why)) : t.format === "build" ? [t.whyReply, ...t.tiles.map((x) => x.why)] : [t.whyOrder];
       for (const w of whys) expect(body).not.toContain(w.slice(0, 40));
       const r = await submitAttempt(id, s.scenarioId, response, deps());
       if (r.status !== "scored") throw new Error(r.status);

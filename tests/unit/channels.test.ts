@@ -135,7 +135,7 @@ describe("Module 20: new channels and subjects in content", () => {
   });
 
   it("R-EXPL-01: the explanation request names the filled channel (Slack or Teams), never the {chat} placeholder", async () => {
-    const t = chatTemplates[0];
+    const t = chatTemplates.find((x) => x.format === "mc")!;
     const s = await writeScenario({ ...base, template: t, model: failingModel });
     const req = buildExplainRequest(s.filled, s.sender, t.format === "mc" ? t.best : [], 10);
     expect(req).toContain(`(${s.filled.channel}, stakes`);
