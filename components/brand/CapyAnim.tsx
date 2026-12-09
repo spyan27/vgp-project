@@ -1,5 +1,5 @@
 /**
- * The mascot's loading-screen loops (lib/sprites/capy-anim.ts): tightening its
+ * The mascot's loops on "Writing your scenario" (lib/sprites/capy-anim.ts): tightening its
  * tie, typing on a laptop, or sipping a coffee. Server-safe: no hooks.
  *
  * Every slot of the loop is its own <g>; CSS (`.capy-anim` in globals.css)

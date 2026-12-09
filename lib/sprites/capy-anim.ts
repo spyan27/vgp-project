@@ -1,7 +1,7 @@
 /**
- * Loading-screen animations for the mascot (CLAUDE.md §10, §14): the loaf in
- * its suit tightens its tie, types on a laptop, or sips a coffee. Each is a
- * short loop of hand-drawn frames on the same engine and grid as the still
+ * The mascot's animations for the "Writing your scenario" screen (CLAUDE.md
+ * §10, §14): the loaf in its suit tightens its tie, types on a laptop, or sips
+ * a coffee. Each is a short loop of hand-drawn frames on the same engine and grid as the still
  * mascot (capy.ts): the loaf and suit are reused as they are, and only the
  * paw, the tie, the face and the props change from frame to frame.
  *
@@ -13,7 +13,7 @@
  * Every loop is ANIM_SLOTS equal slots long; a sequence lists which frame
  * shows in each slot, so a frame can hold for more than one slot. Under
  * reduced motion only ANIM_STILL's frame is shown (R-A11Y-01). The mascot
- * only plays these while a screen is loading, before any challenge is shown,
+ * only plays these while a scenario is being written, before it is shown,
  * so it can never hint at an answer.
  */
 import { compose, type Palette, type Part, type Pixels } from "./compose";

@@ -1,7 +1,7 @@
 /**
- * The mascot's loading loops (lib/sprites/capy-anim.ts, components/brand/CapyAnim.tsx,
- * components/brand/CapyLoader.tsx): tightening its tie, typing on a laptop,
- * sipping a coffee, one picked at random per loading screen (CLAUDE.md §14).
+ * The mascot's loading loops (lib/sprites/capy-anim.ts, components/brand/CapyAnim.tsx):
+ * tightening its tie, typing on a laptop, sipping a coffee, one picked at
+ * random each time "Writing your scenario" opens (CLAUDE.md §14).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,7 +9,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CapyAnim, slotDelayMs } from "@/components/brand/CapyAnim";
-import { CapyLoader } from "@/components/brand/CapyLoader";
 import { CAPY_PALETTE, CAPY_W } from "@/lib/sprites/capy";
 import {
   ANIM_DY,
@@ -134,7 +133,7 @@ describe("mascot loading loops", () => {
   });
 });
 
-describe("CapyAnim and CapyLoader render", () => {
+describe("CapyAnim renders", () => {
   it("R-A11Y-01: the loop is decorative, has one group per slot and one still frame", () => {
     for (const id of CAPY_ANIMS) {
       const html = renderToStaticMarkup(createElement(CapyAnim, { anim: id, size: 160 }));
@@ -155,13 +154,5 @@ describe("CapyAnim and CapyLoader render", () => {
     expect(reduced).toMatch(/\.capy-anim \.capy-still \{ display: inline; \}/);
     // With motion allowed, the still frame stays hidden so only one picture shows at a time.
     expect(block).toMatch(/\.capy-anim \.capy-still \{ display: none; \}/);
-  });
-
-  it("the loader's first render is the plain thinking mascot, so server and browser HTML match", () => {
-    const html = renderToStaticMarkup(createElement(CapyLoader));
-    expect(html).not.toContain("capy-anim");
-    expect(html).toContain("capy-think");
-    expect(html).toContain('role="status"');
-    expect(html).toContain("Loading…");
   });
 });
