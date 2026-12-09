@@ -83,7 +83,7 @@ export async function submitBaseline(userId: string, answers: Record<string, unk
   const results: StandardResult[] = [];
   for (const it of items) {
     const choice = checked.value[it.id];
-    const score = scoreStandard(it.options, choice);
+    const score = scoreStandard(it, choice);
     const state = user.skills.find((s) => s.skill === it.skill)!;
     const level = startLevelFor(score);
     const gap = confidenceGap(state.confidence ?? 3, score);
@@ -127,7 +127,7 @@ export async function submitAssessment(userId: string, answers: Record<string, u
   const results: StandardResult[] = [];
   for (const it of items) {
     const choice = checked.value[it.id];
-    const score = scoreStandard(it.options, choice);
+    const score = scoreStandard(it, choice);
     const state = user.skills.find((s) => s.skill === it.skill)!;
     await prisma.attempt.create({
       data: { userId, templateId: it.id, contentVersion: version, skill: it.skill, level: 0, format: "mc", response: toJson(choice), score, kind: "assessment" },

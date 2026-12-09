@@ -3,6 +3,7 @@
  * Scores come only from the answer key, 0 to 10. No AI call.
  */
 import type { Template } from "../content/schema";
+import { WRONG_MAX } from "../types";
 
 export type McResponse = string;
 export type OrderResponse = string[];
@@ -41,14 +42,38 @@ export function scoreOrder(order: string[], correct: string[]): number {
   return pairs ? Math.round((10 * good) / pairs) : 0;
 }
 
-/** R-SCORE-01: score a valid response from the key alone. */
-export function scoreResponse(t: Template, r: LearnerResponse): number {
+/**
+ * R-SCORE-01: a response that isn't the keyed answer scores at most 7, so a
+ * score of 8 or more always means the keyed answer (and the green sheet, XP
+ * and mastery all agree on what "right" is).
+ */
+export { WRONG_MAX };
+
+/** True when the response is the keyed answer: the best option, the exact order, or the best option at both steps. */
+export function isKeyed(t: Template, r: LearnerResponse): boolean {
+  if (t.format === "mc") return r === t.best;
+  if (t.format === "order") return (r as string[]).every((id, i) => id === t.correct[i]);
+  const [a, b] = r as BranchResponse;
+  return a === t.steps[0].best && b === t.steps[1].best;
+}
+
+/** The key's partial credit before the cap: option points, ordered pairs, or the two steps' points. */
+export function rawScore(t: Template, r: LearnerResponse): number {
   if (t.format === "mc") return t.options.find((o) => o.id === r)!.pts;
   if (t.format === "order") return scoreOrder(r as string[], t.correct);
   const [a, b] = r as BranchResponse;
   return t.steps[0].options.find((o) => o.id === a)!.pts + t.steps[1].options.find((o) => o.id === b)!.pts;
 }
 
+/** R-SCORE-01: score a valid response from the key alone, 0 to 10; anything but the keyed answer stops at WRONG_MAX. */
+export function scoreResponse(t: Template, r: LearnerResponse): number {
+  const raw = rawScore(t, r);
+  return isKeyed(t, r) ? raw : Math.min(raw, WRONG_MAX);
+}
+
 export type Band = "great" | "almost" | "notyet";
-/** Feedback colour band (CLAUDE.md §10): 8–10 green, 5–7 amber, 0–4 red. */
+/**
+ * Feedback band (CLAUDE.md §10): 8–10 correct colors, 5–7 a plain "Almost." sheet, 0–4 incorrect colors.
+ * Because of WRONG_MAX, only the keyed answer reaches "great".
+ */
 export const band = (score: number): Band => (score >= 8 ? "great" : score >= 5 ? "almost" : "notyet");

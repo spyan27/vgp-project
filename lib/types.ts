@@ -28,3 +28,5 @@ export const TIME_LIMIT_SECONDS = 120;
 export const MASTERY_AVERAGE = 8;
 /** Baseline score that starts a skill at Applied (R-BASE-01). */
 export const BASELINE_APPLIED_AT = 8;
+/** R-SCORE-01: the most a response that isn't the keyed answer can score. Below BASELINE_APPLIED_AT and the 8.0 mastery bar. */
+export const WRONG_MAX = 7;
