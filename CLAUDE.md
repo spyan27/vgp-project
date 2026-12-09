@@ -245,7 +245,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
 **Challenge screen**
 
 - Full-screen, no navigation. Top: a close (X) button and a thick rounded progress bar. The 120-second timer is a small, quiet countdown, not the main visual.
-- The scenario appears as a speech bubble from a simple character avatar (initials in a colored circle), with a small channel chip (Teams, Email, Meeting) and stakes chip.
+- The scenario appears as a speech bubble from a simple character avatar (initials in a colored circle), filled in its channel's color, with a color-coded channel tag (Teams, Email, Meeting) and stakes tag (§14).
 - **Pick a reply:** large tappable option cards stacked vertically.
 - **Put in order:** a tile bank like a sentence builder. Tap a tile to move it into the next numbered slot; tap a placed tile to send it back. Drag is optional extra, never required (R-A11Y-01).
 - **Branching:** step 1, then a short "what happened next" bubble, then step 2, shown as two dots in the progress bar.
@@ -419,7 +419,7 @@ This changes §10's look and voice. None of it changes a rule in §8, the screen
 - **Palette.** The team's palette replaces the green, blue and gold set, applied by function (§10 Visual tokens). The same green used to mean "Check", "selected", "correct" and "XP"; each now has its own role.
 - **One light theme.** Dark mode is retired: the palette is a light palette, and a derived dark version would not be the team's colors. The axe tests still emulate dark mode, and the app renders light under both.
 - **"Almost" (5 to 7).** The palette has correct and incorrect colors but no amber, so this band is a plain white sheet. Its per-part marks still show which parts were right.
-- **Stakes chips.** They show a 1-to-3 bar meter in neutral ink instead of red, amber and green, so stakes never look like answer feedback.
+- **Stakes chips.** They show a 1-to-3 bar meter. Since 2026-12-09 they are also color-coded, never in the correct green or incorrect red (see "Color-coded messages and tags" below).
 - **Mascot and voice.** See §10. The mascot replaces the "U" logo tile. Reactions are picked from the score band (which the key sets), seeded by the attempt id so a reload shows the same line. They never reach the model (R-GEN-01, R-PRIV-01).
 - **Path banners.** Each skill section has a white banner with a teal skill icon, in place of four different colors. The node states are: current (teal), open (white with a teal outline), completed (apricot with a check), locked (gray).
 - **Store rarity.** Rare and epic keep their blue and purple as game categories. Common is teal, legendary is apricot, and earned rewards are burnt orange.
@@ -446,6 +446,32 @@ This changes §10's look and voice. None of it changes a rule in §8, the screen
 - **Wordmark.** All lower case, in Nunito extra bold: "re:" in the primary teal (`#006D73`) and "written" in ink (`#18283F`), beside the mascot. It is one text run, so screen readers read the name once.
 - **Internal names stay.** The npm package name stays `unwritten` (npm names can't contain ":"), the demo learners keep their `@unwritten.local` emails, and `reference/unwritten-prototype.html` keeps its name. Learners never see these, and changing the emails would mean reseeding.
 - **Mascot in a suit.** The loaf now wears a navy suit (colorway A of two drafts) in place of the plain tie: a navy jacket over the body, lapels, white collar and cuff, the teal tie and a teal pocket square. Its head, face and paws stay fur, and its four moods are unchanged. It is one layer on the same 28 × 19 grid and sprite engine (`CAPY_SUIT` in `lib/sprites/capy.ts`). The unused teal colorway B is kept in `reference/capy-suit-draft.md`.
+
+### Color-coded messages and tags (added 2026-12-09, pending team approval; logged in TRACE.md)
+
+This changes §10's challenge screen. None of it changes a rule in §8.
+
+- **Message bubbles.**
+  - Each scenario message is filled in its channel's color, with a matching border.
+  - The text is larger (20 px) and stays in ink.
+- **Channel tags.** The tag shows its channel's color, an icon and the channel name.
+
+  | Channel family | Channels | Color | Icon |
+  |---|---|---|---|
+  | Teams | Teams | violet | speech bubble |
+  | Email | Email | blue | envelope |
+  | Meetings | Meeting, Video call, Calendar | teal-cyan | people, camera, calendar |
+  | Notes | Your notes, Planner, and any new channel | slate | pencil, list |
+
+- **Stakes tags.**
+  - Low is slate, medium is amber and high is solid plum with white text.
+  - They keep the 1-to-3 bar meter and the words ("Stakes: high"), so color is never the only cue (WCAG 1.4.1).
+- **Never feedback colors.** No tag or bubble uses the correct green or the incorrect red, or a hue near them, so nothing looks like answer feedback before Check.
+- **Where the colors live.** In `app/globals.css` (`.tone-*`, `.stakes-*`), mapped by `lib/brand/tags.ts`. A test checks every pair:
+  - text is at least 4.5:1 on its fill;
+  - borders are at least 3:1 on the page;
+  - pale fills keep a border that is at least 3:1 on the fill.
+- Module 20 adds a Slack-style channel and its own color.
 
 ### Mascot loading animations (added 2026-12-09, pending team approval; logged in TRACE.md)
 
