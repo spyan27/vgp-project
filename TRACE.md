@@ -480,3 +480,10 @@ Session 14 assumptions, pending team review:
 - Saved attempts were not rescored.
 
 Earlier assumptions: Still open: whether the live demo needs typed free-form input beyond writing goals; and a proposed rule R-CONT-01, "Only approved content is served to learners" (currently tested under R-SEL-03).
+
+### Session 15 · 2026-12-09 · Approve all draft content
+- **Prompt:** "can you turn draft into approved questions". Asked scope; answer: all drafts.
+- **Response:** Set `status` to `approved` on 13 templates (C5-C8, M4-M6, P4-P6, X4-X6), 4 assessment items and 7 tile-reason entries. `content/VERSION` 4 to 5. Three tests that relied on shipped drafts now make their own draft in a copy of the content, so R-SEL-03 stays covered. Commits `9fd76ce` (content), `ef92591` (tests). 183 unit tests and `tsc` pass; Playwright not re-run.
+- **Note:** the user asked for this; the team review of these drafts is not recorded here.
+- **Steering:**
+- **Verification:**
