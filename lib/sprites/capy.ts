@@ -1,5 +1,5 @@
 /**
- * The Unwritten mascot: a capybara sitting in its loaf pose, wearing the brand
+ * The re:written mascot: a capybara sitting in its loaf pose, wearing the brand
  * teal tie. Hand-drawn pixel art on the same engine and conventions as the
  * store avatars (compose.ts): one character per pixel, "." transparent,
  * K outline, lowercase = a darker shade of the same key. Pure functions, so

@@ -15,7 +15,7 @@ export function AppShell({ active, bar, children }: { active: "/learn" | "/progr
   return (
     <div className="pb-24">
       <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b-2 border-line bg-card px-4 py-2.5">
-        <Link href="/learn" className="flex items-center rounded-xl" aria-label="Unwritten home">
+        <Link href="/learn" className="flex items-center rounded-xl" aria-label="re:written home">
           <Logo size={34} nameClass="hidden text-lg sm:inline" />
         </Link>
         {bar.isDemo && <span className="rounded-full border-2 border-line bg-page px-2 py-0.5 text-xs font-extrabold text-muted">Demo learner</span>}

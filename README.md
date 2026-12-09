@@ -1,4 +1,4 @@
-# Unwritten
+# re:written
 
 A game-based practice app that teaches interns and entry-level hires the unwritten rules of workplace communication. The build spec is [CLAUDE.md](CLAUDE.md), and the build log is [TRACE.md](TRACE.md).
 

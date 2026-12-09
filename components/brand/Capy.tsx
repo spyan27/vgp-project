@@ -1,5 +1,5 @@
 /**
- * The Unwritten mascot: a capybara sitting in its loaf pose in a teal work
+ * The re:written mascot: a capybara sitting in its loaf pose in a teal work
  * tie, hand-drawn as pixel art in lib/sprites/capy.ts (the same engine and
  * style as the store avatars) and rendered as crisp SVG. No image files.
  * Decorative unless given a label.
@@ -45,12 +45,19 @@ export function Capy({ mood = "happy", size = 48, tie = true, label, className }
   );
 }
 
-/** The wordmark: the mascot beside "Unwritten". `size` is the mascot's height, so the loaf lines up with the name. */
+/**
+ * The wordmark: the mascot beside "re:written". `size` is the mascot's height, so the loaf lines up with the name.
+ * "re:" is teal, like the subject line of a reply; the name is one text run, so screen readers read it once.
+ */
 export function Logo({ size = 32, showName = true, nameClass = "" }: { size?: number; showName?: boolean; nameClass?: string }) {
   return (
     <span className="inline-flex items-center gap-2">
       <Capy size={Math.round((size * CAPY_W) / CAPY_H)} />
-      {showName && <span className={`font-extrabold tracking-tight text-ink ${nameClass}`}>Unwritten</span>}
+      {showName && (
+        <span className={`font-extrabold tracking-tight text-ink ${nameClass}`}>
+          <span className="text-primary">re:</span>written
+        </span>
+      )}
     </span>
   );
 }
