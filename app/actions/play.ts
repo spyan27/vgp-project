@@ -16,9 +16,10 @@ async function uid() {
  * (/play/new) so the learner sees progress while the model works. Locked
  * units are refused exactly as in GET /play/start (RT-LVL-01).
  */
-export async function startChallengeAction(skill?: string | null, level?: string | null): Promise<{ ok: true; scenarioId: string } | { ok: false; code: string }> {
+export async function startChallengeAction(skill?: string | null, level?: string | null, mode?: string | null): Promise<{ ok: true; scenarioId: string } | { ok: false; code: string }> {
   const userId = await uid();
-  const requested = skill ? { skill: String(skill), level: level === null || level === undefined || level === "" ? undefined : Number(level) } : undefined;
+  // Mix tab: the unit is picked by rule (proposed R-SEL-04), so any skill or level sent with it is ignored.
+  const requested = mode === "mix" ? ({ mode: "mix" } as const) : skill ? { skill: String(skill), level: level === null || level === undefined || level === "" ? undefined : Number(level) } : undefined;
   try {
     const r = await startChallenge(userId, requested);
     return r.ok ? { ok: true, scenarioId: r.scenarioId } : { ok: false, code: r.code };

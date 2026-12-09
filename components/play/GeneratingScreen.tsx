@@ -27,7 +27,7 @@ export const STAGES = [
   { at: 1900, label: "Checking the answer key still fits" },
 ] as const;
 
-export function GeneratingScreen({ skill, level, anim }: { skill: string | null; level: string | null; anim: CapyAnimId }) {
+export function GeneratingScreen({ skill, level, mode = null, anim }: { skill: string | null; level: string | null; mode?: "mix" | null; anim: CapyAnimId }) {
   const router = useRouter();
   const [stage, setStage] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -38,16 +38,16 @@ export function GeneratingScreen({ skill, level, anim }: { skill: string | null;
     // Guard against React's double-invoked effects in development: start exactly once.
     if (!started.current) {
       started.current = true;
-      startChallengeAction(skill, level)
+      startChallengeAction(skill, level, mode)
         .then((r) => {
           if (r.ok) router.replace(`/play/${r.scenarioId}`);
           else if (r.code === "error") setFailed(true);
-          else router.replace(`/learn?notice=${r.code}`);
+          else router.replace(mode === "mix" ? `/mix?notice=${r.code}` : `/learn?notice=${r.code}`);
         })
         .catch(() => setFailed(true));
     }
     return () => timers.forEach(clearTimeout);
-  }, [router, skill, level]);
+  }, [router, skill, level, mode]);
 
   if (failed)
     return (
@@ -59,7 +59,7 @@ export function GeneratingScreen({ skill, level, anim }: { skill: string | null;
           <button type="button" className="btn btn-primary" onClick={() => window.location.reload()} autoFocus>
             Try again
           </button>
-          <Link href="/learn" className="btn btn-secondary">Back to the path</Link>
+          <Link href={mode === "mix" ? "/mix" : "/learn"} className="btn btn-secondary">{mode === "mix" ? "Back to Mix" : "Back to the path"}</Link>
         </div>
       </main>
     );

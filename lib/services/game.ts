@@ -14,6 +14,7 @@ import { anthropicCaller, type ModelCaller } from "../ai/model";
 import { writeScenario } from "../ai/write-scenario";
 import { claudePlay, type PlayResult, type PlayView } from "../ai/play";
 import { planNext, type PlanResult } from "./plan";
+import { nextRoundSlot, previousMixSkill } from "./mix";
 import { optionOrder, seededShuffle } from "../engine/shuffle";
 
 export { optionOrder, seededShuffle };
@@ -31,9 +32,12 @@ export const TIME_GRACE_SECONDS = 5;
 
 export type StartResult = { ok: true; scenarioId: string; source: "model" | "fallback"; elapsedMs: number } | Extract<PlanResult, { ok: false }>;
 
-export async function startChallenge(userId: string, requested?: { skill?: string; level?: number }, deps: Deps = defaultDeps()): Promise<StartResult> {
-  const plan = await planNext(userId, requested, deps.random);
+/** `requested`: a unit the learner chose from the path, or `{ mode: "mix" }` for the Mix tab; omitted, the engine picks (R-SEL-01). */
+export async function startChallenge(userId: string, requested?: { skill?: string; level?: number } | { mode: "mix" }, deps: Deps = defaultDeps()): Promise<StartResult> {
+  const mix = !!requested && "mode" in requested;
+  const plan = await planNext(userId, mix ? { mode: "mix", previousSkill: await previousMixSkill(userId) } : (requested as { skill?: string; level?: number } | undefined), deps.random);
   if (!plan.ok) return plan;
+  const slot = mix ? await nextRoundSlot(userId) : null;
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   const previous = await prisma.scenarioInstance.findFirst({ where: { userId, templateId: plan.template.id }, orderBy: { createdAt: "desc" } });
   const content = getContent();
@@ -58,8 +62,10 @@ export async function startChallenge(userId: string, requested?: { skill?: strin
       source: written.source,
       qcPassed: written.qc.passed,
       servedAt: deps.now(),
+      ...(slot ? { mode: "mix", roundId: slot.roundId, roundIndex: slot.roundIndex } : {}),
     },
   });
+  if (slot) await deps.log({ userId, step: "s3", tag: "RULE", ruleId: "R-SEL-04", payload: { mode: "mix", scenarioId: si.id, roundId: slot.roundId, roundIndex: slot.roundIndex, newRound: slot.newRound } });
   return { ok: true, scenarioId: si.id, source: written.source, elapsedMs: written.elapsedMs };
 }
 
@@ -89,6 +95,8 @@ export interface ScenarioView {
   secondsLeft: number;
   timeLimit: number;
   scored: boolean;
+  /** Where the learner came from: the lesson path, or a Mix round (links lead back there). */
+  mode: "path" | "mix";
   /** "Let Claude play" button (demo feature flag). */
   claudePlayer: boolean;
 }
@@ -131,6 +139,7 @@ export async function getScenarioView(userId: string, scenarioId: string, now = 
     secondsLeft: Math.max(0, Math.round(TIME_LIMIT_SECONDS - elapsed)),
     timeLimit: TIME_LIMIT_SECONDS,
     scored: l.si.attempts.length > 0,
+    mode: l.si.mode === "mix" ? "mix" : "path",
     claudePlayer: claudePlayerEnabled(l.user),
   };
   if (t.format === "mc") Object.assign(view, { prompt: t.prompt, options: optionOrder(t.options, scenarioId).map((o) => ({ id: o.id, text: o.text })) });

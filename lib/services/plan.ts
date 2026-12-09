@@ -1,12 +1,14 @@
 /**
  * Steps 3 and 4a as a service: load the learner's state, pick the skill
- * (R-SEL-01, or the learner's own choice of an unlocked unit), and plan the
- * template (R-SEL-02, R-SEL-03). Every decision is logged as an event.
+ * (R-SEL-01, the learner's own choice of an unlocked unit, or a Mix pick under
+ * proposed R-SEL-04), and plan the template (R-SEL-02, R-SEL-03). Every
+ * decision is logged as an event.
  */
 import { prisma } from "../db";
 import { getContent, servedTemplates } from "../content/load";
 import { SKILLS, type Level, type Skill, type Template } from "../content/schema";
-import { canOpenUnit, pickSkill, planScenario, rankSkills, type SkillSnapshot } from "../engine/selection";
+import { canOpenUnit, pickMixUnit, pickSkill, planScenario, rankSkills, type SkillSnapshot } from "../engine/selection";
+import { mixSkills } from "./mix";
 import { logEvent } from "../events";
 import type { PreferredFormat } from "../types";
 
@@ -43,14 +45,26 @@ export type PlanResult =
   | { ok: true; skill: Skill; level: Level; template: Template; chosenBy: "RULE" | "PERSON" }
   | { ok: false; error: string; code: "locked" | "not-chosen" | "no-content" | "no-user" };
 
-export async function planNext(userId: string, requested?: { skill?: string; level?: number }, random?: () => number): Promise<PlanResult> {
+/** What to plan: the engine's pick, a unit the learner chose, or a Mix pick avoiding `previousSkill`. */
+export type PlanRequest = { skill?: string; level?: number } | { mode: "mix"; previousSkill: Skill | null };
+
+export async function planNext(userId: string, requested?: PlanRequest, random?: () => number): Promise<PlanResult> {
   const l = await loadLearner(userId);
   if (!l || !l.states.length) return { ok: false, error: "Finish setup first.", code: "no-user" };
 
   let skill: Skill;
   let level: Level;
   let chosenBy: "RULE" | "PERSON";
-  if (requested?.skill !== undefined) {
+  if (requested && "mode" in requested) {
+    // The learner chose the Mix tab (PERSON); the unit is then picked by rule (proposed R-SEL-04).
+    await logEvent({ userId, step: "s3", tag: "PERSON", ruleId: "R-SEL-04", payload: { mode: "mix" } });
+    const mix = pickMixUnit({ skills: mixSkills(l.states), previousSkill: requested.previousSkill, random });
+    await logEvent({ userId, step: "s3", tag: "RULE", ruleId: "R-SEL-04", payload: { mode: "mix", pick: mix.pick, candidates: mix.candidates, excluded: mix.excluded, previousSkill: requested.previousSkill } });
+    if (!mix.pick) return { ok: false, error: "There’s no practice ready for your skills yet.", code: "no-content" };
+    skill = mix.pick.skill;
+    level = mix.pick.level;
+    chosenBy = "RULE";
+  } else if (requested?.skill !== undefined) {
     const state = l.states.find((s) => s.skill === requested.skill);
     const lv = Number(requested.level ?? state?.currentLevel);
     if (!state) {
