@@ -1,5 +1,6 @@
 import { GeneratingScreen } from "@/components/play/GeneratingScreen";
 import { requireStage } from "@/lib/session";
+import { pickAnim } from "@/lib/sprites/capy-anim";
 
 export const dynamic = "force-dynamic";
 
@@ -8,9 +9,11 @@ export const dynamic = "force-dynamic";
  * then starts the challenge (steps 3 to 4c) and opens it. Without params the
  * engine picks (R-SEL-01); with params it's the learner's own choice of an
  * unlocked unit, and locked units are refused on the server (RT-LVL-01).
+ * The mascot's loading loop is picked here, per request, so the server and
+ * browser render the same one.
  */
 export default async function NewChallengePage({ searchParams }: { searchParams: Promise<{ skill?: string; level?: string }> }) {
   await requireStage("done");
   const { skill, level } = await searchParams;
-  return <GeneratingScreen skill={skill ?? null} level={level ?? null} />;
+  return <GeneratingScreen skill={skill ?? null} level={level ?? null} anim={pickAnim()} />;
 }

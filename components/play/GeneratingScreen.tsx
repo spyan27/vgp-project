@@ -6,12 +6,19 @@
  * fallback). It tells the learner what is happening so the wait doesn't look
  * like lag. The stage labels advance on a timer: they describe the real
  * steps, but the timing is cosmetic.
+ *
+ * The mascot plays one of its loading loops (tightening its tie, typing,
+ * sipping a coffee), picked at random on the server for each visit
+ * (CLAUDE.md §14). The screen never waits for a loop to finish: it opens the
+ * challenge as soon as it's ready (R-PERF-01).
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { startChallengeAction } from "@/app/actions/play";
 import { Capy } from "@/components/brand/Capy";
+import { CapyAnim } from "@/components/brand/CapyAnim";
+import { animSizeFor, type CapyAnimId } from "@/lib/sprites/capy-anim";
 import { WAITING_LINE } from "@/lib/brand/voice";
 
 export const STAGES = [
@@ -20,7 +27,7 @@ export const STAGES = [
   { at: 1900, label: "Checking the answer key still fits" },
 ] as const;
 
-export function GeneratingScreen({ skill, level }: { skill: string | null; level: string | null }) {
+export function GeneratingScreen({ skill, level, anim }: { skill: string | null; level: string | null; anim: CapyAnimId }) {
   const router = useRouter();
   const [stage, setStage] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -59,7 +66,7 @@ export function GeneratingScreen({ skill, level }: { skill: string | null; level
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center text-center" aria-busy="true">
-      <Capy mood="think" size={132} className="capy-think" />
+      <CapyAnim anim={anim} size={animSizeFor(132)} />
       <div className="gen-dots mt-4 flex gap-2" aria-hidden="true">
         <i />
         <i />

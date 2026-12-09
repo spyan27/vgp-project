@@ -72,3 +72,58 @@ test("R-A11Y-01 R-EXPL-01: WCAG 2.2 AA scan of the feedback sheet with the writi
     await page.waitForURL(/\/learn/);
   }
 });
+
+test("R-A11Y-01 R-PERF-01: 'Writing your scenario' plays one of the mascot's three loops, and a still frame under reduced motion", async ({ page, browser }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in as Daniel" }).click();
+  await page.waitForURL(/\/learn/);
+  // Server-rendered, so with scripts off the screen stays up (the start never fires) and we can inspect it.
+  const still = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState() });
+  const p = await still.newPage();
+  const seen = new Set<string>();
+  for (let i = 0; i < 9; i++) {
+    await p.goto("/play/new");
+    await expect(p.getByRole("heading", { name: "Writing your scenario…" })).toBeVisible();
+    const anim = await p.locator("svg.capy-anim").getAttribute("data-anim");
+    expect(["tie", "type", "coffee"]).toContain(anim);
+    seen.add(anim!);
+  }
+  // Picked at random per visit: 9 visits all landing on one loop has odds of 1 in 6,561.
+  expect(seen.size).toBeGreaterThan(1);
+
+  // Motion allowed: the slots animate and the still frame is hidden, so one picture shows at a time.
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await p.goto("/play/new");
+  const slot = p.locator("svg.capy-anim .capy-slot").first();
+  await expect(slot).toHaveCSS("animation-name", "capy-slot");
+  await expect(p.locator("svg.capy-anim .capy-still")).toHaveCSS("display", "none");
+
+  // Reduced motion: no slot is shown, only the still frame.
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.goto("/play/new");
+  await expect(p.locator("svg.capy-anim .capy-slot").first()).toHaveCSS("display", "none");
+  await expect(p.locator("svg.capy-anim .capy-still")).not.toHaveCSS("display", "none");
+  await still.close();
+
+  // axe needs scripts, so scan the real server HTML with the app's own scripts stripped (the screen then stays up).
+  const scanCtx = await browser.newContext({ storageState: await page.context().storageState() });
+  const s = await scanCtx.newPage();
+  await s.route("**/play/new", async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: (await res.text()).replace(/<script\b[\s\S]*?<\/script>/g, "") });
+  });
+  for (const motion of ["no-preference", "reduce"] as const) {
+    await s.emulateMedia({ reducedMotion: motion });
+    await s.goto("/play/new");
+    await expect(s.locator("svg.capy-anim")).toBeVisible();
+    await scan(s, `writing your scenario (${motion})`);
+  }
+  await scanCtx.close();
+
+  // With scripts on, the screen doesn't wait for a loop to finish: the challenge opens as soon as it's ready.
+  const t0 = Date.now();
+  await page.goto("/play/new");
+  await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+  // Loose bound: the dev server may compile the challenge page on first visit.
+  expect(Date.now() - t0).toBeLessThan(10_000);
+});

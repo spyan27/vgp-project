@@ -268,7 +268,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
   - Correct feedback `#E5F4EA` with `#236448` text, icons and border. Incorrect feedback `#FCEBED` with `#A13746`.
 - Answer states: before selection, white with navy text and a steel-gray outline; selected, pale aqua with navy text and a teal outline, never hinting at right or wrong; after Check, the correct or incorrect colors.
 - Disabled buttons are gray (`#D5DDE5` with `#526176` text), clearly unlike teal.
-- **Mascot:** a capybara sitting in its loaf pose in a navy suit with a teal tie and pocket square, hand-drawn as pixel art in the same style and on the same sprite engine as the store avatars (`lib/sprites/capy.ts`, rendered by `components/brand/Capy.tsx`). It is the logo and appears on the welcome screen, the "Writing your scenario" screen, the feedback sheet, the XP screen, the time-out dialog and error screens. Moods: happy, cheer, think, oops. It never hints at an answer before Check.
+- **Mascot:** a capybara sitting in its loaf pose in a navy suit with a teal tie and pocket square, hand-drawn as pixel art in the same style and on the same sprite engine as the store avatars (`lib/sprites/capy.ts`, rendered by `components/brand/Capy.tsx`). It is the logo and appears on the welcome screen, the "Writing your scenario" screen, the feedback sheet, the XP screen, the time-out dialog and error screens. Moods: happy, cheer, think, oops. On the "Writing your scenario" screen it plays one of three short loops, picked at random: tightening its tie, typing on a laptop, or sipping a coffee (§14). It never hints at an answer before Check.
 - Font: Nunito (rounded sans), bold weights for headings and buttons.
 - Buttons and cards: fully rounded corners (16px), a solid 4px darker bottom border that compresses on press, so buttons feel physical. Button labels are sentence case.
 - Mobile-first at 375px wide; center the content at max 600px on desktop.
@@ -446,6 +446,21 @@ This changes §10's look and voice. None of it changes a rule in §8, the screen
 - **Wordmark.** All lower case, in Nunito extra bold: "re:" in the primary teal (`#006D73`) and "written" in ink (`#18283F`), beside the mascot. It is one text run, so screen readers read the name once.
 - **Internal names stay.** The npm package name stays `unwritten` (npm names can't contain ":"), the demo learners keep their `@unwritten.local` emails, and `reference/unwritten-prototype.html` keeps its name. Learners never see these, and changing the emails would mean reseeding.
 - **Mascot in a suit.** The loaf now wears a navy suit (colorway A of two drafts) in place of the plain tie: a navy jacket over the body, lapels, white collar and cuff, the teal tie and a teal pocket square. Its head, face and paws stay fur, and its four moods are unchanged. It is one layer on the same 28 × 19 grid and sprite engine (`CAPY_SUIT` in `lib/sprites/capy.ts`). The unused teal colorway B is kept in `reference/capy-suit-draft.md`.
+
+### Mascot loading animations (added 2026-12-09, pending team approval; logged in TRACE.md)
+
+- **Three loops.** On the "Writing your scenario" screen the mascot plays one of three short loops, picked at random each time the screen opens. None of it changes a rule in §8.
+  - **Tightening its tie:** the tie hangs loose, a paw tugs the knot up, then a proud smile and a teal glint.
+  - **Typing on a laptop:** a laptop on the floor in front of the loaf, paws tapping in turn, the screen lighting up.
+  - **Sipping a coffee:** a steaming teal mug on the floor, lifted for a sip with the eye closed, then set down with a smile.
+- **Where.** Only the "Writing your scenario" screen (`/play/new`); the server picks the loop for each visit. The tabs (Learn, Progress, Store, Profile) have no loading animation, and neither does the short "Checking…" wait after Check.
+- **How.**
+  - The frames are hand-drawn pixel art on the mascot's own grid and sprite engine (`lib/sprites/capy-anim.ts`), reusing the loaf and suit. The canvas is 34 × 21 so the mug, steam and laptop fit.
+  - `components/brand/CapyAnim.tsx` renders each 1.44-second loop with CSS steps, with no JavaScript timer.
+  - The loop is decorative and hidden from screen readers. The screen's own text says what is loading.
+- **Reduced motion.** Only one still frame shows (R-A11Y-01).
+- **Never waits.** The screen never stays up to finish a loop. The challenge opens as soon as it's ready (R-PERF-01).
+- **Never hints.** The loops play only before a challenge is shown, so they never hint at an answer.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 
