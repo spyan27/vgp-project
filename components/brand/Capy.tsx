@@ -1,6 +1,6 @@
 /**
- * The re:written mascot: a capybara sitting in its loaf pose in a teal work
- * tie, hand-drawn as pixel art in lib/sprites/capy.ts (the same engine and
+ * The re:written mascot: a capybara sitting in its loaf pose in a navy suit
+ * and teal tie, hand-drawn as pixel art in lib/sprites/capy.ts (the same engine and
  * style as the store avatars) and rendered as crisp SVG. No image files.
  * Decorative unless given a label.
  *
@@ -14,18 +14,18 @@ import { CAPY_H, CAPY_W, drawCapy, type CapyMood } from "@/lib/sprites/capy";
 export type { CapyMood };
 
 const cache = new Map<string, { fill: string; d: string }[]>();
-function paths(mood: CapyMood, tie: boolean) {
-  const key = `${mood}|${tie}`;
+function paths(mood: CapyMood, suit: boolean) {
+  const key = `${mood}|${suit}`;
   let hit = cache.get(key);
   if (!hit) {
-    hit = toPaths(drawCapy(mood, tie));
+    hit = toPaths(drawCapy(mood, suit));
     cache.set(key, hit);
   }
   return hit;
 }
 
 /** `size` is the drawing's width in px; the height follows the 28 × 19 grid. */
-export function Capy({ mood = "happy", size = 48, tie = true, label, className }: { mood?: CapyMood; size?: number; tie?: boolean; label?: string; className?: string }) {
+export function Capy({ mood = "happy", size = 48, suit = true, label, className }: { mood?: CapyMood; size?: number; suit?: boolean; label?: string; className?: string }) {
   return (
     <svg
       viewBox={`0 0 ${CAPY_W} ${CAPY_H}`}
@@ -38,7 +38,7 @@ export function Capy({ mood = "happy", size = 48, tie = true, label, className }
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      {paths(mood, tie).map((p) => (
+      {paths(mood, suit).map((p) => (
         <path key={p.fill} fill={p.fill} d={p.d} />
       ))}
     </svg>
