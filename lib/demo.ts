@@ -56,15 +56,18 @@ export interface DemoProfile {
 /**
  * Other skills: three tries averaging 8 on one Applied template, so no unit is
  * mastered yet (R-MAST-01 needs 2 different templates). Communication: exactly
- * two tries, so its last-3 average is 6, the lowest, and the engine picks it
+ * two tries, so its last-3 average is 5.5, the lowest, and the engine picks it
  * (R-SEL-01). The latest scored 4, so R-SEL-02 serves that template again.
+ * A near-miss scores at most 7 (R-SCORE-01), so an 8 average takes two 7s and
+ * one exact answer.
  */
 const OTHER_SKILLS: SeedAttempt[] = (
   [
     // P2 is a pick-a-reply with options worth 10, 4, 3 and 0, so its three tries are 4, 10, 10.
     ["prio", "P2", [4, 10, 10]],
-    ["meet", "M2", [8, 8, 8]],
-    ["mist", "X2", [8, 8, 8]],
+    // M2 and X2 are 4-tile orders: two near-misses (held at 7) and then the exact order.
+    ["meet", "M2", [7, 7, 10]],
+    ["mist", "X2", [7, 7, 10]],
   ] as const
 ).flatMap(([skill, templateId, targets], i) => targets.map((target, j) => ({ skill, templateId, target, daysAgo: [3, 2, 2][j], minute: i * 10 + j })));
 
@@ -82,7 +85,7 @@ export const DEMO_PROFILES: Record<DemoKey, DemoProfile> = {
     confidence: { comm: 4, prio: 3, meet: 3, mist: 3 },
     attempts: [
       ...OTHER_SKILLS,
-      // Professional Language 8, then Tone 4 (the correction that blamed a teammate).
+      // Professional Language 7, then Tone 4 (the correction that blamed a teammate).
       { skill: "comm", templateId: "C8", choice: "b", daysAgo: 1, minute: 0 },
       { skill: "comm", templateId: "C7", choice: "c", daysAgo: 1, minute: 20 },
     ],
@@ -100,7 +103,7 @@ export const DEMO_PROFILES: Record<DemoKey, DemoProfile> = {
     confidence: { comm: 4, prio: 3, meet: 3, mist: 3 },
     attempts: [
       ...OTHER_SKILLS,
-      // Tone 8, then Professional Language 4 (a warm client email with texting abbreviations).
+      // Tone 7, then Professional Language 4 (a warm client email with texting abbreviations).
       { skill: "comm", templateId: "C7", choice: "b", daysAgo: 1, minute: 0 },
       { skill: "comm", templateId: "C8", choice: "c", daysAgo: 1, minute: 20 },
     ],
@@ -164,7 +167,7 @@ export async function resetDemoLearner(prisma: PrismaClient, content: Content, k
   for (const skill of SKILLS) {
     const item = content.baseline.find((b) => b.skill === skill);
     if (!item) throw new Error(`No baseline item for ${skill}`);
-    const score = scoreStandard(item.options, item.best);
+    const score = scoreStandard(item, item.best);
     const level = startLevelFor(score);
     const confidence = p.confidence[skill];
     const gap = confidenceGap(confidence, score);
