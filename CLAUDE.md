@@ -107,7 +107,7 @@ The flow follows the team's workflow diagram. Each step is tagged by who decides
 
 **Game loop (repeats)**
 
-- **Step 3, start challenge (RULE, R-SEL-01):** pick the weakest chosen skill. A learner can also start any unlocked unit from the lesson path; log that as a PERSON choice.
+- **Step 3, start challenge (RULE, R-SEL-01):** pick the weakest chosen skill. A learner can also start any unlocked unit from the lesson path; log that as a PERSON choice. Or the learner can choose the Mix tab (PERSON), and the unit is then picked by proposed rule R-SEL-04 (§14).
 - **Step 4a, plan scenario (RULE, R-SEL-02, R-SEL-03):** pick a template for that skill and the learner's current level.
 - **Step 4b, write scenario (MODEL, R-GEN-01):** AI fills the template slots (role, audience, channel, stakes, project). Same skill, same answer key.
 - **Step 4c, quality check (RULE, R-QC-01):** confirm the keyed answer still scores best before the learner sees it.
@@ -132,7 +132,7 @@ Seven tables cover the learner app. Content (templates, baseline items, slot ban
 | --- | --- | --- |
 | `User` | id, firstName, email, role, teamType, writingGoals, dailyTime, preferredFormat, pilotStartDate, timezone | Learner profile and preferences |
 | `SkillState` | userId, skill, confidence (1–5), baselineScore, startLevel, currentLevel, unlockedLevel, confidenceGap, proMastered | One row per chosen skill |
-| `ScenarioInstance` | id, userId, templateId, contentVersion, slotValues (JSON), slotSignature, source (`model` or `fallback`), qcPassed, createdAt | A filled scenario shown to a learner |
+| `ScenarioInstance` | id, userId, templateId, contentVersion, slotValues (JSON), slotSignature, source (`model` or `fallback`), qcPassed, mode (`path` or `mix`), roundId, roundIndex, createdAt | A filled scenario shown to a learner |
 | `Attempt` | id, userId, scenarioId, skill, level, format, response (JSON), score (0–10), explanation, explanationSource, kind (`practice`, `baseline`, `assessment`), createdAt | One scored attempt; blank and timed-out tries are never saved here |
 | `DailyActivity` | userId, date (learner's local date), challengesCompleted, goalBonusAwarded | Streaks and daily goal |
 | `Event` | id, userId, step, tag (RULE, MODEL, PERSON, INPUT, OUTPUT), ruleId, payload (JSON), createdAt | The in-app trace (section 12) |
@@ -240,7 +240,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
 - Each node is one challenge in that unit. States: completed (filled, with a check), current (larger, pulsing ring, "Start" tooltip), locked (gray). A trophy node ends each level and opens when the unit is mastered.
 - The node the selection engine picks (R-SEL-01) is the highlighted "current" node; the learner can also tap any unlocked node.
 - Top bar: streak count with a flame icon, XP total, and a daily-goal ring (for example 1 of 2).
-- Bottom tab bar on mobile: Learn (path), Progress (dashboard), Store (XP store, §14), Profile.
+- Bottom tab bar on mobile: Learn (path), Mix (mixed rounds, §14), Progress (dashboard), Store (XP store, §14), Profile.
 
 **Challenge screen**
 
@@ -346,6 +346,7 @@ Rules for the log:
 | Progression | Share of units mastered per learner | Reported | `SkillState`, `Attempt` |
 | Content quality | Templates flagged by reports or unusually low scores (section 11) | Zero unreviewed at the end of each week | `Report`, `Attempt` |
 | AI reliability | Share of scenarios and explanations that used the fallback; median model latency | Under 10% fallback | `Event` |
+| Engagement (Mix) | Share of scored practice challenges from the Mix tab; attempts and average score by mode (`modes.csv`) | Reported | `Attempt`, `ScenarioInstance` |
 
 ## 13. Course requirements (professor's announcement)
 
@@ -472,6 +473,26 @@ This changes §10's challenge screen. None of it changes a rule in §8.
   - borders are at least 3:1 on the page;
   - pale fills keep a border that is at least 3:1 on the fill.
 - Module 20 adds a Slack-style channel and its own color.
+
+### Mix tab (added 2026-12-09, pending team approval; logged in TRACE.md)
+
+- **What the learner sees.**
+  - **The tab.** A Mix tab sits between Learn and Progress. It explains the round, lists each chosen skill at its current level, and offers "Start a round", "Continue round (3 of 5)" or "See your last round".
+  - **A round.** A round is 5 scored challenges shuffled across the learner's skills. During a round, the XP screen shows round progress (dots and "Mix round: 2 of 5 done"), and its main button is "Next in mix (3 of 5)" or, after the fifth, "See round summary". The secondary button is "Back to Mix", and the challenge's close button and other back links return to Mix as well.
+  - **The summary** (`/mix/round/[id]`) lists each challenge's skill, level, title and score, and the XP from those scores. It shows only the learner's own rounds.
+- **Proposed rule R-SEL-04 (not yet in §8):** "Mixed practice is a learner choice. It draws from the learner's chosen skills at their current level, never a locked level, and never serves the same skill twice in a row when more than one is available."
+  - **The pick.** It is random among the remaining units (`pickMixUnit` in `lib/engine/selection.ts`). Units with no served content are left out.
+  - **"In a row"** is measured against the learner's most recent Mix scenario, scored or not.
+  - **Inside the unit,** R-SEL-02 (re-serve a low score with new details) and R-SEL-03 (preferred format, least used) apply as on the path.
+  - **Events.** Choosing Mix logs an `s3` PERSON event under R-SEL-04. The pick logs an `s3` RULE event with the candidates, the skill left out and the round slot.
+- **Rounds.**
+  - Only scored attempts fill a slot. A challenge left unanswered, or timed out and not retried, doesn't count, and the next one takes the same slot.
+  - The round lives on `ScenarioInstance` (`mode`, `roundId`, `roundIndex`), so a reload keeps it. The 6th challenge starts a new round.
+- **Normal practice.** Mix challenges are practice attempts like any other.
+  - They earn XP, count toward the streak and daily goal (R-XP-01), and count toward mastery at their level (R-MAST-01).
+  - A level-up mid-round shows the celebration and the level choice first (R-LVL-01), then the round carries on.
+- **Metrics.** `npm run metrics` adds `modes.csv` (attempts, learners and average score for path and Mix) and a summary row for Mix's share of practice. No target.
+- **Setup.** The schema gained three columns. Run `npx prisma db push` (or `npm run setup`) on an existing database.
 
 ### Mascot loading animations (added 2026-12-09, pending team approval; logged in TRACE.md)
 
