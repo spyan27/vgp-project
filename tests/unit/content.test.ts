@@ -110,11 +110,11 @@ describe("only approved content is served", () => {
   });
 
   it("R-SEL-03: drafts are served only in development with SERVE_DRAFT_CONTENT=true", () => {
-    const drafts = content.templates.filter((t) => t.status === "draft");
-    expect(drafts.length).toBeGreaterThan(0);
-    const d = drafts[0];
-    expect(servedTemplates(content, d.skill, d.level, devEnv).some((t) => t.id === d.id)).toBe(false);
-    expect(servedTemplates(content, d.skill, d.level, devDraftEnv).some((t) => t.id === d.id)).toBe(true);
+    // All shipped content is approved now, so mark one template draft in a copy.
+    const d = { ...content.templates[0], status: "draft" as const };
+    const content2 = { ...content, templates: [d, ...content.templates.slice(1)] };
+    expect(servedTemplates(content2, d.skill, d.level, devEnv).some((t) => t.id === d.id)).toBe(false);
+    expect(servedTemplates(content2, d.skill, d.level, devDraftEnv).some((t) => t.id === d.id)).toBe(true);
   });
 });
 
