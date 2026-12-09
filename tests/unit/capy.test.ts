@@ -60,6 +60,10 @@ describe("loaf mascot", () => {
     const named = renderToStaticMarkup(createElement(Capy, { label: "Capybara mascot" }));
     expect(named).toContain('role="img"');
     expect(named).toContain('aria-label="Capybara mascot"');
-    expect(renderToStaticMarkup(createElement(Logo))).toContain(">Unwritten<");
+    // The re:written wordmark: "re:" in teal, then "written", as visible text.
+    const logo = renderToStaticMarkup(createElement(Logo));
+    expect(logo).toContain('<span class="text-primary">re:</span>written');
+    expect(logo.replace(/<[^>]+>/g, "")).toBe("re:written");
+    expect(logo).not.toMatch(/unwritten/i);
   });
 });
