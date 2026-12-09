@@ -12,6 +12,7 @@ import { band, parseResponse, rawScore, scoreResponse, WRONG_MAX, type Band } fr
 import { fillStrings, fillTemplate, peopleNames } from "../engine/slots";
 import { buildReview, type Review } from "../engine/review";
 import { awardXp, localDate, streak } from "../engine/xp";
+import { MIX_ROUND_SIZE } from "../engine/selection";
 import { logEvent } from "../events";
 import { toJson } from "../json";
 import { dailyGoal, TIME_LIMIT_SECONDS } from "../types";
@@ -35,6 +36,8 @@ export interface ScoredResult {
   today: { done: number; goal: number };
   unit: { recentAverage: number | null; attemptsAtLevel: number; growth: number | null };
   mastery: MasteryOutcome & { skill: Skill; level: Level; nextLevelName?: string; evidence?: MasteryEvidence[] };
+  /** Set when this challenge was part of a Mix round (CLAUDE.md §14): scored so far, out of `size`. */
+  mix?: { roundId: string; scored: number; size: number; finished: boolean };
 }
 
 /** The last 3 attempts that earned mastery, shown on the celebration screen (R-MAST-01). */
@@ -163,6 +166,9 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
   if (outcome.status === "unlocked")
     await deps.log({ userId, step: "s10", tag: "RULE", ruleId: "R-MAST-01", payload: { skill, unlocked: LEVEL_NAMES[outcome.unlockedLevel], currentLevel: state.currentLevel, awaitingLearnerChoice: true } });
 
+  // Mix round progress (proposed R-SEL-04): only scored attempts fill a slot.
+  const mix = l.si.mode === "mix" && l.si.roundId ? await prisma.attempt.count({ where: { userId, kind: "practice", scenario: { roundId: l.si.roundId } } }) : null;
+
   const reasons = servedTileReasons(getContent(), template.id);
   const review = buildReview(display.filled, response, reasons ? fillStrings(reasons, values, user.firstName) : null, (user.writingStyle as WritingStyle | null) ?? null);
 
@@ -182,6 +188,7 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
     today: { done: award.completedToday, goal },
     unit: { recentAverage: recent, attemptsAtLevel: atLevel.length, growth },
     mastery: { ...outcome, skill, level, nextLevelName: outcome.status === "unlocked" ? LEVEL_NAMES[outcome.unlockedLevel] : undefined, evidence },
+    ...(mix !== null && l.si.roundId ? { mix: { roundId: l.si.roundId, scored: mix, size: MIX_ROUND_SIZE, finished: mix >= MIX_ROUND_SIZE } } : {}),
   };
 }
 
