@@ -197,7 +197,9 @@ body {
  * the correct green or the incorrect red. tests/unit/tags.test.ts checks every pair.
  */
 .tone-teams { --tone-soft: #e7e5fa; --tone-ink: #463f9e; --tone-edge: #7069c4; }
+.tone-slack { --tone-soft: #f4e4f1; --tone-ink: #6e2463; --tone-edge: #a4549a; }
 .tone-email { --tone-soft: #ddebfa; --tone-ink: #1b5694; --tone-edge: #4a82c0; }
+.tone-text { --tone-soft: #f1ebe3; --tone-ink: #574430; --tone-edge: #8f785b; }
 .tone-meeting { --tone-soft: #d9f0f3; --tone-ink: #0d5b69; --tone-edge: #3a8f9c; }
 .tone-notes { --tone-soft: #e9edf2; --tone-ink: #3f4d62; --tone-edge: #7d8898; }
 .stakes-low { --tone-soft: #e9edf2; --tone-ink: #3f4d62; --tone-edge: #7d8898; }
@@ -207,6 +209,12 @@ body {
 .stakes-bar-on { background: var(--tone-ink); }
 .stakes-bar-off { background: color-mix(in srgb, var(--tone-ink) 30%, transparent); }
 .msg-bubble { background: var(--tone-soft); border-color: var(--tone-edge); }
+.msg-head { border-color: var(--tone-edge); }
+/* Message shape per channel look (lib/brand/tags.ts channelLook). */
+.msg-bubble { border-radius: 12px; }
+.msg-bubble:is([data-look="chat"], [data-look="meeting"], [data-look="video"]) { border-radius: 4px 18px 18px 18px; }
+.msg-bubble[data-look="text"] { border-radius: 22px 22px 22px 4px; }
+.msg-bubble > p { color: var(--tone-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   *,

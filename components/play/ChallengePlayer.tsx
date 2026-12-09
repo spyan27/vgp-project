@@ -180,7 +180,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         <p className="eyebrow">
           {SKILLS[view.skill]} · {LEVELS[view.level]} · {view.format === "mc" ? "Pick a reply" : view.format === "order" ? "Put in order" : `Branching, step ${onBranchStep2 ? 2 : 1} of 2`}
         </p>
-        <ScenarioBubble sender={view.sender} channel={view.channel} stakes={view.stakes} body={view.body} />
+        <ScenarioBubble sender={view.sender} channel={view.channel} stakes={view.stakes} body={view.body} subject={view.subject} />
 
         {onBranchStep2 && after && (
           <div className="pop-in flex items-start gap-3 rounded-[16px] border-2 border-b-4 border-line bg-card px-4 py-3 text-ink" role="status">

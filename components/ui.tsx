@@ -66,7 +66,9 @@ export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
 /** Channel icons, drawn as simple strokes in the tag's ink. */
 const CHANNEL_ICONS: Record<string, string> = {
   Teams: "M4 5h16v10H9l-5 4z",
+  Slack: "M9 4l-2 16M17 4l-2 16M4 9h16M3 15h16",
   Email: "M3 6h18v12H3zM3 7l9 6 9-6",
+  "Text message": "M7 2h10v20H7zM10 18h4",
   Meeting: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 2.7-5 6-5s6 2 6 5M16.5 5.5a2.5 2.5 0 0 1 0 5M18 15c2 .5 3 2 3 5",
   "Video call": "M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5",
   Calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
@@ -76,7 +78,7 @@ const CHANNEL_ICONS: Record<string, string> = {
 
 /**
  * The channel tag, in its channel's color (lib/brand/tags.ts): Teams violet,
- * Email blue, meetings teal-cyan, notes slate. The channel name is the text,
+ * Slack aubergine, Email blue, text messages sand, meetings teal-cyan, notes slate. The channel name is the text,
  * so color is never the only cue.
  */
 export function ChannelTag({ channel }: { channel: string }) {

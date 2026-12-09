@@ -88,6 +88,8 @@ export interface ScenarioView {
   stakes: string;
   sender: { name: string; role: string };
   body: string;
+  /** Email subject line, when the template has one. */
+  subject?: string;
   prompt?: string;
   options?: { id: string; text: string }[];
   items?: { id: string; text: string }[];
@@ -136,6 +138,7 @@ export async function getScenarioView(userId: string, scenarioId: string, now = 
     stakes: t.stakes,
     sender: l.display.sender,
     body: t.body,
+    ...(t.subject ? { subject: t.subject } : {}),
     secondsLeft: Math.max(0, Math.round(TIME_LIMIT_SECONDS - elapsed)),
     timeLimit: TIME_LIMIT_SECONDS,
     scored: l.si.attempts.length > 0,
