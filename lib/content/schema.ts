@@ -36,8 +36,15 @@ export const FORMAT_NAMES: Record<Format, string> = {
 export const PEOPLE_ROLES = ["manager", "manager2", "coworker", "director", "client"] as const;
 export type PeopleRole = (typeof PEOPLE_ROLES)[number];
 
-/** Every slot name a template may use. `name` is the learner's first name (R-PRIV-01). */
-export const SLOT_NAMES = [...PEOPLE_ROLES, "project", "deadline", "newDeadline", "name"] as const;
+/**
+ * Every slot name a template may use. `name` is the learner's first name (R-PRIV-01).
+ * `chat` is a chat tool (Teams or Slack, from slots.json `chatTools`): a template may set
+ * its channel to "{chat}" so the tool varies, but a chat tool only ever swaps for another
+ * chat tool, never for email (CLAUDE.md §14, Module 20).
+ */
+export const SLOT_NAMES = [...PEOPLE_ROLES, "project", "deadline", "newDeadline", "chat", "name"] as const;
+/** The only slot a template's channel may hold. */
+export const CHANNEL_SLOT = "{chat}";
 export type SlotName = (typeof SLOT_NAMES)[number];
 
 export const TEAM_TYPES = ["Marketing", "Finance", "Operations", "Tech", "Other"] as const;
@@ -76,6 +83,8 @@ const base = {
   level: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   title: text,
   channel: text,
+  /** Optional email subject line, shown on the email card ("Re: …"). */
+  subject: text.optional(),
   from: z.enum([...PEOPLE_ROLES, "self"]),
   stakes,
   body: text,
@@ -154,6 +163,8 @@ export const slotsFile = z
     ),
     deadlines: z.array(text).min(2),
     newDeadlines: z.array(text).min(2),
+    /** Chat tools a "{chat}" channel may become. Chat swaps only for chat (CLAUDE.md §14, Module 20). */
+    chatTools: z.array(text).min(2),
   })
   .strict();
 export type Slots = z.infer<typeof slotsFile>;
@@ -234,9 +245,24 @@ export function unknownSlots(t: unknown, slots: Slots): string[] {
     "project",
     "deadline",
     "newDeadline",
+    "chat",
     "name", // the learner's first name, inserted by our code (R-PRIV-01)
   ]);
   return [...slotsUsed(t)].filter((s) => !defined.has(s));
+}
+
+/**
+ * The channel is part of what makes an answer right (C1's best reply is "reply in the same
+ * Teams thread"), so it is fixed per template. The one exception is "{chat}", which our code
+ * or the model fills with a chat tool from `chatTools`. Any other slot in a channel, or a chat
+ * tool missing from `chatTools`, is refused.
+ */
+export function channelProblems(t: Template, slots: Slots): string[] {
+  const used = [...slotsUsed(t.channel)];
+  if (!used.length) return [];
+  if (t.channel !== CHANNEL_SLOT) return [`${t.id}: channel "${t.channel}" may be a fixed channel or exactly "${CHANNEL_SLOT}", nothing else`];
+  if (!slots.chatTools.length) return [`${t.id}: channel "${CHANNEL_SLOT}" needs chat tools in slots.json`];
+  return [];
 }
 
 export function standardItemProblems(item: StandardItem): string[] {

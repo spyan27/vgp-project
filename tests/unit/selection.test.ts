@@ -79,7 +79,8 @@ describe("step 4a: plan scenario (R-SEL-02, R-SEL-03)", () => {
   });
 
   it("R-SEL-03: then the least-used template, with remaining ties broken at random", () => {
-    const comm0 = unit("comm", 0);
+    // C1 and C2 only, so the test does not depend on how many drafts the unit holds.
+    const comm0 = unit("comm", 0).filter((t) => t.id === "C1" || t.id === "C2");
     const p = planScenario({ templates: comm0, unitAttempts: [{ templateId: "C1", score: 9, createdAt: 1 }], preferredFormat: "mixed" });
     expect(p.template.id).toBe("C2");
     const seen = new Set([0, 0.99].map((r) => planScenario({ templates: comm0, unitAttempts: [], preferredFormat: "mixed", random: () => r }).template.id));

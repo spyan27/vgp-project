@@ -44,9 +44,15 @@ export async function passCutscene(page: Page) {
   const start = page.getByRole("button", { name: "Start", exact: true });
   const ready = page.getByRole("button", { name: /^(Check|Continue)$/ });
   await Promise.race([skip.waitFor(), start.waitFor(), ready.waitFor()]);
-  if (await skip.isVisible()) await skip.click();
-  if (await start.isVisible()) await start.click();
-  await expect(ready).toBeVisible();
+  // Under reduced motion the first painted frame shows Skip, then the scene jumps to its final
+  // frame with Start, so the button seen first may be gone a moment later. Keep tapping whichever
+  // is showing until the challenge itself is on screen.
+  await expect(async () => {
+    if (await ready.isVisible()) return;
+    if (await skip.isVisible()) await skip.click({ timeout: 1000 });
+    if (await start.isVisible()) await start.click({ timeout: 1000 });
+    await expect(ready).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Answer whatever challenge is on screen (first option / tiles in bank order) and go on to the XP screen. */

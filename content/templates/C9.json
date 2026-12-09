@@ -1,0 +1,40 @@
+{
+  "id": "C9",
+  "status": "draft",
+  "skill": "comm",
+  "level": 1,
+  "format": "mc",
+  "title": "DM or channel post?",
+  "channel": "{chat}",
+  "from": "coworker",
+  "stakes": "Medium",
+  "body": "Posted in the {project} channel: Is the file in the shared folder the final version? A few of us are about to start building on it.",
+  "prompt": "It isn’t final: {manager} still has edits due {deadline}. Where do you answer in {chat}?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Reply in the thread under the question: “Not final yet. {manager} has edits due {deadline}. I’ll post here when it’s locked.”",
+      "pts": 10,
+      "why": "Several people are about to build on the file, so the answer belongs where they will all see it: in the same thread, with when to expect the final version."
+    },
+    {
+      "id": "b",
+      "text": "Send {coworker} a direct message with the answer.",
+      "pts": 5,
+      "why": "{coworker} gets the answer, but the others who asked with them won’t, and they may start building on a file that will change."
+    },
+    {
+      "id": "c",
+      "text": "Post a new message to the whole channel: “@here DON’T use the {project} file!!”",
+      "pts": 3,
+      "why": "The warning reaches people, but an alert in capitals reads as alarm, sits apart from the question, and doesn’t say why or when the final is coming."
+    },
+    {
+      "id": "d",
+      "text": "Leave it for {manager} to answer, since it’s their file.",
+      "pts": 0,
+      "why": "You know the answer and people are about to start, so waiting means rework for the team when {manager}’s edits land."
+    }
+  ]
+}

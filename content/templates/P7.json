@@ -1,0 +1,40 @@
+{
+  "id": "P7",
+  "status": "draft",
+  "skill": "prio",
+  "level": 0,
+  "format": "mc",
+  "title": "An after-hours text from your manager",
+  "channel": "Text message",
+  "from": "manager",
+  "stakes": "Medium",
+  "body": "Sorry for the late text! Can you send me the {project} numbers first thing tomorrow? I have a call at 9.",
+  "prompt": "It’s 9:40 p.m. and you’re done for the day. What do you do?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Text back now: “Got it. I’ll send the {project} numbers by 8:30.” Then send them first thing.",
+      "pts": 10,
+      "why": "A one-line reply tells {manager} the request landed and names a time before the 9:00 call, without working all evening."
+    },
+    {
+      "id": "b",
+      "text": "Leave the text until morning and send the numbers when you get in.",
+      "pts": 6,
+      "why": "The numbers may still arrive in time, but {manager} goes to bed not knowing whether you saw the message or can make it before 9."
+    },
+    {
+      "id": "c",
+      "text": "Stay up and send the numbers tonight.",
+      "pts": 4,
+      "why": "{manager} asked for first thing tomorrow, not tonight. Working late on an ask that can wait sets an expectation you’ll have to keep up."
+    },
+    {
+      "id": "d",
+      "text": "Call {manager} to ask exactly which numbers they need.",
+      "pts": 2,
+      "why": "A call at 9:40 p.m. is more intrusive than the text you got, and the request was already clear enough to act on."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "C10",
+  "status": "draft",
+  "skill": "comm",
+  "level": 0,
+  "format": "mc",
+  "title": "Reply, or reply all?",
+  "channel": "Email",
+  "subject": "Re: {project} kickoff",
+  "from": "manager",
+  "stakes": "Low",
+  "body": "To the full {project} list (12 people, including {client}): Please confirm you can make the kickoff {deadline}.",
+  "prompt": "You can make it. How do you confirm?",
+  "best": "a",
+  "options": [
+    {
+      "id": "a",
+      "text": "Reply to {manager} only: “Confirmed for {deadline}. See you there.”",
+      "pts": 10,
+      "why": "Only {manager} needs your answer. Replying to just them keeps eleven other inboxes, {client}’s included, free of a message they don’t need."
+    },
+    {
+      "id": "b",
+      "text": "Reply all: “Confirmed! See everyone there.”",
+      "pts": 4,
+      "why": "It’s friendly, but a confirmation sent to the whole list, {client} included, adds noise to inboxes that didn’t need it."
+    },
+    {
+      "id": "c",
+      "text": "Don’t reply; just show up on time.",
+      "pts": 2,
+      "why": "{manager} asked for a confirmation, likely to plan the room or the agenda, so silence leaves them guessing."
+    },
+    {
+      "id": "d",
+      "text": "Reply to {manager} only, and in the same email ask about the agenda, parking and whether to bring a laptop.",
+      "pts": 5,
+      "why": "Replying only to {manager} is right, but three questions turn a one-line confirmation into something they have to work through. Confirm now, and ask what you truly need on its own."
+    }
+  ]
+}

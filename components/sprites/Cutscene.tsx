@@ -53,7 +53,8 @@ function eventLabel(channel: string, self: boolean) {
   if (self) return channel;
   if (c === "email") return "New email";
   if (c === "calendar") return "Calendar invite";
-  if (c === "teams") return "New message";
+  if (c === "teams" || c === "slack") return "New message";
+  if (c === "text message") return "New text";
   return channel;
 }
 

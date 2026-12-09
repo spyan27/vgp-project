@@ -26,8 +26,12 @@ test("TC-MIX-05 R-SEL-04 R-LVL-01 R-A11Y-01: a full Mix round from the tab, with
 
   await page.getByRole("link", { name: "Start a round" }).click();
   const skills: string[] = [];
+  let previous = "";
   for (let i = 1; i <= 5; i++) {
-    await page.waitForURL(/\/play\/(?!new\b)[^/?]+$/);
+    // Wait for this challenge's own page: the previous challenge's URL matches the same pattern,
+    // so without the check a level-up's "Keep practicing" would let the test read the old page.
+    await page.waitForURL((u) => /^\/play\/(?!new$)[^/]+$/.test(u.pathname) && u.pathname !== previous);
+    previous = new URL(page.url()).pathname;
     await passCutscene(page);
     // The challenge's eyebrow names its skill: "Communication · Applied · Pick a reply".
     await expect(page.getByText(/· (Foundations|Applied|Pro) ·/).first()).toBeVisible();
