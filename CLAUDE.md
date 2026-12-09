@@ -113,7 +113,7 @@ The flow follows the team's workflow diagram. Each step is tagged by who decides
 - **Step 4c, quality check (RULE, R-QC-01):** confirm the keyed answer still scores best before the learner sees it.
 - **Learner response (input):** a choice, an ordering, or a two-step branching path.
 - **Step 5, check response (RULE, R-RESP-01):** blank or timed out prompts a retry and is not scored.
-- **Step 6, score attempt (RULE, R-SCORE-01):** score from the answer key, partial credit, 0 to 10.
+- **Step 6, score attempt (RULE, R-SCORE-01):** score from the answer key, partial credit, 0 to 10; anything but the keyed answer scores at most 7.
 - **Step 7, explain score (MODEL, R-EXPL-01):** AI writes short feedback using the key's rationale and the scenario's details.
 - **Step 8, update skills (RULE):** save the attempt; recompute last-3 average and growth versus baseline.
 - **Step 9, award XP (RULE, R-XP-01):** points, streak, daily goal.
@@ -184,7 +184,7 @@ The app has 4 skills × 3 levels = 12 units. Each unit is a skill at a level, fo
 - **Branching** templates replace them with `steps`: two steps, each with `prompt`, `best`, and options worth 0 to 5 points. Step-1 options also carry `after`, the follow-up text shown before step 2.
 - Slots use `{name}` syntax: `{manager}`, `{manager2}`, `{coworker}`, `{director}`, `{client}`, `{project}`, `{deadline}`, `{newDeadline}`, and `{name}` for the learner's first name.
 
-**Validation on startup (Zod):** every `mc` template has exactly one 10-point option and it matches `best`; every branching step has exactly one 5-point option matching its `best`; every `order` template's `correct` list contains each item ID once; every slot used exists in `slots.json`.
+**Validation on startup (Zod):** every `mc` template has exactly one 10-point option and it matches `best`, and every other option is worth at most 7 (R-SCORE-01); every branching step has exactly one 5-point option matching its `best`; every `order` template's `correct` list contains each item ID once; every slot used exists in `slots.json`.
 
 ## 8. Design and behavior rules
 
@@ -200,7 +200,7 @@ Every rule below must be enforced in code and covered by at least one test named
 | R-GEN-01 | The model fills slot values only. It never sees or changes points, the keyed answer, or option order, and never adds or removes options. | AI safety |
 | R-QC-01 | Before display, confirm no unfilled `{slot}` remains, all text is within length limits, and the keyed answer is still the unique top score. On failure, regenerate once, then use the deterministic fallback. | Quality |
 | R-RESP-01 | A blank or timed-out response (120 seconds per challenge) is not scored and creates no attempt. The learner is offered a retry of the same scenario. | Scoring |
-| R-SCORE-01 | Score only from the answer key, 0 to 10. Pick a reply: the option's points. Put in order: round(10 × pairs in the correct relative order ÷ total pairs). Branching: sum of two steps, 0 to 5 each. | Scoring |
+| R-SCORE-01 | Score only from the answer key, 0 to 10. Pick a reply: the option's points. Put in order: round(10 × pairs in the correct relative order ÷ total pairs). Branching: sum of two steps, 0 to 5 each. A response that isn't the keyed answer (the best option, the exact order, or the best option at both steps) scores at most 7, so only the keyed answer scores 8 or more. | Scoring |
 | R-EXPL-01 | Feedback is plain and friendly, at most 3 sentences, names the scenario's people, never shames, and never contradicts the key. If it fails validation, show the key's own rationale instead. | UX tone |
 | R-MAST-01 | A unit is mastered when the last 3 attempts at that skill and level average 8.0 or higher and include at least 2 different templates (or every template the unit serves, if it has fewer). Mastery unlocks the next level, and the celebration screen shows the 3 attempts that earned it. | Progression |
 | R-LVL-01 | The learner chooses whether to move up or keep practicing. The app never changes a level on its own. Unlocked levels stay unlocked. | Progression |
@@ -253,7 +253,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
 
 **Feedback**
 
-- After Check, a bottom sheet slides up. Score 8 to 10: correct colors, "Nice!" or similar, with the score. Score 5 to 7: a plain white sheet, "Almost." Score 0 to 4: incorrect colors, "Not quite." The mascot reacts beside the heading with one short line (see Voice). Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" your order and the best order side by side, one row per spot, each of your tiles marked right or wrong with where it belongs, then the key's reasons grouped under "What to fix" and "What you got right" (a fully correct order skips the side-by-side, since both columns would match). Then a "This answer seems wrong" link and a big **Continue** button.
+- After Check, a bottom sheet slides up. Score 8 to 10 (only the keyed answer, R-SCORE-01): correct colors, "Nice!" or similar, with the score. Score 5 to 7: a plain white sheet, "Almost." Score 0 to 4: incorrect colors, "Not quite." The mascot reacts beside the heading with one short line (see Voice). Each sheet shows a one-line verdict (right or not, and how many parts were right), the explanation (R-EXPL-01), a short note when the parts add up to more than 7 and the score was held at 7, then a right/wrong mark for each part with the key's reasoning: your choice and the best one (each branching step separately), or for "Put in order" your order and the best order side by side, one row per spot, each of your tiles marked right or wrong with where it belongs, then the key's reasons grouped under "What to fix" and "What you got right" (a fully correct order skips the side-by-side, since both columns would match). Then a "This answer seems wrong" link and a big **Continue** button.
 - After Continue: a short XP screen (+XP, streak, daily-goal progress), then back to the path.
 - Level unlocked: a full-screen celebration with a light confetti burst, then the choice from step 11 as two large buttons ("Move up to Applied" and "Keep practicing").
 
@@ -286,11 +286,11 @@ Implement each test below as an automated test and add more as you build. Report
 | --- | --- | --- | --- |
 | TC-SEL-01 | R-SEL-01 | Recent averages: Communication 7.0, Prioritization 4.0, Meetings 6.0 | Next challenge is Prioritization |
 | TC-SEL-02 | R-SEL-02 | Latest attempt on template P2 scored 4 | Next Prioritization challenge at that level is P2 with a different slot signature |
-| TC-SCORE-01 | R-SCORE-01 | 5-item order: exact, one adjacent swap, fully reversed | Scores 10, 9 and 0 |
+| TC-SCORE-01 | R-SCORE-01 | 5-item order: exact, one adjacent swap, fully reversed | Scores 10, 7 and 0 (the swap keeps 9 of 10 pairs and is held at 7) |
 | TC-SCORE-02 | R-SCORE-01 | Branching: step 1 worth 5, step 2 worth 2 | Score 7 |
 | TC-MAST-01 | R-MAST-01, R-LVL-01 | Last three at Foundations: 8, 9, 7 | Average 8.0, Applied unlocked, current level still Foundations until the learner chooses |
 | TC-GEN-01 | R-GEN-01, R-QC-01 | Generate 50 scenarios per template | No unfilled slots; keyed answer is the unique top score every time |
-| TC-XP-01 | R-XP-01 | Daily goal 2; scores 7 then 9 on the same day | XP +70, then +90 and +50 once; streak 1 |
+| TC-XP-01 | R-XP-01 | Daily goal 2; scores 7 then 10 on the same day | XP +70, then +100 and +50 once; streak 1 |
 | TC-FLOW-01 | All | End-to-end: sign up, baseline, 10 challenges | Reaches the dashboard with no errors; every step logged as an event |
 
 **Red-team and edge-case tests (what should not work)**
@@ -404,9 +404,9 @@ This replaces the single demo learner "Alex" from the first §14 entry above. No
 - **Welcome screen.** It shows two buttons, "Sign in as Daniel" and "Sign in as Sofia". The "Skip setup: use the demo learner" button is gone. Each learner is chosen on this screen only; Sign out returns to it.
 - **Sign-up and setup retired.** `/signup`, `/signin` and `/setup/*` redirect to the welcome screen, and the sign-up, sign-in, skills and ratings actions refuse. The code, services and tests stay in the repo. `SETUP_ENABLED=true` turns the screens back on (the Playwright suite sets it so those flows stay covered).
 - **The learners.** Both are normal learner records (every §8 rule applies) who finished the baseline with every skill starting at Applied. `npm run db:seed` creates both and removes the old `demo@unwritten.local`. Profile → "Reset this demo learner" resets whichever one is signed in.
-  - **Daniel** (Intern, Marketing): clear, concise writing that can sound too blunt. Communication history: Professional Language 8, then Tone 4 (a correction that blamed a teammate).
-  - **Sofia** (Entry-level, Operations): empathetic writing that can sound too informal. Communication history: Tone 8, then Professional Language 4 (a warm client email with texting abbreviations).
-  - Both have Prioritization, Meetings and Handling mistakes at an average of 8 (three tries on one Applied template, so no unit is mastered under R-MAST-01). Communication's last-3 average is 6, the lowest, so R-SEL-01 picks it. The latest try scored 4, so R-SEL-02 re-serves that template with a new slot signature. Seeded scores come from the real answer keys and the seeded XP from R-XP-01.
+  - **Daniel** (Intern, Marketing): clear, concise writing that can sound too blunt. Communication history: Professional Language 7, then Tone 4 (a correction that blamed a teammate).
+  - **Sofia** (Entry-level, Operations): empathetic writing that can sound too informal. Communication history: Tone 7, then Professional Language 4 (a warm client email with texting abbreviations).
+  - Both have Prioritization, Meetings and Handling mistakes at an average of 8 (three tries on one Applied template, so no unit is mastered under R-MAST-01; Meetings and Handling mistakes are two near-misses at 7, then the exact order). Communication's last-3 average is 5.5, the lowest, so R-SEL-01 picks it. The latest try scored 4, so R-SEL-02 re-serves that template with a new slot signature. Seeded scores come from the real answer keys and the seeded XP from R-XP-01.
 - **New content (drafts, content v3).** `C7` "Tone: ask for a correction without blame" (Applied, Communication, Teams) and `C8` "Professional language: a warm, client-ready reply" (Applied, Communication, Email). Both are pick-a-reply templates marked `"status": "draft"` until the team reviews them. The "3 p.m." in the options is fixed text; the people and project are slots.
 - **Writing-style coaching notes.** A learner has a `writingStyle` on `User` (`direct` for Daniel, `warm` for Sofia; empty for everyone else). A pick-a-reply option may carry an optional `coach` field with a `direct` and a `warm` line. The feedback sheet shows the line for the learner's style in a "For your writing" box under the key's rationale, for the learner's choice and for the best answer. The note comes from the content file, not the model, and is never sent to the model (R-GEN-01, R-PRIV-01). It never changes the score, the keyed answer or the `why` text (R-SCORE-01, R-EXPL-01). Only C7 and C8 have notes so far; a learner with no style, or an option with no note, shows nothing extra. Notes are `draft` with their template.
 - **Avatars.** Each demo learner arrives wearing their own look, not the default: Daniel is Day One with Caramel skin, square frames, a clipboard and the Open Office; Sofia is Fresh Start with Honey skin, a flower crown, an iced latte and the Corner Café. Items that cost XP are seeded as owned at price 0, so earned XP, the store balance and every metric are untouched (R-STORE-01). Both can still change their look in the Store.
@@ -431,6 +431,14 @@ This changes §10's look and voice. None of it changes a rule in §8, the screen
 - Below the table, the key's per-tile reasons (`/content/tile-reasons.json`) are split into "What to fix" (each misplaced tile: "Move from spot X to spot Y" and why) and "What you got right". The table already shows the full tile text, so these cards show it on one line. "The pattern" (`whyOrder`) stays last.
 - A fully correct order skips the table and lists every tile under "What you got right" with full text.
 - Built only from the answer key (R-SCORE-01, R-EXPL-01); nothing new reaches the model. The table has column and row headers for screen readers (R-A11Y-01).
+
+### Scoring: only the keyed answer scores 8 or more (added 2026-12-09, pending team approval; logged in TRACE.md)
+
+- **Why.** Partial credit let wrong answers reach 8 or 9: a "Put in order" answer with one swap, a branching answer with one weaker step, or a pick-a-reply option worth 8 (C7, C8). Those got the green "Nice!" sheet and counted toward mastery's 8.0 average. 16 of 26 templates allowed it.
+- **Rule.** R-SCORE-01 now holds any response that isn't the keyed answer at 7. Partial credit below 7 is unchanged, and the keyed answer always scores 10. So the green sheet, XP and mastery agree on what "right" is. The baseline and assessment use the same cap, so only the keyed answer starts a skill at Applied.
+- **Feedback.** When a learner's parts add up to more than 7, the sheet says "Only the best answer scores 8 or more, so this one stops at 7." The `s6` event logs `partialCredit` and `cappedAt`.
+- **Content (v4).** Startup validation refuses a pick-a-reply option worth more than 7 unless it is the keyed one. C7's and C8's option `b` went from 8 to 7 (both are drafts).
+- **Demo learners.** Their histories follow the new scores (see the two demo learners entry). Saved attempts keep the score they were given.
 
 ### App name: re:written (added 2026-12-09, pending team approval; logged in TRACE.md)
 
