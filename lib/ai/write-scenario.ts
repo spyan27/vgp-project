@@ -57,6 +57,7 @@ export function buildScenarioRequest(t: Template, allowed: AllowedValues, teamTy
     `Skill: ${SKILL_NAMES[t.skill]} (${LEVEL_NAMES[t.level]})`,
     `Title: ${t.title}`,
     `Channel: ${t.channel}`,
+    ...(t.subject ? [`Email subject: ${t.subject}`] : []),
     `Message from: ${t.from === "self" ? "the learner (a note to self)" : `{${t.from}}`}`,
     `Scenario: ${t.body}`,
     `Question: ${prompts}`,
@@ -96,7 +97,7 @@ export async function writeScenario(input: WriteScenarioInput): Promise<WrittenS
 
   const finish = async (values: SlotValues, source: "model" | "fallback", tryNo: number) => {
     const { filled, sender } = fillTemplate(t, values, slots, input.learnerName);
-    const qc = qualityCheck(filled, t);
+    const qc = qualityCheck(filled, t, { chatTools: slots.chatTools });
     await log({
       userId,
       step: "s4c",

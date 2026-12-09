@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   answerKeyProblems,
+  channelProblems,
   slotsFile,
   standardItemProblems,
   standardSet,
@@ -87,6 +88,7 @@ export function loadContentFrom(dir: string): Content {
     if (slots) {
       const unknown = unknownSlots(t, slots);
       if (unknown.length) problems.push(`${t.id}: unknown slot(s) {${unknown.join("}, {")}}`);
+      problems.push(...channelProblems(t, slots));
     }
     templates.push(t);
   }

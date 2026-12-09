@@ -94,5 +94,9 @@
   "newDeadlines": [
     "Monday at noon",
     "Tuesday morning"
+  ],
+  "chatTools": [
+    "Teams",
+    "Slack"
   ]
 }

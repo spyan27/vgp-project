@@ -26,6 +26,7 @@ export function allowedValues(t: Template, slots: Slots, teamType: string): Allo
     else if (k === "project") out[k] = slots.projects[team];
     else if (k === "deadline") out[k] = slots.deadlines;
     else if (k === "newDeadline") out[k] = slots.newDeadlines;
+    else if (k === "chat") out[k] = slots.chatTools;
   }
   return out;
 }
