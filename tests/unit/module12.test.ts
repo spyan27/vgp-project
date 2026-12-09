@@ -161,8 +161,9 @@ describe("structured feedback (R-EXPL-01, R-SCORE-01)", () => {
   });
 
   it("R-SEL-03 (approved content only): draft tile reasons are hidden in production", () => {
-    expect(servedTileReasons(content, "C2", { NODE_ENV: "production", SERVE_DRAFT_CONTENT: "true" } as never)).toBeNull();
-    expect(servedTileReasons(content, "C2", { NODE_ENV: "development", SERVE_DRAFT_CONTENT: "true" } as never)).not.toBeNull();
+    const c2 = { ...content, tileReasons: { ...content.tileReasons, C2: { ...content.tileReasons.C2, status: "draft" as const } } };
+    expect(servedTileReasons(c2, "C2", { NODE_ENV: "production", SERVE_DRAFT_CONTENT: "true" } as never)).toBeNull();
+    expect(servedTileReasons(c2, "C2", { NODE_ENV: "development", SERVE_DRAFT_CONTENT: "true" } as never)).not.toBeNull();
   });
 });
 

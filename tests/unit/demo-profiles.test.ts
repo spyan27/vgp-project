@@ -105,10 +105,10 @@ describe("demo learners: Daniel and Sofia (CLAUDE.md §14)", () => {
 });
 
 describe("Tone (C7) and Professional Language (C8) keys", () => {
-  it("R-SCORE-01 R-QC-01: each is a draft Applied Communication pick-a-reply with exactly one 10 and a distinct score per option", () => {
+  it("R-SCORE-01 R-QC-01: each is an Applied Communication pick-a-reply with exactly one 10 and a distinct score per option", () => {
     for (const id of ["C7", "C8"]) {
       const t = tpl(id);
-      expect(t).toMatchObject({ skill: "comm", level: 1, format: "mc", status: "draft" });
+      expect(t).toMatchObject({ skill: "comm", level: 1, format: "mc", status: "approved" });
       const p = Object.values(pts(id));
       expect(p.filter((x) => x === 10)).toHaveLength(1);
       expect(new Set(p).size).toBe(p.length);
