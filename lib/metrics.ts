@@ -7,7 +7,7 @@ import { PILOT_DAYS } from "./types";
 
 export interface MUser { id: string; pilotStartDate: Date; isDemo: boolean }
 export interface MSkill { userId: string; skill: string; baselineScore: number | null; startLevel: number | null; unlockedLevel: number; proMastered: boolean }
-export interface MAttempt { userId: string; templateId: string; skill: string; level: number; score: number; kind: string; createdAt: Date; explanationSource: string | null; id: string }
+export interface MAttempt { userId: string; templateId: string; skill: string; level: number; score: number; kind: string; createdAt: Date; explanationSource: string | null; id: string; /** path | mix (Mix tab); missing means path. */ mode?: string }
 export interface MScenario { source: string }
 export interface MReport { attemptId: string }
 export interface MEvent { step: string; payload: string }
@@ -108,6 +108,13 @@ export function computeMetrics(input: MetricsInput) {
     modelCalls: latencies.length,
   };
 
+  // Where practice came from: the lesson path or the Mix tab (CLAUDE.md §14). Reported, no target.
+  const modes = (["path", "mix"] as const).map((mode) => {
+    const rows = practice.filter((a) => (a.mode ?? "path") === mode);
+    return { mode, attempts: rows.length, learners: new Set(rows.map((a) => a.userId)).size, averageScore: round(avg(rows.map((a) => a.score))) };
+  });
+  const mixShare = practice.length ? modes[1].attempts / practice.length : null;
+
   const summary = [
     { objective: "Engagement", metric: "Share of learners with ≥ 6 scored practice challenges in 28 days", value: round(engagementShare), target: ">= 0.75", met: engagementShare === null ? "" : String(engagementShare >= 0.75) },
     ...learning.map((l) => ({ objective: "Learning", metric: `${l.skill}: avg(last-3 at start level − baseline), n=${l.learners}`, value: l.averageGain, target: ">= 2.0", met: l.met === null ? "" : String(l.met) })),
@@ -117,9 +124,10 @@ export function computeMetrics(input: MetricsInput) {
     { objective: "AI reliability", metric: "Scenario fallback share", value: ai.scenarioFallbackShare, target: "< 0.10", met: ai.scenarioFallbackShare === null ? "" : String(ai.scenarioFallbackShare < 0.1) },
     { objective: "AI reliability", metric: "Explanation fallback share", value: ai.explanationFallbackShare, target: "< 0.10", met: ai.explanationFallbackShare === null ? "" : String(ai.explanationFallbackShare < 0.1) },
     { objective: "AI reliability", metric: "Median model latency (ms)", value: ai.medianModelLatencyMs, target: "reported", met: "" },
+    { objective: "Engagement", metric: "Share of scored practice challenges from the Mix tab", value: round(mixShare), target: "reported", met: "" },
   ];
 
-  return { summary, engagement, learning, transfer, progression, contentQuality, ai: [ai] };
+  return { summary, engagement, learning, transfer, progression, contentQuality, ai: [ai], modes };
 }
 
 export function toCsv(rows: Record<string, unknown>[]): string {

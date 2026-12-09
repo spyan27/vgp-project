@@ -16,12 +16,14 @@ async function main() {
   const [skills, attempts, scenarios, reports, events] = await Promise.all([
     prisma.skillState.findMany({ where: { userId: { in: ids } } }),
     // Attempts answered with "Let Claude play" (demo flag) are not learner evidence, so they are left out.
-    prisma.attempt.findMany({ where: { userId: { in: ids }, answeredBy: "learner" } }),
+    prisma.attempt.findMany({ where: { userId: { in: ids }, answeredBy: "learner" }, include: { scenario: { select: { mode: true } } } }),
     prisma.scenarioInstance.findMany({ where: { userId: { in: ids } }, select: { source: true } }),
     prisma.report.findMany({ where: { userId: { in: ids } }, select: { attemptId: true } }),
     prisma.event.findMany({ where: { userId: { in: ids }, step: { in: ["s4b", "s7"] } }, select: { step: true, payload: true } }),
   ]);
-  const m = computeMetrics({ users, skills, attempts, scenarios, reports, events });
+  // Each attempt carries its scenario's mode (path or mix); baseline and assessment items have none.
+  const rows = attempts.map(({ scenario, ...a }) => ({ ...a, mode: scenario?.mode }));
+  const m = computeMetrics({ users, skills, attempts: rows, scenarios, reports, events });
   const dir = path.join(process.cwd(), "metrics-out", new Date().toISOString().slice(0, 10));
   fs.mkdirSync(dir, { recursive: true });
   for (const [name, rows] of Object.entries(m)) fs.writeFileSync(path.join(dir, `${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}.csv`), toCsv(rows as Record<string, unknown>[]));
