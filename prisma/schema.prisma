@@ -70,12 +70,16 @@ model ScenarioInstance {
   servedAt       DateTime @default(now()) // reset on retry; the 120 s timer counts from here (R-RESP-01)
   claudeAssisted Boolean  @default(false) // "Let Claude play" was used on this scenario (demo flag, CLAUDE.md §14)
   sceneDoneAt    DateTime? // learner tapped Start after the cutscene: the scene plays once, and the timer restarts only this once (R-RESP-01)
+  mode           String   @default("path") // path (lesson path, Next challenge) | mix (Mix tab, R-SEL-04)
+  roundId        String? // Mix round this scenario belongs to (5 scored challenges)
+  roundIndex     Int? // 1 to 5: its place in the round
   createdAt      DateTime @default(now())
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   attempts Attempt[]
 
   @@index([userId, templateId, createdAt])
+  @@index([userId, mode, createdAt])
 }
 
 // One scored attempt. Blank and timed-out tries are never saved (R-RESP-01).
