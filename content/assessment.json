@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "A-comm",
-      "status": "draft",
+      "status": "approved",
       "skill": "comm",
       "level": 0,
       "format": "mc",
@@ -46,7 +46,7 @@
     },
     {
       "id": "A-prio",
-      "status": "draft",
+      "status": "approved",
       "skill": "prio",
       "level": 0,
       "format": "mc",
@@ -89,7 +89,7 @@
     },
     {
       "id": "A-meet",
-      "status": "draft",
+      "status": "approved",
       "skill": "meet",
       "level": 0,
       "format": "mc",
@@ -132,7 +132,7 @@
     },
     {
       "id": "A-mist",
-      "status": "draft",
+      "status": "approved",
       "skill": "mist",
       "level": 0,
       "format": "mc",
