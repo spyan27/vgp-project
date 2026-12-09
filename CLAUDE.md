@@ -154,7 +154,7 @@ The app has 4 skills × 3 levels = 12 units. Each unit is a skill at a level, fo
 - `/content/templates/*.json`: challenge templates.
 - `/content/baseline.json` and `/content/assessment.json`: standard items, no slots, the same for everyone.
 - `/content/tile-reasons.json`: per-tile reasons for "Put in order" templates, shown on the feedback sheet. Each entry has its own `status`; kept apart from the templates so ported prototype wording stays verbatim.
-- `/content/slots.json`: people (manager, second manager, coworker, director, client, each with name and role), projects by team type, deadlines.
+- `/content/slots.json`: people (manager, second manager, coworker, director, client, each with name and role), projects by team type, deadlines, and the chat tools a `{chat}` channel may become (§14).
 - `/content/VERSION`: bump on every content change.
 
 **Template schema (example: pick a reply)**
@@ -182,9 +182,10 @@ The app has 4 skills × 3 levels = 12 units. Each unit is a skill at a level, fo
 
 - **Put in order** templates replace `options` and `best` with `items` (id, text), `correct` (the ordered list of IDs) and `whyOrder`.
 - **Branching** templates replace them with `steps`: two steps, each with `prompt`, `best`, and options worth 0 to 5 points. Step-1 options also carry `after`, the follow-up text shown before step 2.
-- Slots use `{name}` syntax: `{manager}`, `{manager2}`, `{coworker}`, `{director}`, `{client}`, `{project}`, `{deadline}`, `{newDeadline}`, and `{name}` for the learner's first name.
+- Slots use `{name}` syntax: `{manager}`, `{manager2}`, `{coworker}`, `{director}`, `{client}`, `{project}`, `{deadline}`, `{newDeadline}`, `{chat}` (a chat tool, Teams or Slack; §14), and `{name}` for the learner's first name.
+- Any template may carry an optional `subject`, the email subject line shown on the email card (§14).
 
-**Validation on startup (Zod):** every `mc` template has exactly one 10-point option and it matches `best`, and every other option is worth at most 7 (R-SCORE-01); every branching step has exactly one 5-point option matching its `best`; every `order` template's `correct` list contains each item ID once; every slot used exists in `slots.json`.
+**Validation on startup (Zod):** every `mc` template has exactly one 10-point option and it matches `best`, and every other option is worth at most 7 (R-SCORE-01); every branching step has exactly one 5-point option matching its `best`; every `order` template's `correct` list contains each item ID once; every slot used exists in `slots.json`; a template's channel is either a fixed channel or exactly `{chat}` (§14).
 
 ## 8. Design and behavior rules
 
@@ -245,7 +246,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
 **Challenge screen**
 
 - Full-screen, no navigation. Top: a close (X) button and a thick rounded progress bar. The 120-second timer is a small, quiet countdown, not the main visual.
-- The scenario appears as a speech bubble from a simple character avatar (initials in a colored circle), filled in its channel's color, with a color-coded channel tag (Teams, Email, Meeting) and stakes tag (§14).
+- The scenario appears as a message from a simple character avatar (initials in a colored circle), drawn in its channel's own look (an email card, a chat or text message, a line said in a meeting or on a call, a calendar invite, a note), filled in its channel's color, with a color-coded channel tag (Teams, Slack, Email, Text message, Meeting) and stakes tag (§14).
 - **Pick a reply:** large tappable option cards stacked vertically.
 - **Put in order:** a tile bank like a sentence builder. Tap a tile to move it into the next numbered slot; tap a placed tile to send it back. Drag is optional extra, never required (R-A11Y-01).
 - **Branching:** step 1, then a short "what happened next" bubble, then step 2, shown as two dots in the progress bar.
@@ -460,7 +461,9 @@ This changes §10's challenge screen. None of it changes a rule in §8.
   | Channel family | Channels | Color | Icon |
   |---|---|---|---|
   | Teams | Teams | violet | speech bubble |
+  | Slack | Slack | aubergine | hash |
   | Email | Email | blue | envelope |
+  | Text message | Text message | sand | phone |
   | Meetings | Meeting, Video call, Calendar | teal-cyan | people, camera, calendar |
   | Notes | Your notes, Planner, and any new channel | slate | pencil, list |
 
@@ -472,7 +475,7 @@ This changes §10's challenge screen. None of it changes a rule in §8.
   - text is at least 4.5:1 on its fill;
   - borders are at least 3:1 on the page;
   - pale fills keep a border that is at least 3:1 on the fill.
-- Module 20 adds a Slack-style channel and its own color.
+- Slack and Text message were added in Module 20 (see "More channels" below).
 
 ### Mix tab (added 2026-12-09, pending team approval; logged in TRACE.md)
 
@@ -508,6 +511,32 @@ This changes §10's challenge screen. None of it changes a rule in §8.
 - **Reduced motion.** Only one still frame shows (R-A11Y-01).
 - **Never waits.** The screen never stays up to finish a loop. The challenge opens as soon as it's ready (R-PERF-01).
 - **Never hints.** The loops play only before a challenge is shown, so they never hint at an answer.
+
+### More channels (added 2026-12-09, pending team approval; logged in TRACE.md)
+
+This adds Slack and text messages and gives each channel its own look. None of it changes a rule in §8.
+
+- **The channel stays fixed per template.** In our content the channel is part of what makes an answer right: C1's best reply is "reply in the same Teams thread". So channels are never assigned at random, which would be §11's most likely failure.
+- **The `{chat}` slot.**
+  - A template may set its channel to `{chat}` instead of a fixed channel, and use `{chat}` in its text.
+  - `{chat}` takes a value from `chatTools` in `slots.json` (Teams, Slack), like any other slot (R-GEN-01).
+  - A chat tool only ever swaps for another chat tool, never for email or a meeting. Startup validation refuses any other slot in a channel.
+  - The quality check (R-QC-01) also confirms the filled channel. A `{chat}` channel must be a chat tool, and a fixed channel must be unchanged.
+  - Learners see a mix of tools: each scenario picks its own, so a re-served template (R-SEL-02) can move from Teams to Slack.
+  - The ported prototype templates keep their fixed channels and wording. Only new templates use `{chat}`.
+- **Each channel has its own look.** It is our own design, with no real logos or copied interfaces.
+  - **Email:** a card with From, To and, when the template has a `subject`, a Subject line such as "Re: Q1 campaign kickoff".
+  - **Teams and Slack:** a chat message with a speech corner and "just now" beside the sender.
+  - **Text message:** a phone-style message with "just now".
+  - **Meeting and video call:** "Said in the meeting" or "Said on the call".
+  - **Calendar, notes, planner:** a card labeled "Calendar invite", "Note to self" or "Your planner".
+  - **No hints.** No look shows a reply button, thread link or other control that could hint at the answer (C1 and C9 are about threads).
+- **Colors.** Slack is aubergine and text messages are sand (see "Color-coded messages and tags" above). Both pass the same contrast test, and neither is near the feedback green or red.
+- **New draft content (content v6).** All three are `"status": "draft"` until the team reviews them:
+  - `C9` "DM or channel post?": Communication, Applied, `{chat}`.
+  - `P7` "An after-hours text from your manager": Prioritization, Foundations, Text message.
+  - `C10` "Reply, or reply all?": Communication, Foundations, Email, with a subject line.
+- **Model prompt.** `/prompts/write-scenario.md` says the channel may itself be a placeholder. The request also shows the email subject, with its slots, as context.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 
