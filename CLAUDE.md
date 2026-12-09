@@ -268,7 +268,7 @@ The app should feel like a mainstream learning game: rounded, playful, one quest
   - Correct feedback `#E5F4EA` with `#236448` text, icons and border. Incorrect feedback `#FCEBED` with `#A13746`.
 - Answer states: before selection, white with navy text and a steel-gray outline; selected, pale aqua with navy text and a teal outline, never hinting at right or wrong; after Check, the correct or incorrect colors.
 - Disabled buttons are gray (`#D5DDE5` with `#526176` text), clearly unlike teal.
-- **Mascot:** a capybara sitting in its loaf pose in a teal work tie, hand-drawn as pixel art in the same style and on the same sprite engine as the store avatars (`lib/sprites/capy.ts`, rendered by `components/brand/Capy.tsx`). It is the logo and appears on the welcome screen, the "Writing your scenario" screen, the feedback sheet, the XP screen, the time-out dialog and error screens. Moods: happy, cheer, think, oops. It never hints at an answer before Check.
+- **Mascot:** a capybara sitting in its loaf pose in a navy suit with a teal tie and pocket square, hand-drawn as pixel art in the same style and on the same sprite engine as the store avatars (`lib/sprites/capy.ts`, rendered by `components/brand/Capy.tsx`). It is the logo and appears on the welcome screen, the "Writing your scenario" screen, the feedback sheet, the XP screen, the time-out dialog and error screens. Moods: happy, cheer, think, oops. It never hints at an answer before Check.
 - Font: Nunito (rounded sans), bold weights for headings and buttons.
 - Buttons and cards: fully rounded corners (16px), a solid 4px darker bottom border that compresses on press, so buttons feel physical. Button labels are sentence case.
 - Mobile-first at 375px wide; center the content at max 600px on desktop.
@@ -437,7 +437,7 @@ This changes §10's look and voice. None of it changes a rule in §8, the screen
 - **Name.** The app is called **re:written**, after the "re:" of an email reply: the unwritten rules, written down. It replaces "Unwritten" in the wordmark, the browser tab title, the home link's label and the docs. None of it changes a rule in §8.
 - **Wordmark.** All lower case, in Nunito extra bold: "re:" in the primary teal (`#006D73`) and "written" in ink (`#18283F`), beside the mascot. It is one text run, so screen readers read the name once.
 - **Internal names stay.** The npm package name stays `unwritten` (npm names can't contain ":"), the demo learners keep their `@unwritten.local` emails, and `reference/unwritten-prototype.html` keeps its name. Learners never see these, and changing the emails would mean reseeding.
-- **Mascot draft.** A capybara in a suit is drafted for the team in two colorways (navy and teal), on the same pixel grid and sprite engine as the loaf. The grids are in `reference/capy-suit-draft.md`. Nothing is live: §10 still describes the loaf in a tie until the team picks one.
+- **Mascot in a suit.** The loaf now wears a navy suit (colorway A of two drafts) in place of the plain tie: a navy jacket over the body, lapels, white collar and cuff, the teal tie and a teal pocket square. Its head, face and paws stay fur, and its four moods are unchanged. It is one layer on the same 28 × 19 grid and sprite engine (`CAPY_SUIT` in `lib/sprites/capy.ts`). The unused teal colorway B is kept in `reference/capy-suit-draft.md`.
 
 ### Implementation decisions not covered by the spec (added 2026-12-01, pending team approval; logged in TRACE.md)
 
