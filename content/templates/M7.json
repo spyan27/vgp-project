@@ -1,0 +1,94 @@
+{
+  "id": "M7",
+  "status": "draft",
+  "skill": "meet",
+  "level": 1,
+  "format": "build",
+  "title": "Build the meeting recap",
+  "channel": "Your notes",
+  "from": "self",
+  "stakes": "Medium",
+  "body": "Your notes from the {project} meeting: the launch moves to {newDeadline}. {coworker} gets the vendor quote by {deadline}. {manager} asked you to send the recap.",
+  "prompt": "Build the recap email to everyone who was in the meeting.",
+  "blanks": [
+    {
+      "id": "opening",
+      "label": "Opening",
+      "best": "a",
+      "pts": {
+        "a": 5,
+        "b": 1
+      }
+    },
+    {
+      "id": "decision",
+      "label": "What we decided",
+      "best": "c",
+      "pts": {
+        "c": 5,
+        "d": 2
+      }
+    },
+    {
+      "id": "owners",
+      "label": "Who does what",
+      "best": "e",
+      "pts": {
+        "e": 5,
+        "f": 1
+      }
+    },
+    {
+      "id": "close",
+      "label": "Closing",
+      "best": "g",
+      "pts": {
+        "g": 5,
+        "h": 1
+      }
+    }
+  ],
+  "tiles": [
+    {
+      "id": "a",
+      "text": "Thanks, everyone. Here’s a quick recap of today’s {project} meeting.",
+      "why": "Sets up the email in one line, so readers know what it is."
+    },
+    {
+      "id": "b",
+      "text": "Hi all, as you may or may not remember, we had a meeting today.",
+      "why": "Wastes the first line and can read as sarcastic."
+    },
+    {
+      "id": "c",
+      "text": "Decision: the launch moves to {newDeadline}.",
+      "why": "States the decision plainly, with the new date, so nobody remembers it differently."
+    },
+    {
+      "id": "d",
+      "text": "We talked about maybe moving the launch at some point.",
+      "why": "Turns a firm decision into a maybe, so people may keep planning around the old date."
+    },
+    {
+      "id": "e",
+      "text": "{coworker} will send the vendor quote by {deadline}.",
+      "why": "Names one owner and a date, so the follow-up actually happens."
+    },
+    {
+      "id": "f",
+      "text": "Someone should probably get the vendor quote.",
+      "why": "With no owner or date, the quote is everyone’s job, so it’s no one’s."
+    },
+    {
+      "id": "g",
+      "text": "Reply here if I missed anything.",
+      "why": "Invites corrections now, while the meeting is fresh, instead of surprises later."
+    },
+    {
+      "id": "h",
+      "text": "Let’s circle back on all of this offline sometime.",
+      "why": "Vague, and it reopens decisions the meeting already made."
+    }
+  ],
+  "whyReply": "A good recap gives the decision, then who does what by when, so everyone leaves with the same plan. Short beats complete."
+}

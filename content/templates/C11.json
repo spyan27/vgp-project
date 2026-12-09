@@ -1,0 +1,101 @@
+{
+  "id": "C11",
+  "status": "draft",
+  "skill": "comm",
+  "level": 0,
+  "format": "build",
+  "title": "Build a reply to a client request",
+  "channel": "Email",
+  "subject": "Re: {project} timeline",
+  "from": "client",
+  "stakes": "Medium",
+  "body": "Hi, could you send over the latest {project} timeline before {deadline}? Thanks!",
+  "prompt": "Build your reply to {client}: pick the best tile for each part of the email.",
+  "blanks": [
+    {
+      "id": "greeting",
+      "label": "Greeting",
+      "best": "a",
+      "pts": {
+        "a": 5,
+        "b": 1,
+        "c": 2
+      }
+    },
+    {
+      "id": "point",
+      "label": "Main point",
+      "best": "d",
+      "pts": {
+        "d": 5,
+        "e": 1
+      }
+    },
+    {
+      "id": "next",
+      "label": "Next step",
+      "best": "f",
+      "pts": {
+        "f": 5,
+        "g": 2
+      }
+    },
+    {
+      "id": "signoff",
+      "label": "Sign-off",
+      "best": "h",
+      "pts": {
+        "h": 5,
+        "i": 0
+      }
+    }
+  ],
+  "tiles": [
+    {
+      "id": "a",
+      "text": "Hi {client},",
+      "why": "A friendly, professional opener that uses {client}’s name."
+    },
+    {
+      "id": "b",
+      "text": "Hey!!",
+      "why": "Too casual for a client, and the double exclamation mark reads like a text."
+    },
+    {
+      "id": "c",
+      "text": "To whom it may concern,",
+      "why": "Too stiff: {client} wrote to you by name, so a form-letter opener feels cold."
+    },
+    {
+      "id": "d",
+      "text": "The latest {project} timeline is attached.",
+      "why": "Answers the request in the first line, so {client} has what they asked for right away."
+    },
+    {
+      "id": "e",
+      "text": "So sorry for the wait, things have been crazy here!",
+      "why": "Nobody was waiting yet, and “crazy” suggests the project isn’t under control."
+    },
+    {
+      "id": "f",
+      "text": "I’ll let you know right away if any dates change.",
+      "why": "Tells {client} what happens next, so they can plan around the timeline with confidence."
+    },
+    {
+      "id": "g",
+      "text": "Let me know if you have any questions or whatever.",
+      "why": "“Or whatever” undercuts a helpful offer and sounds careless with a client."
+    },
+    {
+      "id": "h",
+      "text": "Best, {name}",
+      "why": "A short, professional sign-off with your name."
+    },
+    {
+      "id": "i",
+      "text": "Sent from my phone",
+      "why": "An automatic signature, not a sign-off, and it suggests a rushed reply."
+    }
+  ],
+  "whyReply": "A client reply works best as greeting, answer, next step and sign-off: friendly but professional, with what they asked for up front."
+}
