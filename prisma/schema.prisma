@@ -1,4 +1,4 @@
-// Unwritten data model (CLAUDE.md §6). SQLite for the pilot; Postgres later.
+// re:written data model (CLAUDE.md §6). SQLite for the pilot; Postgres later.
 // JSON columns are stored as String (serialized with lib/json.ts) so the
 // schema moves to Postgres unchanged. Enum-like columns are String and are
 // validated in TypeScript (lib/types.ts).

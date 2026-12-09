@@ -6,7 +6,7 @@ import "./globals.css";
 import "@/components/sprites/sprites.css";
 
 export const metadata: Metadata = {
-  title: "Unwritten",
+  title: "re:written",
   description: "Practice the workplace rules nobody writes down.",
 };
 
