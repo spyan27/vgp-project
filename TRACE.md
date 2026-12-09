@@ -668,7 +668,9 @@ Session 17 assumptions (Module 20), pending team review:
   - Review drafts C11, C12, X7 and M7, including each tile's `why`. They are served only with `SERVE_DRAFT_CONTENT=true` in development, so the live demo won't show Build a reply until they are approved.
   - TC-SOF-01 is still flaky (passed this run). Decide whether R-SEL-02 should avoid the last 2 signatures, or the test should expect only "different from the latest".
 - **Steering:**
+Attached screenshots and previewed pngs to verfiy the UI redesign.
 - **Verification:**
+Play multiple rounds of the game and get other groupmates to experiment too.
 
 Session 17 assumptions (Module 21), pending team review:
 - A tile's reason is written for the tile, not for each part. A tile placed in the wrong part shows its own reason, plus "It fits {part} better" when it is another part's best. So a greeting tile placed under "Who does what" can show a reason about the first line.
