@@ -49,8 +49,8 @@ export async function passCutscene(page: Page) {
   await expect(ready).toBeVisible();
 }
 
-/** Answer whatever challenge is on screen (first option / tiles in bank order) and go back to the path. */
-export async function playOne(page: Page) {
+/** Answer whatever challenge is on screen (first option / tiles in bank order) and go on to the XP screen. */
+export async function answerAndScore(page: Page) {
   await passCutscene(page);
   await expect(page.getByRole("button", { name: /^(Check|Continue)$/ })).toBeVisible();
   const label = (await page.getByText(/Pick a reply|Put in order|Branching, step/).first().textContent()) ?? "";
@@ -70,6 +70,11 @@ export async function playOne(page: Page) {
   await expect(sheet.getByLabel(/^Score \d+ out of 10$/)).toBeVisible();
   await sheet.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(/\+\d+ XP/)).toBeVisible();
+}
+
+/** Answer whatever challenge is on screen (first option / tiles in bank order) and go back to the path. */
+export async function playOne(page: Page) {
+  await answerAndScore(page);
   // The XP screen offers "Next challenge" and "Back to the path"; the celebration (a level-up) has only "Continue".
   await page.getByRole("button", { name: /^(Back to the path|Continue)$/ }).click();
   const keep = page.getByRole("button", { name: "Keep practicing" });

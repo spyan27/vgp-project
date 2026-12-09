@@ -5,9 +5,9 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LEVEL_UP_LINES, REACTIONS, WAITING_LINE, XP_LINES, pick } from "@/lib/brand/voice";
+import { LEVEL_UP_LINES, MIX_LINES, REACTIONS, WAITING_LINE, XP_LINES, pick } from "@/lib/brand/voice";
 
-const ALL = [...REACTIONS.great, ...REACTIONS.almost, ...REACTIONS.notyet, ...XP_LINES, ...LEVEL_UP_LINES, WAITING_LINE];
+const ALL = [...REACTIONS.great, ...REACTIONS.almost, ...REACTIONS.notyet, ...XP_LINES, ...LEVEL_UP_LINES, WAITING_LINE, ...Object.values(MIX_LINES)];
 const EMOJI = /\p{Extended_Pictographic}/u;
 // Words that would shame the learner rather than point to the fix.
 const SHAMING = /\b(dumb|stupid|bad at|cringe|loser|embarrass|fail(ed|ure)?|terrible|awful|L\b)/i;
