@@ -7,7 +7,7 @@
  */
 import { answerKeyProblems, CHANNEL_SLOT, type Template } from "../content/schema";
 
-export const LENGTH_LIMITS = { title: 80, channel: 40, subject: 120, body: 400, prompt: 300, option: 300, why: 400, after: 300, item: 300, whyOrder: 500 } as const;
+export const LENGTH_LIMITS = { title: 80, channel: 40, label: 40, subject: 120, body: 400, prompt: 300, option: 300, why: 400, after: 300, item: 300, whyOrder: 500 } as const;
 
 export interface QcResult {
   passed: boolean;
@@ -24,6 +24,8 @@ export interface QcOptions {
 export function keySkeleton(t: Template): unknown {
   if (t.format === "mc") return { best: t.best, options: t.options.map((o) => [o.id, o.pts]) };
   if (t.format === "order") return { items: t.items.map((i) => i.id), correct: t.correct };
+  if (t.format === "build")
+    return { tiles: t.tiles.map((x) => x.id), blanks: t.blanks.map((b) => [b.id, b.best, Object.entries(b.pts).sort(([a], [b2]) => a.localeCompare(b2))]) };
   return { steps: t.steps.map((s) => ({ best: s.best, options: s.options.map((o) => [o.id, o.pts]) })) };
 }
 
@@ -36,6 +38,10 @@ function texts(t: Template): [keyof typeof LENGTH_LIMITS, string][] {
   } else if (t.format === "order") {
     out.push(["prompt", t.prompt], ["whyOrder", t.whyOrder]);
     t.items.forEach((i) => out.push(["item", i.text]));
+  } else if (t.format === "build") {
+    out.push(["prompt", t.prompt], ["whyOrder", t.whyReply]);
+    t.blanks.forEach((b) => out.push(["label", b.label]));
+    t.tiles.forEach((x) => out.push(["item", x.text], ["why", x.why]));
   } else {
     t.steps.forEach((s) => {
       out.push(["prompt", s.prompt]);
