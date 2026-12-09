@@ -252,6 +252,22 @@ body {
   .capy-bob, .capy-think { animation: none; }
 }
 
+/*
+ * Mascot loading loops (components/brand/CapyAnim.tsx): one <g> per slot, each
+ * shown for 1/8 of the loop (12.5%) and offset by a negative delay. Under
+ * reduced motion the slots are hidden and the still frame shows (R-A11Y-01).
+ */
+@keyframes capy-slot {
+  0% { opacity: 1; }
+  12.5%, 100% { opacity: 0; }
+}
+.capy-anim .capy-slot { opacity: 0; animation: capy-slot var(--capy-loop, 1440ms) step-end infinite; }
+.capy-anim .capy-still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .capy-anim .capy-slot { display: none; animation: none; }
+  .capy-anim .capy-still { display: inline; }
+}
+
 /* "Writing your scenario" dots (GeneratingScreen). Static under reduced motion. */
 @keyframes gen-bounce {
   0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
