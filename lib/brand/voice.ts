@@ -25,6 +25,9 @@ export const LEVEL_UP_LINES: readonly string[] = ["Promotion energy.", "Main cha
 
 export const WAITING_LINE = "Let it cook.";
 
+/** The Mix tab: starting a round, and coming back to one in progress. */
+export const MIX_LINES = { start: "Mix it up. Stay sharp.", resume: "Back for more? Let’s go." } as const;
+
 /** A stable pick, so the same attempt shows the same line on every render. */
 export function pick(lines: readonly string[], seed: string): string {
   let h = 0;

@@ -1,4 +1,4 @@
-/** Top bar (streak, XP, daily-goal ring) and bottom tab bar: Learn, Progress, Store, Profile (CLAUDE.md §10, §14). */
+/** Top bar (streak, XP, daily-goal ring) and bottom tab bar: Learn, Mix, Progress, Store, Profile (CLAUDE.md §10, §14). */
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Capy";
@@ -6,12 +6,14 @@ import { Flame, GoalRing, XpBadge } from "@/components/progress";
 
 const TABS = [
   { href: "/learn", label: "Learn", icon: "M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  // Two crossing arrows: a shuffle.
+  { href: "/mix", label: "Mix", icon: "M16 3h5v5h-2V6.4l-4.3 4.3-1.4-1.4L17.6 5H16zM3 6h4.2l11.4 11.6V16h2v5h-5v-2h1.6L6.4 8H3zm0 10h3.4l2.8-2.9 1.4 1.4L7.2 18H3z" },
   { href: "/progress", label: "Progress", icon: "M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z" },
   { href: "/store", label: "Store", icon: "M4 9.5 5.6 4h12.8L20 9.5a2.75 2.75 0 0 1-5.33.95 2.75 2.75 0 0 1-5.34 0A2.75 2.75 0 0 1 4 9.5zM5 13.2V20a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-6.8a4.6 4.6 0 0 1-4.33-.78 4.6 4.6 0 0 1-5.34 0A4.6 4.6 0 0 1 5 13.2z" },
   { href: "/profile", label: "Profile", icon: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-8 9c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" },
 ];
 
-export function AppShell({ active, bar, children }: { active: "/learn" | "/progress" | "/store" | "/profile"; bar: { xp: number; streak: number; today: { done: number; goal: number }; isDemo?: boolean }; children: ReactNode }) {
+export function AppShell({ active, bar, children }: { active: "/learn" | "/mix" | "/progress" | "/store" | "/profile"; bar: { xp: number; streak: number; today: { done: number; goal: number }; isDemo?: boolean }; children: ReactNode }) {
   return (
     <div className="pb-24">
       <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b-2 border-line bg-card px-4 py-2.5">

@@ -39,3 +39,17 @@ export function XpBadge({ xp, pill = false }: { xp: number; pill?: boolean }) {
     </span>
   );
 }
+
+/** Round progress: one dot per challenge, filled once scored. The text says the same for screen readers. */
+export function MixProgress({ scored, size }: { scored: number; size: number }) {
+  return (
+    <div className="mt-6 flex flex-col items-center gap-2">
+      <div className="flex gap-2" aria-hidden="true">
+        {Array.from({ length: size }, (_, i) => (
+          <span key={i} className={`h-3 w-3 rounded-full ${i < scored ? "bg-primary" : "border-2 border-steel"}`} />
+        ))}
+      </div>
+      <p className="text-sm font-bold text-ink">Mix round: {scored} of {size} done</p>
+    </div>
+  );
+}

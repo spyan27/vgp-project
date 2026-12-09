@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { branchNextAction, chooseLevelAction, claudePickAction, reportAction, retryAction, submitAction, timeoutAction } from "@/app/actions/play";
 import { ErrorText } from "@/components/ui";
-import { Flame, GoalRing } from "@/components/progress";
+import { Flame, GoalRing, MixProgress } from "@/components/progress";
 import type { ScoredResult } from "@/lib/services/attempt";
 import { WRONG_MAX } from "@/lib/types";
 import type { ScenarioView } from "@/lib/services/game";
@@ -31,8 +31,17 @@ function fmt(s: number) {
   return `${m}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
 }
 
+/** Where "Next" goes: the engine's next pick, the next Mix challenge, or the finished round's summary. */
+export function nextHref(result: Pick<ScoredResult, "mix">): string {
+  if (!result.mix) return "/play/new";
+  return result.mix.finished ? `/mix/round/${encodeURIComponent(result.mix.roundId)}` : "/play/new?mode=mix";
+}
+
 export function ChallengePlayer({ view }: { view: ScenarioView }) {
   const router = useRouter();
+  // Back links return to where the learner came from: the path, or the Mix tab.
+  const home = view.mode === "mix" ? "/mix" : "/learn";
+  const homeLabel = view.mode === "mix" ? "Back to Mix" : "Back to the path";
   const [phase, setPhase] = useState<Phase>(view.secondsLeft <= 0 ? "timeout" : "answer");
   const [choice, setChoice] = useState<string | null>(null);
   const [placed, setPlaced] = useState<string[]>([]);
@@ -82,7 +91,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   const retry = () =>
     start(async () => {
       const ok = await retryAction(view.scenarioId);
-      if (!ok) return router.push("/learn");
+      if (!ok) return router.push(home);
       reset();
       timedOutLogged.current = false;
       deadline.current = Date.now() + view.timeLimit * 1000;
@@ -140,7 +149,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         <h1 className="mt-4 text-2xl font-extrabold">You’ve already answered this one.</h1>
         <p className="mt-2 text-muted">Start a new challenge from your path.</p>
         <div className="mt-6">
-          <Link href="/learn" className="btn btn-primary">Back to the path</Link>
+          <Link href={home} className="btn btn-primary">{homeLabel}</Link>
         </div>
       </main>
     );
@@ -152,7 +161,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-3 bg-page pt-4 pb-3">
-        <Link href="/learn" aria-label="Close challenge and go back to the path" className="flex h-10 w-10 items-center justify-center rounded-full text-2xl font-extrabold text-muted hover:bg-card hover:text-ink">
+        <Link href={home} aria-label={view.mode === "mix" ? "Close challenge and go back to Mix" : "Close challenge and go back to the path"} className="flex h-10 w-10 items-center justify-center rounded-full text-2xl font-extrabold text-muted hover:bg-card hover:text-ink">
           ×
         </Link>
         <div className="flex grow gap-1.5" role="progressbar" aria-label="Challenge progress" aria-valuemin={0} aria-valuemax={segments} aria-valuenow={filled}>
@@ -228,7 +237,7 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
               <button type="button" className="btn btn-primary" onClick={retry} disabled={pending} autoFocus>
                 Try again
               </button>
-              <Link href="/learn" className="btn btn-secondary">Back to the path</Link>
+              <Link href={home} className="btn btn-secondary">{homeLabel}</Link>
             </div>
           </div>
         </div>
@@ -239,11 +248,12 @@ export function ChallengePlayer({ view }: { view: ScenarioView }) {
         <XpScreen
           result={result}
           levelUpNext={result.mastery.status === "unlocked" || (result.mastery.status === "pro-mastered" && result.mastery.first)}
-          onContinue={() => (result.mastery.status === "unlocked" || (result.mastery.status === "pro-mastered" && result.mastery.first) ? setPhase("levelup") : router.push("/learn"))}
-          onNext={() => router.push("/play/new")}
+          onContinue={() => (result.mastery.status === "unlocked" || (result.mastery.status === "pro-mastered" && result.mastery.first) ? setPhase("levelup") : router.push(home))}
+          onNext={() => router.push(nextHref(result))}
         />
       )}
-      {phase === "levelup" && result && <LevelUp result={result} onDone={() => router.push("/learn")} />}
+      {/* In a Mix round the level choice comes first (R-LVL-01), then the round carries on. */}
+      {phase === "levelup" && result && <LevelUp result={result} onDone={() => router.push(result.mix ? nextHref(result) : "/learn")} />}
     </div>
   );
 }
@@ -504,6 +514,7 @@ function XpScreen({ result, levelUpNext, onContinue, onNext }: { result: ScoredR
             <p className="mt-1 text-sm text-muted">today’s goal</p>
           </div>
         </div>
+        {result.mix && <MixProgress scored={result.mix.scored} size={result.mix.size} />}
         <p className="mt-6 text-sm text-muted">{masteryNote(result)}</p>
         {levelUpNext ? (
           <button type="button" className="btn btn-primary mt-8" onClick={onContinue} autoFocus>
@@ -511,12 +522,13 @@ function XpScreen({ result, levelUpNext, onContinue, onNext }: { result: ScoredR
           </button>
         ) : (
           // CLAUDE.md §14: "Next challenge" asks the selection engine for the next unit (R-SEL-01), same as the highlighted path node.
+          // In a Mix round it opens the round's next challenge, or its summary once the round is done.
           <div className="mt-8 grid gap-3">
             <button type="button" className="btn btn-primary" onClick={onNext} autoFocus>
-              Next challenge
+              {result.mix ? (result.mix.finished ? "See round summary" : `Next in mix (${result.mix.scored + 1} of ${result.mix.size})`) : "Next challenge"}
             </button>
             <button type="button" className="btn btn-secondary" onClick={onContinue}>
-              Back to the path
+              {result.mix ? "Back to Mix" : "Back to the path"}
             </button>
           </div>
         )}
