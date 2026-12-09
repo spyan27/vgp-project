@@ -8,7 +8,7 @@ import { getContent, servedTemplates, servedTileReasons } from "../content/load"
 import { LEVEL_NAMES, type Level, type Skill, type WritingStyle } from "../content/schema";
 import { explainScore } from "../ai/explain";
 import { evaluateMastery, chooseLevel, growthVsBaseline, recentAverage, type MasteryOutcome } from "../engine/progress";
-import { band, parseResponse, scoreResponse, type Band } from "../engine/scoring";
+import { band, parseResponse, rawScore, scoreResponse, WRONG_MAX, type Band } from "../engine/scoring";
 import { fillStrings, fillTemplate, peopleNames } from "../engine/slots";
 import { buildReview, type Review } from "../engine/review";
 import { awardXp, localDate, streak } from "../engine/xp";
@@ -22,6 +22,8 @@ export interface ScoredResult {
   attemptId: string;
   skill: Skill;
   level: Level;
+  /** True when the key's partial credit was above WRONG_MAX and the score was held at it (R-SCORE-01). */
+  capped: boolean;
   score: number;
   band: Band;
   explanation: string;
@@ -70,7 +72,9 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
 
   // Step 6, score from the key only (R-SCORE-01).
   const score = scoreResponse(template, response);
-  await deps.log({ userId, step: "s6", tag: "RULE", ruleId: "R-SCORE-01", payload: { scenarioId, templateId: template.id, format: template.format, score } });
+  const partial = rawScore(template, response);
+  const capped = partial > score;
+  await deps.log({ userId, step: "s6", tag: "RULE", ruleId: "R-SCORE-01", payload: { scenarioId, templateId: template.id, format: template.format, score, ...(capped ? { partialCredit: partial, cappedAt: WRONG_MAX } : {}) } });
 
   // Step 7, explain (R-EXPL-01). The model gets the scenario with {name} kept as a placeholder (R-PRIV-01).
   const forModel = fillTemplate(template, values, getContent().slots, "{name}");
@@ -165,6 +169,7 @@ export async function submitAttempt(userId: string, scenarioId: string, raw: unk
   return {
     status: "scored",
     attemptId: attempt.id,
+    capped,
     skill,
     level,
     score,

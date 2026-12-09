@@ -73,13 +73,13 @@ describe("demo learners: Daniel and Sofia (CLAUDE.md §14)", () => {
     expect(await prisma.user.count({ where: { email: LEGACY_DEMO_EMAIL } })).toBe(0);
   });
 
-  it("R-SEL-01: seeded state is Communication average 6, every other skill 8, at Applied; the engine picks Communication", async () => {
+  it("R-SEL-01: seeded state is Communication average 5.5, every other skill 8, at Applied; the engine picks Communication", async () => {
     for (const k of DEMO_KEYS) {
       const l = (await loadLearner(await fresh(k)))!;
       const snaps = snapshots(l);
       for (const s of snaps) {
         expect(s.currentLevel).toBe(1);
-        expect(average(s.scoresAtCurrentLevel.slice(-3))).toBe(s.skill === "comm" ? 6 : 8);
+        expect(average(s.scoresAtCurrentLevel.slice(-3))).toBe(s.skill === "comm" ? 5.5 : 8);
       }
       expect(snaps.find((s) => s.skill === "comm")!.scoresAtCurrentLevel).toHaveLength(2);
       expect(rankSkills(snaps)[0]).toMatchObject({ skill: "comm", level: 1 });
@@ -97,10 +97,10 @@ describe("demo learners: Daniel and Sofia (CLAUDE.md §14)", () => {
     }
   });
 
-  it("Daniel's history: Professional Language 8, then Tone 4. Sofia's: Tone 8, then Professional Language 4", async () => {
+  it("Daniel's history: Professional Language 7, then Tone 4. Sofia's: Tone 7, then Professional Language 4", async () => {
     const hist = async (k: DemoKey) => (await practice(await fresh(k))).filter((a) => a.skill === "comm").map((a) => [a.templateId, a.score]);
-    expect(await hist("daniel")).toEqual([["C8", 8], ["C7", 4]]);
-    expect(await hist("sofia")).toEqual([["C7", 8], ["C8", 4]]);
+    expect(await hist("daniel")).toEqual([["C8", 7], ["C7", 4]]);
+    expect(await hist("sofia")).toEqual([["C7", 7], ["C8", 4]]);
   });
 });
 
@@ -223,7 +223,7 @@ describe("R-SEL-02: after the retry, the learner moves on", () => {
     const id = await fresh("daniel");
     await playNext(id, "a", "C7");
     const l = (await loadLearner(id))!;
-    expect(snapshots(l).find((s) => s.skill === "comm")!.scoresAtCurrentLevel.slice(-3)).toEqual([8, 4, 10]);
+    expect(snapshots(l).find((s) => s.skill === "comm")!.scoresAtCurrentLevel.slice(-3)).toEqual([7, 4, 10]);
   });
 });
 
@@ -240,8 +240,9 @@ describe("persona coaching notes and avatars (CLAUDE.md §14)", () => {
       expect(o.coach?.warm, `${id}${o.id} warm`).toBeTruthy();
       expect(o.coach!.direct).not.toBe(o.coach!.warm);
     }
-    expect(pts("C7")).toEqual({ a: 10, b: 8, c: 4, d: 2 });
-    expect(pts("C8")).toEqual({ a: 10, b: 8, c: 4, d: 2 });
+    // b was 8 until content v4: a reply that isn't keyed can score at most 7 (R-SCORE-01).
+    expect(pts("C7")).toEqual({ a: 10, b: 7, c: 4, d: 2 });
+    expect(pts("C8")).toEqual({ a: 10, b: 7, c: 4, d: 2 });
   });
 
   it("each demo learner is stored with their writing style", async () => {

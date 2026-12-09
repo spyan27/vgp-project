@@ -12,6 +12,7 @@ import { branchNextAction, chooseLevelAction, claudePickAction, reportAction, re
 import { ErrorText } from "@/components/ui";
 import { Flame, GoalRing } from "@/components/progress";
 import type { ScoredResult } from "@/lib/services/attempt";
+import { WRONG_MAX } from "@/lib/types";
 import type { ScenarioView } from "@/lib/services/game";
 import { OptionCards } from "./OptionCards";
 import { ScenarioBubble } from "./ScenarioBubble";
@@ -286,6 +287,8 @@ function FeedbackSheet({ result, byClaude, onContinue }: { result: ScoredResult;
         </div>
         {byClaude && <p className="mt-2 inline-block rounded-full border-2 border-line bg-card px-3 py-0.5 text-xs font-extrabold tracking-wide text-ink uppercase">Answered by Claude</p>}
         <p className="mt-1 text-lg font-extrabold">{verdictLine(result.review)}</p>
+        {/* R-SCORE-01: the parts below add up to more than 7, so say why the score stops there. */}
+        {result.capped && <p className="mt-1 text-sm font-bold">Only the best answer scores 8 or more, so this one stops at {WRONG_MAX}.</p>}
         {/* The AI's explanation (R-EXPL-01). When it fell back, the key's rationale below already says the same thing. */}
         {result.explanationSource === "model" && <p className="mt-2 leading-relaxed">{result.explanation}</p>}
         <ReviewDetails review={result.review} />

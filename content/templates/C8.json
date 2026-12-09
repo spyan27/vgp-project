@@ -25,7 +25,7 @@
     {
       "id": "b",
       "text": "“Dear {client}, I am pleased to confirm that the revised report will be delivered to you by 3 p.m. Please do not hesitate to contact me with any questions.”",
-      "pts": 8,
+      "pts": 7,
       "why": "Professional and it confirms the time, but it is stiff and skips the meeting {client} mentioned. A short, warm acknowledgment would help.",
       "coach": {
         "direct": "Precise and formal comes naturally to you. It just skips the meeting, so add one short clause about it to stay clear without sounding blunt.",

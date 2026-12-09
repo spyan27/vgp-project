@@ -8,6 +8,7 @@
  * quality check in step 4c (R-QC-01).
  */
 import { z } from "zod";
+import { WRONG_MAX } from "../types";
 
 export const SKILLS = ["comm", "prio", "meet", "mist"] as const;
 export type Skill = (typeof SKILLS)[number];
@@ -204,7 +205,11 @@ function uniqueTop(options: { id: string; pts: number }[], best: string, max: nu
  */
 export function answerKeyProblems(t: Template): string[] {
   const p: string[] = [];
-  if (t.format === "mc") p.push(...uniqueTop(t.options, t.best, 10, `${t.id}`));
+  if (t.format === "mc") {
+    p.push(...uniqueTop(t.options, t.best, 10, `${t.id}`));
+    // R-SCORE-01: a non-keyed reply scores at most WRONG_MAX, so the key must not promise more.
+    for (const o of t.options) if (o.id !== t.best && o.pts > WRONG_MAX) p.push(`${t.id} option "${o.id}": worth ${o.pts}, but a reply that isn't the keyed answer can score at most ${WRONG_MAX}`);
+  }
   if (t.format === "branch") {
     t.steps.forEach((s, i) => p.push(...uniqueTop(s.options, s.best, 5, `${t.id} step ${i + 1}`)));
     t.steps[0].options.forEach((o) => {

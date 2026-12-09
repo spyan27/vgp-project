@@ -113,7 +113,7 @@ describe("acceptance run (team test cases 1–10)", () => {
     expect([after.unlockedLevel, after.currentLevel]).toEqual([1, 1]);
   });
 
-  it("TC-XP-01 R-XP-01: goal 2; 7 then 9 same day, one next day → 70, then 90+50, XP 210; streak 1 then 2", async () => {
+  it("TC-XP-01 R-XP-01: goal 2; 7 then 10 same day, one next day → 70, then 100+50, XP 220; streak 1 then 2", async () => {
     const id = await readyLearner(["comm"], {}, 10);
     await prisma.user.update({ where: { id }, data: { preferredFormat: "order" } });
     const c2 = tpl("C2");
@@ -135,13 +135,14 @@ describe("acceptance run (team test cases 1–10)", () => {
     };
     const d1 = new Date("2026-12-10T15:00:00Z");
     const a = await run(d1, swapN(3));
-    const b = await run(new Date(d1.getTime() + 600_000), swapN(1));
+    // A 9 no longer exists (R-SCORE-01 holds anything but the keyed answer at 7), so the second try is the exact order.
+    const b = await run(new Date(d1.getTime() + 600_000), c2.correct);
     const c = await run(new Date("2026-12-11T15:00:00Z"), c2.correct);
-    expect([a.score, b.score]).toEqual([7, 9]);
+    expect([a.score, b.score]).toEqual([7, 10]);
     expect([a.xp.earned, a.xp.bonus, a.streak]).toEqual([70, 0, 1]);
-    expect([b.xp.earned, b.xp.bonus, b.streak]).toEqual([90, 50, 1]);
+    expect([b.xp.earned, b.xp.bonus, b.streak]).toEqual([100, 50, 1]);
     expect((await prisma.dailyActivity.findMany({ where: { userId: id, date: "2026-12-10" } }))[0].goalBonusAwarded).toBe(true);
-    expect(b.xp.total).toBe(210); // total after day one
+    expect(b.xp.total).toBe(220); // total after day one
     expect(c.streak).toBe(2);
   });
 
