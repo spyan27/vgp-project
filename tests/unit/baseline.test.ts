@@ -15,8 +15,11 @@ describe("baseline rules", () => {
   });
 
   it("R-SCORE-01: standard items score from the key only", () => {
-    const opts = [{ id: "a", pts: 10 }, { id: "b", pts: 4 }];
-    expect(scoreStandard(opts, "b")).toBe(4);
-    expect(() => scoreStandard(opts, "z")).toThrow();
+    const item = { best: "a", options: [{ id: "a", pts: 10 }, { id: "b", pts: 4 }, { id: "c", pts: 9 }] };
+    expect(scoreStandard(item, "a")).toBe(10);
+    expect(scoreStandard(item, "b")).toBe(4);
+    // A non-keyed option is held at 7, so it can never start a skill at Applied (R-BASE-01).
+    expect(scoreStandard(item, "c")).toBe(7);
+    expect(() => scoreStandard(item, "z")).toThrow();
   });
 });
